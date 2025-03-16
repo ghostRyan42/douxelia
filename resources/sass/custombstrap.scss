@@ -1,0 +1,24 @@
+// Importer les fonctions de Bootstrap
+@import "node_modules/bootstrap/scss/functions";
+
+// Définir de nouvelles couleurs
+$primary: #efa5f5; // Couleur personnalisée pour primary
+$secondary: #8b6cd3; // Couleur personnalisée pour secondary
+$danger: #ff3333; // Personnalisation d'autres couleurs
+
+@font-face {
+    font-family: 'Mea Culpa';
+    src: url('assets/fonts/mea-culpa.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+.mea-culpa {
+    font-family: 'Mea Culpa', cursive;
+}
+.meaculpa-text {
+    font-family: 'Mea Culpa', cursive;
+    font-size: 32px
+}
+// Importer Bootstrap avec les nouvelles couleurs
+@import "node_modules/bootstrap/scss/bootstrap";
