@@ -1,48 +1,54 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 
 class AuthController extends Controller
 {
-    public function loginAdmin(Request $request)
+    // Méthode pour afficher le formulaire de connexion
+    public function showLoginForm()
+    {
+        return view('admin.login');
+    }
+
+    public function login(Request $request)
     {
         // Validation des données
-        $validated_data = Validator::make($request->all(), [
+        $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string', 'min:8'],
-        ],[
-            'email.required'=>'l\email est requis',
-            'password.required'=>'le mot de passe est requis'
+        ], [
+            'email.required' => 'L\'email est requis',
+            'password.required' => 'Le mot de passe est requis'
         ]);
-
-        // Vérification des erreurs de validation
-        if ($validated_data->fails()) {
-            return response()->json([
-                'message' => 'Validation failed',
-                'errors' => $validated_data->errors()
-            ], 422);
+    
+        // Recherche de l'administrateur dans la base de données
+        $admin = User::where('email', $request->email)->first();
+    
+        // Vérification si l'utilisateur existe et si le mot de passe est correct
+        if ($admin && Hash::check($request->password, $admin->password) && $admin->is_admin) {
+            // Authentifier l'utilisateur
+            Auth::login($admin);
+    
+            // Redirection vers le tableau de bord
+            return redirect()->route('admin.dashboard');
         }
+    
+        // Si l'authentification échoue, retour avec message d'erreur
+        return redirect()->route('admin.login.form')
+                         ->with('error', 'Email ou mot de passe invalide');
+    }
+    
+    
 
-        // Tentative d'authentification pour le rôle "Admin"
-        if (Auth::guard('admin')->attempt($request->only('email', 'password'))) {
-            $admin = Auth::guard('admin')->user();
-            // $token = $admin->createToken('AdminToken')->plainTextToken;
-
-            return response()->json([
-                'message' => 'Login successful',
-                'admin' => $admin,
-                // 'token' => $token
-            ], 200);
-        }
-
-        // Retour en cas d'échec d'authentification
-        return response()->json([
-            'message' => 'Invalid email or password'
-        ], 401);
+    // Méthode de déconnexion
+    public function logout()
+    {
+        Auth::guard('admin')->logout();
+        return redirect()->route('admin.login');
     }
 }
-
