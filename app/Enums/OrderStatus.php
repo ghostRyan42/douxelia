@@ -20,4 +20,15 @@ enum OrderStatus: string
             self::CANCELED => 'Annulée',
         };
     }
+
+    public function getColor(): string
+    {
+        return match ($this) {
+            self::PENDING => 'yellow',   
+            self::PAID => 'green',       
+            self::SHIPPED => 'blue',     
+            self::DELIVERED => 'teal',  
+            self::CANCELED => 'red',     
+        };
+    }
 }

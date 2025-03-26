@@ -1,4 +1,5 @@
-@extends('layouts.admin')
+@extends('layouts.app')
+
 @section('content')
     <div class="flex justify-center items-center min-h-screen "
         style="background-image: url('{{ asset('assets/pannel.jpg') }}');">

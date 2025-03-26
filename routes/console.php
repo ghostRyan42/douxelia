@@ -14,8 +14,3 @@ Artisan::command('inspire', function () {
 
 
  
-withMiddleware(function (Middleware $middleware) {
-    $middleware->alias([
-        'auth:admin' => \App\Http\Middleware\AdminAuth::class,
-    ]);
-});
