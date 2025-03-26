@@ -21,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
-        //
+        
+        $this->app['router']->aliasMiddleware('auth:admin', \App\Http\Middleware\AdminAuth::class);
     }
 }

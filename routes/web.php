@@ -3,6 +3,16 @@
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ConfigurationController;
+use App\Http\Controllers\CategoryController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -11,9 +21,32 @@ Route::get('/', function () {
 Auth::routes();
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('admin/login', [AuthController::class, 'showLoginForm'])->name('admin.login.form');
+Route::post('admin/login', [AuthController::class, 'login'])->name('admin.login');
+Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
-Route::middleware(['auth:web'])->group(function () {
-    Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
+// Route::middleware(['auth:admin'])->group(function () {
+//     Route::get('admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+// });
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+    Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+
+    Route::resource('categories', CategoryController::class);
+    Route::resource('products', ProductController::class);
+    Route::resource('orders', OrderController::class);
+    Route::resource('payments', PaymentController::class);
+    Route::resource('transactions', TransactionController::class);
+    Route::resource('users', UserController::class);
+    Route::resource('reviews', ReviewController::class);
+    Route::resource('configurations', ConfigurationController::class);
+});
+
+ Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+
+
+
+// Route::middleware(['auth:web'])->group(function () {
+    // Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
 
     // Gestion du panier
 //     Route::prefix('cart')->group(function () {
@@ -70,7 +103,7 @@ Route::middleware(['auth:web'])->group(function () {
 //         Route::get('/{user}', [AdminController::class, 'showUser'])->name('admin.users.show');
 //         Route::delete('/{user}', [AdminController::class, 'deleteUser'])->name('admin.users.delete');
 //     });
-});
+// });
 
 // ===============================
 // Logout (utilisable par admin & client)

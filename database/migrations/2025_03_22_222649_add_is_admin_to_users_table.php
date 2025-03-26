@@ -11,12 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-            $table->string('image')->nullable()->after('description');
-        });
-
-        Schema::table('categories', function (Blueprint $table) {
-            $table->string('image')->nullable()->after('description');
+        Schema::table('users', function (Blueprint $table) {
+            $table->boolean('is_admin')->default(false); // 0 pour utilisateur normal, 1 pour admin
         });
     }
 
@@ -25,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-            //
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('is_admin');
         });
     }
 };
