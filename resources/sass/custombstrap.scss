@@ -5,12 +5,18 @@
 $primary: #efa5f5; // Couleur personnalisée pour primary
 $secondary: #8b6cd3; // Couleur personnalisée pour secondary
 $danger: #ff3333; // Personnalisation d'autres couleurs
+$primary-dark: shade-color($primary, 20%);
 
 @font-face {
     font-family: 'Mea Culpa';
     src: url('assets/fonts/mea-culpa.ttf') format('truetype');
     font-weight: normal;
     font-style: normal;
+}
+
+.custom-primary-dark {
+    background-color: $primary-dark;
+    color: lighten($primary-dark, 40%);
 }
 
 .mea-culpa {

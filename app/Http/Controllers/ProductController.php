@@ -104,6 +104,11 @@ class ProductController extends Controller
         $product->delete();
         return redirect()->route('products.index')->with('success', 'Produit supprimé avec succès.');
     }
+
+    public function byCategory()
+    {
+        return view('product.byCategory');
+    }
 }
 
 

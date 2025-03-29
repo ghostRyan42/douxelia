@@ -7,76 +7,106 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>{{ config('app.name', 'Douxelia') }}</title>
 
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
     <!-- Google Fonts Mea Culpa -->
     <link href="https://fonts.googleapis.com/css2?family=Mea+Culpa&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
 
 
     <!-- Scripts -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 </head>
-<body>
+<body class="bg-light">
+    <div class="preloader" id="preloader">
+        <l-bouncy
+            size="45"
+            speed="1.95"
+            color="#0d6efd" 
+            >
+        </l-bouncy>
+        <!-- <div class="loader-logo ms-3 meaculpa-text">
+            {{ config('app.name', 'Douxelia') }}
+        </div> -->
+    </div>
+    
     <div id="app">
-        <!-- <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
-            <div class="container">
-                <a class="navbar-brand" href="{{ url('/') }}">
-                    {{ config('app.name', 'Laravel') }}
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <ul class="navbar-nav me-auto">
-
-                    </ul>
-
-                    <ul class="navbar-nav ms-auto">
-                        @guest
-                            @if (Route::has('login'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
-                                </li>
-                            @endif
-
-                            @if (Route::has('register'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
-                                </li>
-                            @endif
-                        @else
-                            <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    {{ Auth::user()->name }}
-                                </a>
-
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('logout') }}"
-                                       onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
-                                        {{ __('Logout') }}
-                                    </a>
-
-                                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                        @csrf
-                                    </form>
-                                </div>
-                            </li>
-                        @endguest
-                    </ul>
-                </div>
-            </div>
-        </nav> -->
-        <header-component></header-component>
-        <main class="py-4 pt-0">
+        @if(Auth::check())
+            <header-component-2 :is-loged-in="{{ json_encode(true) }}"></header-component-2>
+        @else
+            <header-component-2></header-component-2>
+        @endif
+        <main class="py-4 my-auto pt-0">
             @yield('content')
+            @include('__include.footer')
         </main>
     </div>
 </body>
+<style>
+    html, body, #app{
+        height: 100vh;
+        width: 100%;
+    }
+    main{
+        height: 100%;
+    }
+    .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-in-out;
+        }
+</style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/ldrs/dist/auto/bouncy.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const preloaderOptions = {
+            fadeOutTime: 500,  // en ms
+            minDisplayTime: 800  //  en ms
+        };
+        
+        function hidePreloader() {
+            const preloader = document.getElementById('preloader');
+            if (preloader) {
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, preloaderOptions.fadeOutTime);
+            }
+        }
+        
+        // Attendre que la page soit complètement chargée
+        window.addEventListener('load', function() {
+            // Assurer un temps d'affichage minimum pour éviter un flash
+            setTimeout(hidePreloader, preloaderOptions.minDisplayTime);
+        });
+        
+        // Fallback pour s'assurer que le preloader disparaît même si la page n'est pas complètement chargée
+        setTimeout(hidePreloader, 5000);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Récupérer la valeur de la variable CSS --bs-primary
+            const primaryColor = getComputedStyle(document.documentElement)
+                .getPropertyValue('--bs-primary').trim();
+            
+            // Appliquer la couleur au loader
+            const bouncyLoader = document.getElementById('bouncy-loader');
+            if (bouncyLoader) {
+                bouncyLoader.setAttribute('color', primaryColor);
+            }
+        });
+
+    
+</script>
 </html>
