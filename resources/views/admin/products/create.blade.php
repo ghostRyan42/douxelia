@@ -58,19 +58,6 @@
             <input type="number" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" id="stock" name="stock" required value="{{ old('stock') }}">
         </div>
 
-        <!-- Statut -->
-        <div class="mb-4">
-            <label for="status" class="block text-sm font-medium text-gray-600">Statut du produit</label>
-            <select name="status" id="status" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">Sélectionner un statut</option>
-                @foreach (\App\Enums\ProductStatus::cases() as $status)
-                    <option value="{{ $status->value }}" {{ old('status') === $status->value ? 'selected' : '' }}>
-                        {{ ucfirst($status->value) }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
         <!-- Choix de l'image ou URL -->
         <div class="mb-4">
             <label class="block text-sm font-medium text-gray-600">Choisir une méthode pour l'image</label>
