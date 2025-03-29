@@ -15,7 +15,7 @@ class Order extends Model
     ];
 
     protected $casts = [
-        'status' => OrderStatus::class, // Laravel va caster automatiquement en Enum
+        'status' => OrderStatus::class, 
     ];
 
     public function user()

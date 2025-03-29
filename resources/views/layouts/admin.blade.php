@@ -19,8 +19,11 @@
 
     <!-- jQuery et Bootstrap -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="path/to/chartjs/dist/chart.umd.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+        </style>
     <style>
         /* Transitions pour le menu */
         .sidebar {
@@ -28,6 +31,7 @@
             overflow-y: auto;
             /* Activer le défilement vertical */
             width: 280px;
+            color: #023047;
             /* Sidebar plus large */
         }
 
@@ -83,9 +87,10 @@
         }
 
         .nav-link.active {
-            background-color: rgba(99, 102, 241, 0.8);
+            background-color: #fff ;
             border-left: 4px solid white;
             font-weight: bold;
+            color: #023047;
         }
 
 
@@ -109,10 +114,10 @@
 <body class="bg-gray-100 flex">
     <!-- Sidebar -->
     <aside id="sidebar"
-        class="sidebar bg-gradient-to-b from-indigo-800 to-indigo-900 text-white h-screen fixed z-10 shadow-xl">
+        class="sidebar bg-[#023047] text-gray-800 h-screen fixed z-10 shadow-xl">
         <div class="p-4 border-b border-indigo-700 flex items-center justify-between">
             <div class="flex items-center space-x-2">
-                <h3 class="text-xl font-bold toggle-text">Admin Panel</h3>
+                <h3 class="text-xl text-white font-bold toggle-text">Admin Panel</h3>
             </div>
             <button id="collapse-btn" class="text-white p-2 rounded-full hover:bg-indigo-700 focus:outline-none">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
@@ -129,130 +134,132 @@
 
             <nav class="space-y-1">
                 
-                    <a href="{{ route('admin.dashboard') }}" 
-                       class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200 
-                              {{ Request::routeIs('admin.dashboard') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
-                        <span class="toggle-text text-base">Dashboard</span>
-                    </a>
-                
+                <a href="{{ route('admin.dashboard') }}"
+                class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200 
+                       {{ Request::routeIs('admin.dashboard') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                 </svg>
+                 <span class="toggle-text text-base">Dashboard</span>
+             </a>
+             
+             <a href="{{ route('categories.index') }}"
+                class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200 
+                       {{ Request::routeIs('categories.index') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                         d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                 </svg>
+                 <span class="toggle-text text-base">Catégories</span>
+             </a>
+             
+             <a href="{{ route('products.index') }}"
+                class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200 
+                       {{ Request::routeIs('products.index') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                         d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                 </svg>
+                 <span class="toggle-text text-base">Produits</span>
+             </a>
+             
+             <a href="{{ route('orders.index') }}"
+                class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200 
+                       {{ Request::routeIs('orders.index') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                         d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                 </svg>
+                 <span class="toggle-text text-base">Commandes</span>
+             </a>
+             
+             <a href="{{ route('payments.index') }}"
+             class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
+             {{ request()->routeIs('payments.index') ? 'bg-indigo-700' : '' }}">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                     d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+             </svg>
+             <span class="toggle-text text-base">Paiements</span>
+         </a>
+         
+         <a href="{{ route('transactions.index') }}"
+             class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
+             {{ request()->routeIs('transactions.index') ? 'bg-indigo-700' : '' }}">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                     d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+             </svg>
+             <span class="toggle-text text-base">Transactions</span>
+         </a>
+         
+         <a href="{{ route('users.index') }}"
+             class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
+             {{ request()->routeIs('users.index') ? 'bg-indigo-700' : '' }}">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                     d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+             </svg>
+             <span class="toggle-text text-base">Utilisateurs</span>
+         </a>
+         
+         <a href="{{ route('reviews.index') }}"
+             class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
+             {{ request()->routeIs('reviews.index') ? 'bg-indigo-700' : '' }}">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                     d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+             </svg>
+             <span class="toggle-text text-base">Reviews</span>
+         </a>
+         
+         <a href="{{ route('configurations.index') }}"
+             class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
+             {{ request()->routeIs('configurations.index') ? 'bg-indigo-700' : '' }}">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                     d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0=" />
+             </svg>
+             <span class="toggle-text text-base">Configurations</span>
+         </a>
+         
 
-                <a href="{{ route('categories.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                    <span class="toggle-text text-base">Catégories</span>
-                </a>
+              <!-- Nouvel onglet Déconnexion -->
+<div class="mt-6 border-t border-indigo-700 pt-4">
+    <div class="mb-2 px-4 toggle-text">
+        <p class="text-xs text-indigo-300 uppercase tracking-wider">Compte</p>
+    </div>
+    <a href="{{ route('logout') }}"
+        onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+        class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none"
+            viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+        <span class="toggle-text text-base">Déconnexion</span>
+    </a>
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+        @csrf
+    </form>
+</div>
 
-                <a href="{{ route('products.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                    </svg>
-                    <span class="toggle-text text-base">Produits</span>
-                </a>
-
-                <a href="{{ route('orders.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                    </svg>
-                    <span class="toggle-text text-base">Commandes</span>
-                </a>
-
-                <a href="{{ route('payments.index') }}"
-                class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span class="toggle-text text-base">Paiements</span>
-            </a>
-            
-
-                <a href="{{ route('transactions.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span class="toggle-text text-base">Transactions</span>
-                </a>
-
-                <a href="{{ route('users.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>
-                    <span class="toggle-text text-base">Utilisateurs</span>
-                </a>
-
-                <a href="{{ route('reviews.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                    </svg>
-                    <span class="toggle-text text-base">Reviews</span>
-                </a>
-
-                <a href="{{ route('configurations.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span class="toggle-text text-base">Configurations</span>
-                </a>
-
-                <!-- Nouvel onglet Déconnexion -->
-                <div class="mt-6 border-t border-indigo-700 pt-4">
-                    <div class="mb-2 px-4 toggle-text">
-                        <p class="text-xs text-indigo-300 uppercase tracking-wider">Compte</p>
-                    </div>
-                    <a href="{{ route('logout') }}"
-                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-                        class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                        </svg>
-                        <span class="toggle-text text-base">Déconnexion</span>
-                    </a>
-                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
-                        @csrf
-                    </form>
-                </div>
-            </nav>
+<!-- Profil Utilisateur -->
+<div class="p-4 border-t border-indigo-700 mt-6 mb-20">
+    <div class="flex items-center">
+        <img src="https://img.freepik.com/photos-gratuite/african-american-telemarketer-agent-operateur-entreprise-concept_1194-589135.jpg?uid=R146900485&ga=GA1.1.1557344089.1739607606&semt=ais_hybrid" alt="Avatar" class="h-10 w-10 rounded-full">
+        <div class="ml-3 toggle-text">
+            <p class="text-sm font-medium text-white">{{ Auth::user()->name }}</p> 
+            <p class="text-xs text-indigo-300">{{ Auth::user()->email }}</p> 
         </div>
+    </div>
+</div>
 
-        <!-- User Profile -->
-        <div class="p-4 border-t border-indigo-700 mt-6 mb-20">
-            <div class="flex items-center">
-                <img src="https://img.freepik.com/photos-gratuite/african-american-telemarketer-agent-operateur-entreprise-concept_1194-589135.jpg?uid=R146900485&ga=GA1.1.1557344089.1739607606&semt=ais_hybrid" alt="Avatar" class="h-10 w-10 rounded-full">
-                <div class="ml-3 toggle-text">
-                    <p class="text-sm font-medium">Admin User</p>
-                    <p class="text-xs text-indigo-300">admin@example.com</p>
-                </div>
-            </div>
-        </div>
+
     </aside>
 
     <!-- Mobile menu toggle -->
@@ -278,6 +285,7 @@
             @yield('content')
         </div>
     </main>
+
 
     <script>
         $(document).ready(function() {
@@ -365,6 +373,8 @@
             updateExpandButton();
         });
     </script>
+ 
+    
 </body>
 
 </html>

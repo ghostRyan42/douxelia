@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
@@ -29,7 +30,7 @@ Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logo
 //     Route::get('admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 // });
 Route::middleware(['auth'])->prefix('admin')->group(function () {
-    Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    // Route::get('/admin/dashboard', [DashboardController::class, 'index']);
 
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);

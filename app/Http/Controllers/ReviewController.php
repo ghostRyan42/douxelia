@@ -6,15 +6,14 @@ use App\Models\Review;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth; 
 
 class ReviewController extends Controller
 {
     // Afficher tous les avis
     public function index()
     {
-        // Récupérer tous les avis avec les informations sur l'utilisateur et le produit
         $reviews = Review::with('user', 'product')->paginate(10);
-        
         return view('admin.reviews.index', compact('reviews'));
     }
 
@@ -23,13 +22,18 @@ class ReviewController extends Controller
     {
         $products = Product::all(); 
         $users = User::all(); 
-        
         return view('admin.reviews.create', compact('products', 'users'));
     }
 
     // Enregistrer un nouvel avis
     public function store(Request $request)
     {
+        // Vérifier si l'utilisateur connecté est un administrateur
+        $user = Auth::user(); 
+        if ($user && $user->is_admin) {
+            return redirect()->back()->with('error', "Les administrateurs ne peuvent pas donner d'avis.");
+        }
+
         // Validation des données envoyées
         $request->validate([
             'user_id' => 'required|exists:users,id',
@@ -39,12 +43,12 @@ class ReviewController extends Controller
         ]);
 
         // Créer un nouvel avis
-        $review = new Review();
-        $review->user_id = $request->user_id;
-        $review->product_id = $request->product_id;
-        $review->rating = $request->rating;
-        $review->comment = $request->comment;
-        $review->save();
+        Review::create([
+            'user_id' => $request->user_id,
+            'product_id' => $request->product_id,
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+        ]);
 
         return redirect()->route('reviews.index')->with('success', 'Avis ajouté avec succès.');
     }
@@ -60,13 +64,19 @@ class ReviewController extends Controller
     {
         $products = Product::all(); 
         $users = User::all(); 
-
         return view('admin.reviews.edit', compact('review', 'products', 'users'));
     }
+
 
     // Mettre à jour un avis existant
     public function update(Request $request, Review $review)
     {
+        // Vérifier si l'utilisateur connecté est un administrateur
+        $user = Auth::user(); // Utilisez Auth pour récupérer l'utilisateur connecté
+        if ($user && $user->is_admin) {
+            return redirect()->back()->with('error', "Les administrateurs ne peuvent pas modifier un avis.");
+        }
+
         $request->validate([
             'user_id' => 'required|exists:users,id',
             'product_id' => 'required|exists:products,id',
@@ -75,11 +85,12 @@ class ReviewController extends Controller
         ]);
 
         // Mettre à jour les informations de l'avis
-        $review->user_id = $request->user_id;
-        $review->product_id = $request->product_id;
-        $review->rating = $request->rating;
-        $review->comment = $request->comment;
-        $review->save();
+        $review->update([
+            'user_id' => $request->user_id,
+            'product_id' => $request->product_id,
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+        ]);
 
         return redirect()->route('reviews.index')->with('success', 'Avis mis à jour avec succès.');
     }
@@ -88,7 +99,6 @@ class ReviewController extends Controller
     public function destroy(Review $review)
     {
         $review->delete();
-        
         return redirect()->route('reviews.index')->with('success', 'Avis supprimé avec succès.');
     }
 }

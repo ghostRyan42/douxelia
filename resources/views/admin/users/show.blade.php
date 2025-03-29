@@ -1,18 +1,35 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="max-w-4xl mx-auto mt-10 bg-white rounded-lg p-6">
-    <h2 class="text-2xl font-semibold text-gray-700">Détails de l'utilisateur</h2>
+    <div class="w-full min-h-screen bg-gray-100 py-8">
+        <div class="bg-white shadow-sm justify-center rounded p-4 sm:p-6 flex items-center gap-4 mb-2">
+            <h2 class="text-2xl font-bold text-gray-800">Détails de l'utilisateur: {{ $user->name }}</h2>
+        </div>
 
-    <div class="mt-6">
-        <p><strong>Nom :</strong> {{ $user->name }}</p>
-        <p><strong>Email :</strong> {{ $user->email }}</p>
-        <p><strong>Rôle :</strong> {{ $user->is_admin ? 'Administrateur' : 'Utilisateur' }}</p>
-    </div>
+        <div class="w-full max-w-7xl bg-white rounded-lg p-8">
+            <!-- Détails de l'utilisateur -->
+            <div class="flex justify-between gap-6 text-lg">
+                <div class="flex items-center space-x-3">
+                    <strong class="text-gray-600 w-40">Nom:</strong>
+                    <span class="text-gray-900 font-medium">{{ $user->name }}</span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <strong class="text-gray-600 w-40">Email:</strong>
+                    <span class="text-gray-900 font-medium">{{ $user->email }}</span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <strong class="text-gray-600 w-40">Rôle:</strong>
+                    <span class="text-gray-900 font-medium">{{ $user->is_admin ? 'Administrateur' : 'Utilisateur' }}</span>
+                </div>
+            </div>
 
-    <div class="mt-6 flex justify-between items-center">
-        <a href="{{ route('users.edit', $user->id) }}" class="bg-yellow-500  text-decoration-none text-white px-4 py-2  hover:bg-yellow-600">Modifier</a>
-        <a href="{{ route('users.index') }}" class="text-gray-500 text-decoration-none hover:text-gray-700">Retour à la liste</a>
+            <!-- Lien Retour à la liste des utilisateurs -->
+            <div class="mt-8 text-right">
+                <a href="{{ route('users.index') }}"
+                    class="inline-block bg-gray-500 text-decoration-none text-white font-semibold px-8 py-3 rounded-lg transition duration-300 ease-in-out hover:bg-gray-600">
+                    ⬅ Retour à la liste des utilisateurs
+                </a>
+            </div>
+        </div>
     </div>
-</div>
 @endsection

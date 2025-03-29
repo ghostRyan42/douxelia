@@ -5,6 +5,12 @@
     <div class="bg-white sm:rounded-lg p-6">
         <h2 class="text-2xl font-semibold text-gray-700 mb-4">Ajouter un Avis</h2>
 
+        @if(session('error'))
+            <div class="bg-red-500 text-white p-4 rounded mb-4">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <form action="{{ route('reviews.store') }}" method="POST">
             @csrf
 
@@ -40,8 +46,9 @@
                 @error('comment') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
             </div>
 
-            <div class="mt-6">
-                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Ajouter</button>
+            <div class="mt-6 flex justify-between items-center">
+                <button type="submit" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Ajouter</button>
+                <a href="{{ route('reviews.index') }}" class="bg-gray-500 text-decoration-none text-white px-4 py-2 rounded hover:bg-gray-600">Annuler</a>
             </div>
         </form>
     </div>

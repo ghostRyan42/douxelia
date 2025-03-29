@@ -34,20 +34,30 @@ class TransactionController extends Controller
     // Enregistrer une nouvelle transaction
     public function store(Request $request)
     {
-    // Validation des données du formulaire
-    $validatedData = $request->validate([
-        'payment_id' => 'required|exists:payments,id', 
-        'amount' => 'required|numeric|min:0', 
-        'status' => 'required|in:' . implode(',', PaymentStatus::getValues()),
-        'metadata' => 'nullable|array',
-    ]);
-
-    // Création de la transaction
-    Transaction::create($validatedData);
-
-    // Redirection vers la page index avec un message de succès
-    return redirect()->route('transactions.index')->with('success', 'Transaction créée avec succès.');
+        // Validation des données
+        $validated = $request->validate([
+            'payment_id' => 'required|exists:payments,id',
+            'amount' => 'required|numeric',
+            'status' => 'required|in:pending,completed,canceled',
+            'metadata' => 'nullable|string', 
+        ]);
+    
+        // Si metadata est non vide, la convertir en tableau PHP
+        $metadata = $request->metadata ? json_decode($request->metadata, true) : null;
+    
+        // Créer la transaction
+        Transaction::create([
+            'payment_id' => $request->payment_id,
+            'amount' => $request->amount,
+            'status' => $request->status,
+            'metadata' => $metadata, 
+        ]);
+    
+        // Redirection avec message de succès
+        return redirect()->route('transactions.index')->with('success', 'Transaction créée avec succès');
     }
+    
+    
 
     
 

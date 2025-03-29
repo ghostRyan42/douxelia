@@ -1,18 +1,36 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="container mx-auto mt-10 px-4">
+    <div class="w-full min-h-screen bg-gray-100 py-8">
+        <div class="bg-white shadow-sm justify-center rounded p-4 sm:p-6 flex items-center gap-4 mb-2">
+            <h2 class="text-2xl font-bold text-gray-800">Détails du produit: {{ $product->name }}</h2>
+        </div>
 
-    <h2 class="text-3xl font-semibold text-gray-800 mb-6">{{ $product->name }}</h2>
+        <div class="w-full max-w-7xl bg-white rounded-lg p-8">
+            <!-- Détails du produit -->
+            <div class="flex justify-between gap-6 text-lg">
+                <div class="flex items-center space-x-3">
+                    <strong class="text-gray-600 w-40">Prix:</strong>
+                    <span class="text-gray-900 font-medium">{{ number_format($product->price, 0, ',', ' ') }} FCFA</span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <strong class="text-gray-600 w-40">Catégorie:</strong>
+                    <span class="text-gray-900 font-medium">{{ $product->category->name }}</span>
+                </div>
 
-    <!-- Affichage des détails du produit -->
-    <div class="bg-white shadow-lg rounded-lg p-6 mb-6">
-        <p class="text-lg text-gray-700"><strong>Prix :</strong> {{ number_format($product->price, 0, ',', ' ') }} FCFA</p>
-        <p class="text-lg text-gray-700"><strong>Catégorie :</strong> {{ $product->category->name }}</p>
-        <p class="text-lg text-gray-700"><strong>Description :</strong> {{ $product->description }}</p>
+                <div class="">
+                    <strong class="text-gray-600 text-lg">Description:</strong>
+                    <p class="text-gray-800 mt-2">{{ $product->description }}</p>
+                </div>
+            </div>
+
+            <!-- Lien Retour à la liste des produits -->
+            <div class="mt-8 text-right">
+                <a href="{{ route('products.index') }}"
+                    class="inline-block bg-gray-500 text-decoration-none text-white font-semibold px-8 py-3 rounded-lg transition duration-300 ease-in-out hover:bg-gray-600 ">
+                    ⬅ Retour à la liste des produits
+                </a>
+            </div>
+        </div>
     </div>
-
-    <!-- Lien Retour à la liste des produits -->
-    <a href="{{ route('products.index') }}" class="bg-gray-500 text-white px-6 py-2 text-decoration-none rounded-md hover:bg-gray-600 inline-block">Retour à la liste</a>
-</div>
 @endsection

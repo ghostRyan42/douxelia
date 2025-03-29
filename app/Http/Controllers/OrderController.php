@@ -54,12 +54,11 @@ class OrderController extends Controller
     public function edit($id)
     {
         $order = Order::findOrFail($id);
-          // Récupère tous les utilisateurs pour remplir le sélecteur d'utilisateur
         $users = User::all();
-  
+      
         return view('admin.orders.edit', compact('order', 'users'));
-        
     }
+    
 
     // Mettre à jour une commande existante
     public function update(Request $request, $id)

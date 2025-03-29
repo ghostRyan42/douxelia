@@ -1,11 +1,21 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="max-w-4xl mx-auto mt-10 bg-white rounded-lg p-6">
-    <h2 class="text-2xl font-semibold text-gray-700">Modifier l'utilisateur</h2>
+<div class="mx-auto bg-white rounded-lg p-6">
+    <h2 class="text-2xl font-semibold uppercase text-center text-decoration-underline text-gray-800 mb-6">Modifier l'Utilisateur</h2>
+
+    @if ($errors->any())
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-6">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <!-- Formulaire de modification -->
-    <form action="{{ route('users.update', $user->id) }}" method="POST" class="mt-6">
+    <form action="{{ route('users.update', $user->id) }}" method="POST" class="space-y-6">
         @csrf
         @method('PUT')
 
@@ -33,9 +43,10 @@
             <input type="password" name="password_confirmation" id="password_confirmation" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
         </div>
 
+        <!-- Boutons -->
         <div class="flex items-center justify-between">
-            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Mettre à jour l'utilisateur</button>
-            <a href="{{ route('users.index') }}" class="text-gray-500 hover:text-gray-700">Annuler</a>
+            <button type="submit" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400">Mettre à jour l'utilisateur</button>
+            <a href="{{ route('users.index') }}" class="bg-red-400 text-white px-6 py-2 text-decoration-none hover:bg-red-600">Annuler</a>
         </div>
     </form>
 </div>
