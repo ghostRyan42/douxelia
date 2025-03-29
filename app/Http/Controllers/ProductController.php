@@ -69,11 +69,11 @@ class ProductController extends Controller
     
         $status = $request->status ?? ProductStatus::NEW_ARRIVAL->value;
 
-    // Enregistrer ou mettre à jour le statut dans la table `product_status`
-    ProductStatus::updateOrCreate(
-        ['product_id' => $product->id], 
-        ['status' => $status]  // Si aucun statut n'est passé, le statut par défaut sera utilisé
-    );
+        // Enregistrer ou mettre à jour le statut dans la table `product_status`
+        ProductStatus::create([
+            'product_id' => $product->id,
+            'status' => $status
+        ]);
     
         return redirect()->route('products.index')->with('success', 'Produit ajouté avec succès.');
     }
@@ -119,11 +119,10 @@ class ProductController extends Controller
         // Mise à jour du produit
         $product->save();
     
-        // Si un statut est défini, on met à jour ou on crée le statut dans la table `product_status`
         if ($request->status) {
             ProductStatus::updateOrCreate(
-                ['product_id' => $product->id], // On recherche un enregistrement pour ce produit
-                ['status' => $request->status]   // On met à jour le statut
+                ['product_id' => $product->id], // Recherche du produit
+                ['status' => $request->status]   // Mise à jour du statut
             );
         }
     
