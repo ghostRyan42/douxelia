@@ -16,7 +16,9 @@
                         <option value="{{ $product->id }}" @if ($product->id == $review->product_id) selected @endif>{{ $product->name }}</option>
                     @endforeach
                 </select>
-                @error('product_id') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                @error('product_id') 
+                    <span class="text-red-500 text-sm">{{ $message }}</span> 
+                @enderror
             </div>
 
             <div class="mb-4">
@@ -26,19 +28,25 @@
                         <option value="{{ $user->id }}" @if ($user->id == $review->user_id) selected @endif>{{ $user->name }}</option>
                     @endforeach
                 </select>
-                @error('user_id') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                @error('user_id') 
+                    <span class="text-red-500 text-sm">{{ $message }}</span> 
+                @enderror
             </div>
 
             <div class="mb-4">
                 <label for="rating" class="block text-sm font-medium text-gray-700">Note</label>
-                <input type="number" name="rating" id="rating" value="{{ $review->rating }}" class="mt-1 block w-full p-2 border border-gray-300 rounded-md" min="1" max="5" />
-                @error('rating') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                <input type="number" name="rating" id="rating" value="{{ old('rating', $review->rating) }}" class="mt-1 block w-full p-2 border border-gray-300 rounded-md" min="1" max="5" />
+                @error('rating') 
+                    <span class="text-red-500 text-sm">{{ $message }}</span> 
+                @enderror
             </div>
 
             <div class="mb-4">
                 <label for="comment" class="block text-sm font-medium text-gray-700">Commentaire</label>
-                <textarea name="comment" id="comment" rows="4" class="mt-1 block w-full p-2 border border-gray-300 rounded-md">{{ $review->comment }}</textarea>
-                @error('comment') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                <textarea name="comment" id="comment" rows="4" class="mt-1 block w-full p-2 border border-gray-300 rounded-md">{{ old('comment', $review->comment) }}</textarea>
+                @error('comment') 
+                    <span class="text-red-500 text-sm">{{ $message }}</span> 
+                @enderror
             </div>
 
             <div class="mt-6 flex justify-between items-center">

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="max-w-4xl mx-auto mt-10 bg-white rounded-lg p-6">
+<div class="mx-auto bg-white rounded-lg p-6">
     <h2 class="text-2xl font-semibold text-gray-700">Modifier la Transaction #{{ $transaction->id }}</h2>
 
     <form action="{{ route('transactions.update', $transaction->id) }}" method="POST" class="mt-6">
@@ -11,9 +11,9 @@
         <div class="mb-4">
             <label for="payment_id" class="block text-sm font-medium text-gray-600">Paiement</label>
             <select name="payment_id" id="payment_id" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
-                <option value="{{ $transaction->payment_id }}" selected>{{ $transaction->payment->id }} - {{ $transaction->payment->user->name }}</option>
+                <option value="{{ $transaction->payment_id }}" selected>{{ $transaction->payment->id }}</option>
                 @foreach ($payments as $payment)
-                    <option value="{{ $payment->id }}">{{ $payment->id }} - {{ $payment->user->name }}</option>
+                    <option value="{{ $payment->id }}">{{ $payment->id }}</option>
                 @endforeach
             </select>
         </div>
@@ -38,8 +38,8 @@
         </div>
 
         <div class="flex items-center justify-between">
-            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Mettre à jour la Transaction</button>
-            <a href="{{ route('transactions.index') }}" class="text-gray-500 hover:text-gray-700">Annuler</a>
+            <button type="submit" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">Mettre à jour la Transaction</button>
+            <a href="{{ route('transactions.index') }}" class="bg-red-400 text-white px-6 py-2 text-decoration-none hover:bg-red-600">Annuler</a>
         </div>
     </form>
 </div>

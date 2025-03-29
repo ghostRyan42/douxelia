@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="max-w-4xl mx-auto mt-10 bg-white rounded-lg p-6">
-    <h2 class="text-2xl font-semibold text-gray-700">Créer un utilisateur</h2>
+<div class=" mx-auto  bg-white rounded-lg p-6">
+    <h2 class="text-2xl font-semibold uppercase text-center text-decoration-underline text-gray-700">Créer un utilisateur</h2>
 
     <!-- Formulaire de création -->
     <form action="{{ route('users.store') }}" method="POST" class="mt-6">
@@ -33,8 +33,8 @@
         </div>
 
         <div class="flex items-center justify-between">
-            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Créer l'utilisateur</button>
-            <a href="{{ route('users.index') }}" class="text-gray-500 hover:text-gray-700">Annuler</a>
+            <button type="submit" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">Créer l'utilisateur</button>
+            <button type="button" class="bg-red-400 text-white px-6 py-2 rounded-lg hover:bg-red-600" onclick="window.history.back()">Annuler</button>
         </div>
     </form>
 </div>
