@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ProductStatus;
+use App\Enums\Product_status;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -29,15 +29,15 @@ class HomeController extends Controller
         $categories = Category::all();
     
         $trendingProducts = Product::whereHas('statuses', function ($query) {
-            $query->where('status', ProductStatus::TRENDING->value);
+            $query->where('status', Product_status::TRENDING->value);
         })->take(5)->get();
 
         $newArrivals = Product::whereHas('statuses', function ($query) {
-            $query->where('status', ProductStatus::NEW_ARRIVAL->value);
+            $query->where('status', Product_status::NEW_ARRIVAL->value);
         })->take(5)->get();
 
         $featuredProducts = Product::whereHas('statuses', function ($query) {
-            $query->where('status', ProductStatus::FEATURED->value);
+            $query->where('status', Product_status::FEATURED->value);
         })->take(5)->get();
 
         return view('home',compact('categories','trendingProducts','newArrivals','featuredProducts'));

@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Review;
 use App\Models\ProductImage;
 use App\Models\OrderItem;
+use App\Enums\Product_status;
 use App\Models\ProductStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -37,7 +38,7 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'image_url' => 'nullable|url', // Ajout d'une validation pour l'URL
-            'status' => 'nullable|string|in:' . implode(',', array_column(\App\Enums\ProductStatus::cases(), 'value')), // Validation du statut
+            'status' => 'nullable|string|in:' . implode(',', array_column(Product_status::cases(), 'value')), // Validation du statut
         ]);
         
         // Vérification si au moins l'image ou l'URL est fournie
@@ -67,7 +68,7 @@ class ProductController extends Controller
         // Sauvegarde du produit
         $product->save();
     
-        $status = $request->status ?? ProductStatus::NEW_ARRIVAL->value;
+        $status = $request->status ?? Product_status::NEW_ARRIVAL->value;
 
         // Enregistrer ou mettre à jour le statut dans la table `product_status`
         ProductStatus::create([
@@ -100,7 +101,7 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'status' => 'nullable|string|in:' . implode(',', \App\Enums\ProductStatus::cases()), // Validation du statut
+            'status' => 'nullable|string|in:' . implode(',', Product_status::cases()), // Validation du statut
         ]);
     
         $product->name = $request->name;
