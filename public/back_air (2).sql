@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1:3307
--- Généré le : mer. 26 mars 2025 à 23:20
+-- Généré le : sam. 29 mars 2025 à 10:06
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -300,7 +300,9 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`id`, `category_id`, `name`, `slug`, `description`, `image`, `price`, `stock`, `code`, `status`, `created_at`, `updated_at`) VALUES
-(1, 2, 'Chat noir', 'chat-noir', 'Parfum d\'homme', 'products/lLCzNy36ceCLXyEce5k8bKIzhs8Bl70OqeTESlCm.jpg', 1000.00, 20, 'PROD-ZGGWRFCP', 'disponible', '2025-03-24 15:17:37', '2025-03-24 15:17:37');
+(1, 2, 'Chat noir', 'chat-noir', 'Parfum d\'homme', 'products/lLCzNy36ceCLXyEce5k8bKIzhs8Bl70OqeTESlCm.jpg', 1000.00, 20, 'PROD-ZGGWRFCP', 'disponible', '2025-03-24 15:17:37', '2025-03-24 15:17:37'),
+(2, 2, 'Scorpions', 'scorpions', 'Parfums homme', NULL, 3000.00, 10, 'PROD-GZA5DURQ', 'disponible', '2025-03-28 01:50:46', '2025-03-28 01:50:46'),
+(3, 2, 'Femme', 'femme', 'Femme noir', 'https://images.pexels.com/photos/264870/pexels-photo-264870.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2', 4000.00, 5, 'PROD-DYUSHYTY', 'disponible', '2025-03-28 01:56:20', '2025-03-28 01:56:20');
 
 -- --------------------------------------------------------
 
@@ -347,6 +349,17 @@ CREATE TABLE `reviews` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Déchargement des données de la table `reviews`
+--
+
+INSERT INTO `reviews` (`id`, `user_id`, `product_id`, `rating`, `comment`, `created_at`, `updated_at`) VALUES
+(2, 1, 1, 5, 'heelo', '2025-03-27 23:57:56', '2025-03-27 23:57:56'),
+(3, 1, 1, 5, 'good', '2025-03-27 23:58:21', '2025-03-27 23:58:21'),
+(4, 1, 1, 5, 'Coucou', '2025-03-28 00:03:51', '2025-03-28 00:03:51'),
+(5, 1, 1, 5, 'Coucou', '2025-03-28 00:04:46', '2025-03-28 00:04:46'),
+(6, 1, 1, 5, 'SS', '2025-03-28 00:05:26', '2025-03-28 00:05:26');
+
 -- --------------------------------------------------------
 
 --
@@ -367,7 +380,7 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('lwAYGEk3SYnFo7jboVOjYie74ZBYxV8GvizmRZMr', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiQ1NzN1c0SEZnQm4xbTl6MkJNUXRKcjNTOEg0QUNXVFg0SjNlMmJGRCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjE6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMCI7fX0=', 1742892266);
+('Eun85UX1oH3bYoUszRdGeRxCwaOYKRGI9qtVyxvn', 2, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoiV3ZuUkw4MlBpYmtrUW1FWVJYYmJiNDFMSEI3eWVpSVdCSDhKQ0ZmaiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDM6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9hZG1pbi9wcm9kdWN0cy9jcmVhdGUiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToyO30=', 1743238926);
 
 -- --------------------------------------------------------
 
@@ -384,6 +397,13 @@ CREATE TABLE `transactions` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Déchargement des données de la table `transactions`
+--
+
+INSERT INTO `transactions` (`id`, `payment_id`, `amount`, `status`, `metadata`, `created_at`, `updated_at`) VALUES
+(1, 1, 2000.00, 'pending', NULL, '2025-03-28 02:45:26', '2025-03-28 02:45:26');
 
 -- --------------------------------------------------------
 
@@ -636,7 +656,7 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT pour la table `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT pour la table `product_images`
@@ -654,13 +674,13 @@ ALTER TABLE `product_status`
 -- AUTO_INCREMENT pour la table `reviews`
 --
 ALTER TABLE `reviews`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT pour la table `transactions`
 --
 ALTER TABLE `transactions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT pour la table `users`
