@@ -9,7 +9,7 @@ use App\Models\Review;
 use App\Models\ProductImage;
 use App\Models\OrderItem;
 use App\Models\ProductStatus;
-// use App\Enums\ProductStatus; 
+use App\Enums\Product_status; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -37,16 +37,16 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'image_url' => 'nullable|url', // Ajout d'une validation pour l'URL
-            'status' => 'nullable|string',
-            'additional_statuses' => 'nullable|array', 
-            'additional_statuses.*' => 'nullable|string|in:' . implode(',', array_column(ProductStatus::cases(), 'value')), 
+            'image_url' => 'nullable|url', 
+            'status' => 'nullable|string|in:active,inactive', 
+            'product_status' => 'required|string|in:' . implode(',', array_column(Product_status::cases(), 'value')),
+
         ]);
     
-        // Vérification si au moins l'image ou l'URL est fournie
-        if (!$request->hasFile('image') && !$request->has('image_url')) {
-            return back()->withErrors(['image' => 'Une image ou une URL d\'image est requise.']);
-        }
+        // Vérification si une image ou une URL est fournie
+        if (!$request->hasFile('image') && !$request->filled('image_url')) {
+            return back()->withErrors(['image' => "Une image ou une URL d'image est requise."])->withInput();
+        };
     
         // Création du produit
         $product = new Product();
@@ -56,29 +56,21 @@ class ProductController extends Controller
         $product->price = $request->price;
         $product->stock = $request->stock;
         $product->category_id = $request->category_id;
-        $product->status = $request->status;
+        $product->status = $request->status ?? 'inactive';
+        $product->product_status = $request->product_status;
         $product->code = 'PROD-' . strtoupper(Str::random(8));
     
-        // Gestion de l'image : soit une image téléchargée, soit une URL
+        // Gestion de l'image
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('products', 'public');
             $product->image = $imagePath;
-        } elseif ($request->has('image_url')) {
-            $product->image = $request->image_url; 
+        } else {
+            $product->image = $request->image_url;
         }
     
         // Sauvegarde du produit
         $product->save();
     
-      // Si des statuts supplémentaires sont définis, on les ajoute dans la table product_status
-    if ($request->has('additional_statuses')) {
-        foreach ($request->additional_statuses as $status) {
-            ProductStatus::create([
-                'product_id' => $product->id,
-                'status' => $status,
-            ]);
-        }
-    }
         return redirect()->route('products.index')->with('success', 'Produit ajouté avec succès.');
     }
     
@@ -102,8 +94,9 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif',
             'status' => 'nullable|string',
+            'product_status' => 'required|string|in:' . implode(',', array_column(Product_status::cases(), 'value')),
 
         ]);
 
@@ -114,6 +107,8 @@ class ProductController extends Controller
         $product->stock = $request->stock;
         $product->category_id = $request->category_id;
         $product->status = $request->status;
+        $product->product_status = $request->product_status;
+
 
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('products', 'public');
@@ -131,6 +126,5 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Produit supprimé avec succès.');
     }
 }
-
 
 

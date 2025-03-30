@@ -1,6 +1,6 @@
 <template>
     <div class="wrapper px-2">
-        <div class="container">
+        <div class="container w-100 d-flex justify-content-center">
             <input type="radio" name="slide" id="c1" checked>
             <label for="c1" class="card">
                 <div class="row">

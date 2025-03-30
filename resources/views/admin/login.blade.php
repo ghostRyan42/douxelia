@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.neutral')
 
 @section('content')
     <div class="flex justify-center items-center min-h-screen "
@@ -47,15 +47,15 @@
                     <!-- Champ email/username -->
                     <div class="mb-4">
                         <label for="email" class="block text-xs text-gray-400">Email</label>
-                        <input type="email" id="email" name="email" value="admin@example.com"
-                            class="w-full py-2 border-b border-gray-300 focus:outline-none focus:border-gray-400" readonly>
+                        <input type="email" id="email" name="email" value=""
+                            class="w-full py-2 border-b border-gray-300 focus:outline-none focus:border-gray-400">
                     </div>
 
                     <!-- Champ mot de passe -->
                     <div class="mb-2">
                         <label for="password" class="block text-xs text-gray-400">Mot de passe</label>
-                        <input type="password" id="password" name="password" value="admin123"
-                            class="w-full py-2 border-b border-gray-300 focus:outline-none focus:border-gray-400" readonly>
+                        <input type="password" id="password" name="password" value=""
+                            class="w-full py-2 border-b border-gray-300 focus:outline-none focus:border-gray-400">
                     </div>
 
                     <!-- Mot de passe oublié -->

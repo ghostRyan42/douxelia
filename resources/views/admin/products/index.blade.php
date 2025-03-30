@@ -32,6 +32,7 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Catégorie</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut Produit</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
             </thead>
@@ -51,11 +52,12 @@
                             @else
                                 <span class="text-gray-400">Pas d'image</span>
                             @endif
-                        </td>                        
+                        </td>  
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $product->product_status }}</td>                      
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             <div class="flex items-center gap-4">
                                 <!-- Bouton Voir -->
-                                <a href="{{ route('products.show', $product->id) }}" class="text-blue-500 hover:text-blue-700">
+                                <a href="{{ route('products.show', $product->id) }}" class="text-blue-500 hover:text-blue-700" title="Voir détails">
                                     <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12m0 0a3 3 0 11-6 0 3 3 0 016 0zm-9 0a9 9 0 0118 0m-9 9a9 9 0 01-9-9"></path>
                                     </svg>

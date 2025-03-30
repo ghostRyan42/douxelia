@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-4">
-    <div class="row justify-content-center">
+<div class="container m-auto d-flex w-100 h-100 align-item-center justify-content-center py-4">
+    <div class="row w-100 h-100 align-item-center justify-content-center">
         <div class="col-lg-6 col-md-8 col-sm-10">
             <div class="card shadow-sm">
                 <div class="card-header bg-primary text-white">
@@ -66,7 +66,7 @@
                 
                 <div class="card-footer bg-light">
                     <div class="text-center">
-                        <small>Vous avez déjà un compte ? <ct href="{{ route('login') }}">Connectez vous ici</a></small>
+                        <small>Vous avez déjà un compte ? <a href="{{ route('login') }}">Connectez vous ici</a></small>
                     </div>
                 </div>
             </div>

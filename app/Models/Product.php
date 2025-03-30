@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use App\Enums\Product_status;
 
 class Product extends Model
 {
@@ -12,8 +13,18 @@ class Product extends Model
 
     protected $fillable = [
         'category_id', 'name', 'slug', 'description',
-        'price', 'stock', 'image', 'status','code'
+        'price', 'stock', 'image', 'status','code','product_status'
     ];
+
+    protected $attributes = [
+        'status' => 'inactive',
+        'product_status' => Product_status::NEW_ARRIVAL->value,
+    ];
+
+    protected $casts = [
+        'product_status' => Product_status::class,
+    ];
+    
 
     public function category()
     {

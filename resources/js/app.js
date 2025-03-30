@@ -21,12 +21,18 @@ const app = createApp({});
 import ExampleComponent from './components/ExampleComponent.vue';
 import HeaderComponent from './components/HeaderComponent.vue'
 import BannerComposant from './components/BannerComposant.vue';
+import BannerComponent from './components/BannerComponent.vue';
 import SliderComponent from './components/SliderComponent.vue';
+import HeaderComponent2 from './components/headerComponent2.vue';
+import ProductCatalogue from './components/productCatalogue.vue';
 
 app.component('example-component', ExampleComponent);
 app.component('header-component',HeaderComponent);
+app.component('header-component-2',HeaderComponent2);
 app.component('banner-component',BannerComposant);
+app.component('banner-component-2',BannerComponent);
 app.component('slider-component',SliderComponent);
+app.component('product-catalogue',ProductCatalogue);
 app.use(router);
 
 /**

@@ -27,7 +27,7 @@
             >
               <ul class="navbar-nav ms-auto menu_nav">
                 <li class="nav-item" :class="{ active: currentRoute === '/' }">
-                  <router-link class="nav-link" to="/">Home</router-link>
+                  <router-link class="nav-link bg-primary" to="/">Home</router-link>
                 </li>
                 
                 <li class="nav-item dropdown">
@@ -116,6 +116,12 @@
                     <i class="bi bi-search"></i>
                   </button>
                 </li>
+
+                <li class="nav-item2">
+                  <router-link to="/logout" class="nav-link2 position-relative">
+                    <i class="bi bi-sign-out"></i>
+                  </router-link>
+                </li>
               </ul>
             </div>
           </div>
@@ -171,10 +177,10 @@
       document.addEventListener('click', this.closeDropdownOnClickOutside);
       
       // Get initial cart count - in a real app, use Vuex or similar
-      this.getCartCount();
+      // this.getCartCount();
       
       // Listen for cart updates
-      this.$root.$on('cart-updated', this.updateCartCount);
+      // this.$root.$on('cart-updated', this.updateCartCount);
     },
     
     beforeDestroy() {
@@ -238,8 +244,15 @@
   };
   </script>
   
-  <style>
+  <style scoped>
   /* Custom styles to enhance Bootstrap */
+  .header_area .nav-item2{
+    background-color: red;
+    width: 30px ;
+    height: 30px;
+
+  }
+
   .header_area {
     position: sticky;
     top: 0;
@@ -248,6 +261,12 @@
     background: #fff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   }
+
+  li{
+    color: aqua;
+    background-color: red;
+  }
+
 
   .header_area1{
     position: absolute;
@@ -267,7 +286,7 @@
     left: 0;
     width: 100%;
     height: 60px;
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(146, 51, 51, 0.95);
     z-index: 1000;
     padding: 10px 0;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
@@ -293,6 +312,13 @@
     color: var(--bs-primary);
     font-weight: 500;
   }
+
+  .nav-item .nav-link {
+    color: black;
+    font-size: 13px;
+    background-color: transparent; /* Changez de rouge à transparent */
+    transition: color 0.3s ease;
+}
 
   .nav-item .nav-link:hover{
     color: var(--bs-primary);

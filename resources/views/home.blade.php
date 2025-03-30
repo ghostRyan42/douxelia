@@ -6,7 +6,7 @@
 	//dd($categories)
 @endphp
 <!-- Banner Area -->
-<section class="banner-area py-5 pb-0" style="background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);">
+<section class="banner-area py-0 pb-0" style="background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);">
     <banner-component></banner-component>
 </section>
 
@@ -91,12 +91,12 @@
         
         <div class="{{ $colClass }}">
           <div class="category-card position-relative overflow-hidden rounded shadow h-100">
-            <img 
+            <a href="{{ route('product.byCategory') }}"><img 
               class="img-fluid w-100 h-100" 
               style="object-fit: cover; max-height: 300px;" 
               src="{{ $imageUrl }}" 
               alt="{{ $category['name'] }}"
-            >
+            ></a>
             <div class="category-overlay position-absolute bottom-0 start-0 w-100 p-3 bg-dark bg-opacity-50 text-white">
               <h5 class="mb-0">{{ $category['name'] }}</h5>
             </div>
@@ -117,7 +117,7 @@
             </div>
         </div>
         
-        <div class="row g-4">
+        <div class="row d-flex justify-content-center g-4">
             <slider-component></slider-component>
             <!-- <div class="col-lg-3 col-md-6">
                 <div class="card h-100 border-0 shadow-sm product-card">

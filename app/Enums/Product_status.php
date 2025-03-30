@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum ProductStatus: string
+enum Product_status: string
 {
     case FEATURED = 'featured';
     case TRENDING = 'trending';
