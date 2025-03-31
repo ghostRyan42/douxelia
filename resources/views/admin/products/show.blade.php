@@ -22,6 +22,10 @@
                     <strong class="text-gray-600 text-lg">Description:</strong>
                     <p class="text-gray-800 mt-2">{{ $product->description }}</p>
                 </div>
+                <div class="">
+                    <strong class="text-gray-600 text-lg">Statut:</strong>
+                    <p class="text-gray-800 mt-2">{{ $product->status }}</p>
+                </div>
             </div>
 
             <!-- Lien Retour à la liste des produits -->

@@ -8,8 +8,8 @@ use App\Models\Category;
 use App\Models\Review;
 use App\Models\ProductImage;
 use App\Models\OrderItem;
-use App\Enums\Product_status;
 use App\Models\ProductStatus;
+use App\Enums\Product_status; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -37,14 +37,16 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'image_url' => 'nullable|url', // Ajout d'une validation pour l'URL
-            'status' => 'nullable|string|in:' . implode(',', array_column(Product_status::cases(), 'value')), // Validation du statut
+            'image_url' => 'nullable|url', 
+            'status' => 'nullable|string|in:active,inactive', 
+            'product_status' => 'required|string|in:' . implode(',', array_column(Product_status::cases(), 'value')),
+
         ]);
-        
-        // Vérification si au moins l'image ou l'URL est fournie
-        if (!$request->hasFile('image') && !$request->has('image_url')) {
-            return back()->withErrors(['image' => 'Une image ou une URL d\'image est requise.']);
-        }
+    
+        // Vérification si une image ou une URL est fournie
+        if (!$request->hasFile('image') && !$request->filled('image_url')) {
+            return back()->withErrors(['image' => "Une image ou une URL d'image est requise."])->withInput();
+        };
     
         // Création du produit
         $product = new Product();
@@ -54,31 +56,23 @@ class ProductController extends Controller
         $product->price = $request->price;
         $product->stock = $request->stock;
         $product->category_id = $request->category_id;
+        $product->status = $request->status ?? 'inactive';
+        $product->product_status = $request->product_status;
         $product->code = 'PROD-' . strtoupper(Str::random(8));
     
-
-        // Gestion de l'image : soit une image téléchargée, soit une URL
+        // Gestion de l'image
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('products', 'public');
             $product->image = $imagePath;
-        } elseif ($request->has('image_url')) {
-            $product->image = $request->image_url; 
+        } else {
+            $product->image = $request->image_url;
         }
-        
+    
         // Sauvegarde du produit
         $product->save();
     
-        $status = $request->status ?? Product_status::NEW_ARRIVAL->value;
-
-        // Enregistrer ou mettre à jour le statut dans la table `product_status`
-        ProductStatus::create([
-            'product_id' => $product->id,
-            'status' => $status
-        ]);
-    
         return redirect()->route('products.index')->with('success', 'Produit ajouté avec succès.');
     }
-    
     
 
     public function show(Product $product)
@@ -100,36 +94,32 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'status' => 'nullable|string|in:' . implode(',', Product_status::cases()), // Validation du statut
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif',
+            'status' => 'nullable|string',
+            'product_status' => 'required|string|in:' . implode(',', array_column(Product_status::cases(), 'value')),
+
         ]);
-    
+
         $product->name = $request->name;
         $product->slug = Str::slug($request->name);
         $product->description = $request->description;
         $product->price = $request->price;
         $product->stock = $request->stock;
         $product->category_id = $request->category_id;
-    
-        // Gestion de l'image : soit une image téléchargée, soit une URL
+        $product->status = $request->status;
+        $product->product_status = $request->product_status;
+
+
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('products', 'public');
             $product->image = $imagePath;
         }
-    
-        // Mise à jour du produit
+
         $product->save();
-    
-        if ($request->status) {
-            ProductStatus::updateOrCreate(
-                ['product_id' => $product->id], // Recherche du produit
-                ['status' => $request->status]   // Mise à jour du statut
-            );
-        }
-    
+
         return redirect()->route('products.index')->with('success', 'Produit mis à jour avec succès.');
     }
-    
+
     public function destroy(Product $product)
     {
         $product->delete();
@@ -148,6 +138,5 @@ class ProductController extends Controller
         return view('product.productDetail', compact('product'));
     }
 }
-
 
 

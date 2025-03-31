@@ -17,8 +17,8 @@ return new class extends Migration
             $table->text('image')->nullable();
             $table->decimal('price', 10, 2);
             $table->integer('stock')->default(0);
-            $table->string('code')->unique(); // Code produit unique
-            $table->string('status');
+            $table->string('code')->unique(); 
+            $table->string('status')->default('inactive')->change();
             $table->timestamps();
         });
     }
