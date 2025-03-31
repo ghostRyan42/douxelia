@@ -75,7 +75,7 @@
     <div class="row g-4">
       @php
         // On saute la première catégorie si nécessaire
-        $displayCategories = array_slice($categories->toArray(), 1);
+        $displayCategories = $categories->toArray();
       @endphp
       
       @foreach($displayCategories as $index => $category)
@@ -85,8 +85,9 @@
           $colClass =  'col-lg-3 col-md-4 col-sm-6';
           
           // Vérification de l'URL de l'image
-          $imageUrl = str_starts_with($category['image'], 'https://') ? $category['image'] : $category['image'];
-          $imageUrl = !empty($imageUrl) ? $imageUrl : '/assets/logo/logo_douxelia.png';
+   
+
+          $imageUrl = $category['image_url']
         @endphp
         
         <div class="{{ $colClass }}">
