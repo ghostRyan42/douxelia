@@ -9,6 +9,7 @@ import './bootstrap';
 import '../sass/custombstrap.scss';
 // import router from './router';
 import { createApp } from 'vue';
+import mitt from 'mitt'
 
 /**
  * Next, we will create a fresh Vue application instance. You may then begin
@@ -67,5 +68,9 @@ app.component('product-single',ProductDetail);
  * an "id" attribute of "app". This element is included with the "auth"
  * scaffolding. Otherwise, you will need to add an element yourself.
  */
+
+const emitter = mitt()
+app.config.globalProperties.$emitter = emitter
+window.$emitter = emitter
 
 app.mount('#app');

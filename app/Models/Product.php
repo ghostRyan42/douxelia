@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use App\Enums\Product_status;
+use Illuminate\Support\Facades\Auth;
 
 class Product extends Model
 {
@@ -23,6 +24,11 @@ class Product extends Model
 
     protected $casts = [
         'product_status' => Product_status::class,
+    ];
+
+    protected $appends = [
+        'is_favorite',
+        'image_url'
     ];
     
 
@@ -54,6 +60,31 @@ class Product extends Model
     public function hasStatus(string $status): bool
     {
         return $this->statuses()->where('status', $status)->exists();
+    }
+
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    public function getIsFavoriteAttribute()
+    {
+        $userId = Auth::id();
+        return $userId ? $this->favorites()->where('user_id', $userId)->exists() : false;
+    }
+
+    public function getImageUrlAttribute()
+    {
+        if (!$this->image) {
+            return asset('assets/default.png'); 
+        }
+
+        if (filter_var($this->image, FILTER_VALIDATE_URL)) {
+            return $this->image;
+        }
+
+        // Sinon, on considère que c'est un chemin du storage
+        return asset('storage/' . $this->image);
     }
 
     protected static function boot()

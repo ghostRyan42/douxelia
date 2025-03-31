@@ -150,9 +150,9 @@
                   step="10"
                 >
                 <div class="d-flex justify-content-between">
-                  <span>${{ minPrice }}</span>
-                  <span>${{ priceRange }}</span>
-                  <span>${{ maxPrice }}</span>
+                  <span>{{ minPrice }}f</span>
+                  <span>{{ priceRange }}f</span>
+                  <span>{{ maxPrice }}f</span>
                 </div>
               </div>
               
@@ -209,24 +209,24 @@
               class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4"
             >
             <div 
-              v-for="product in paginatedProducts" 
+              v-for="(product) in paginatedProducts" 
               :key="product.id" 
               class="col"
-              :style="{ '--i': index }"
             >
               <div class="card h-100 product-card shadow-sm">
                 <img 
-                  :src="product.image" 
-                  :alt="product.name" 
-                  class="card-img-top object-fit-cover"
+                  :src="product.image_url ?? product.image" 
+                  :alt="product.name"
+                  @click.prevent="addToCart(product)" 
+                  class="card-img-top cursor-pointer object-fit-cover"
                 >
                 <div class="card-body">
                   <h5 class="card-title">{{ product.name }}</h5>
                   <div class="d-flex justify-content-between align-items-center">
                     <div class="price">
-                      <strong class="text-primary">${{ parseFloat(product.reduce_price || product.price).toFixed(2) }}</strong>
+                      <strong class="text-primary">Fcfa {{ parseFloat(product.reduce_price || product.price).toFixed(2) }}</strong>
                       <small v-if="product.reduce_price" class="text-muted text-decoration-line-through ms-2">
-                        ${{ parseFloat(product.price).toFixed(2) }}
+                        Fcfa{{ parseFloat(product.price).toFixed(2) }}
                       </small>
                     </div>
                   </div>
@@ -240,10 +240,11 @@
                       <i class="fas fa-shopping-bag me-1"></i><span class="d-lg-inline d-md-none d-sm-inline">Ajouter au panier</span>
                     </button>
                     <button 
-                      class="btn btn-sm btn-outline-secondary" 
-                      @click.prevent="toggleWishlist(product)"
+                      :data-product-id="product.id" 
+                      :class="{'btn btn-sm btn-outline-secondary toggle-wishlist-btn':true,'in-wishlist':product.is_favorite}"
                     >
-                      <i class="far fa-heart me-1"></i><span class="d-lg-inline d-md-none d-sm-inline">Favoris</span>
+                      <i  :class=" {'me-1':true, 'fas fa-heart': product.is_favorite , 'far fa-heart' : !product.is_favorite} "></i>
+                      <span class="d-lg-inline d-md-none d-sm-inline">Favoris</span>
                     </button>
                   </div>
                 </div>
@@ -283,7 +284,7 @@
                 :class="{ 'active': page === currentPage }"
               >
                 <a 
-                  class="page-link" 
+                  class="page-link text-white" 
                   href="#"
                   @click.prevent="changePage(page)"
                 >
@@ -329,7 +330,7 @@
   // State
   const selectedBrand = ref(null)
   const selectedColor = ref(null)
-  const priceRange = ref(500)
+  const priceRange = ref(100000)
   const sortOption = ref('default')
   const pageSize = ref(12)
   const currentPage = ref(1)
@@ -365,7 +366,7 @@
   
   // Price range
   const minPrice = ref(0)
-  const maxPrice = ref(1000)
+  const maxPrice = ref(10000000)
   
   // Get all products from all categories
   const allProducts = computed(() => {
@@ -375,6 +376,10 @@
         products = products.concat(category.products)
       }
     })
+    maxPrice.value = products.length > 0 
+        ? Math.max(...products.map(item => item.price)) 
+        : 0
+    priceRange.value = maxPrice.value
     return products
   })
   
@@ -382,7 +387,6 @@
   const filteredProducts = computed(() => {
 
     let products = allProducts.value;
-    console.log(seletedCateg.value)
       if (seletedCateg.value != null && window.location.hash !== '') {
         products = seletedCateg.value.products || [];
       }
@@ -463,21 +467,13 @@
   }
   
   function addToCart(product) {
-    if (props.isLoggedIn) {
+    // if (props.isLoggedIn) {
       window.location.replace(`/product/detail/${product.slug}`)
-    } else {
-      requireLogin()
-    }
+    // } else {
+    //   requireLogin()
+    // }
   }
   
-  function toggleWishlist(product) {
-    if (props.isLoggedIn) {
-      // Implement wishlist toggle logic
-      console.log('Toggled wishlist:', product)
-    } else {
-      requireLogin()
-    }
-  }
   
   function toggleSidebar() {
     isSidebarOpen.value = !isSidebarOpen.value
@@ -496,10 +492,12 @@
   
   // Lifecycle
   onMounted(() => {
+    console.log(props.categories)
     window.addEventListener('resize', handleResize)
-    let seletedCategslug = window.location.hash
-    seletedCateg.value = props.categories.find(item=>item.slug == seletedCategslug) ?? null
-    console.log(seletedCateg.value)
+    let seletedCategslug = window.location.hash.replace('#', '')
+    if(seletedCategslug){
+      seletedCateg.value = props.categories.find(item=>item.slug === seletedCategslug) ?? null
+    }
   })
   
   const handleResize = () => {

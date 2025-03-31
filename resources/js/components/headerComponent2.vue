@@ -2,7 +2,7 @@
   <header class="bg-white">
     <nav class="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8" aria-label="Global">
       <div class="flex lg:flex-1">
-        <a href="/" class="-m-1.5 p-1.5 flex">
+        <a href="/home" class="-m-1.5 p-1.5 flex">
           <img class="h-12 w-auto" src="/assets/logo/logo_douxelia.png" alt="" />
           <span class="meaculpa-text text-black">Douxelia</span>
         </a>
@@ -15,8 +15,8 @@
       </div>
       <PopoverGroup class="hidden lg:flex lg:gap-x-12">
         <Popover class="relative">
-          <PopoverButton class="flex items-center gap-x-1 text-sm/6 font-semibold text-gray-900">
-            Shop 
+          <PopoverButton class="flex text-secondary perso items-center gap-x-1 text-sm/6 font-semibold text-gray-900">
+            Pages
             <ChevronDownIcon class="size-5 flex-none text-gray-400" aria-hidden="true" />
           </PopoverButton>
         
@@ -55,13 +55,13 @@
           </PopoverPanel>
         </Popover>
        
-        <a href="#" class="text-sm/6 font-semibold text-gray-900">Categories</a>
+        <a href="/product/bycategory" class="text-sm/6 font-semibold text-gray-900">Shop</a>
         <a href="#" class="text-sm/6 font-semibold text-gray-900">Nouveautés</a>
         <a href="#" class="text-sm/6 font-semibold text-gray-900">Contacts</a>
       </PopoverGroup>
       <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:gap-4">
         <!-- Cart component with notification badge -->
-        <div v-if="isLogedIn" class="cart-container d-flex align-item-center justify-content-center mr-4" @click="goToCart">
+        <div v-if="isLogedIn" class="cart-container d-flex align-item-center justify-content-center mr-4">
           <CartNotificationBadge :count="cartItemsCount" color="#ff6b00" />
         </div>
         
@@ -110,7 +110,7 @@
             <div class="space-y-2 py-6">
               <Disclosure as="div" class="-mx-3" v-slot="{ open }">
                 <DisclosureButton class="flex w-full items-center justify-between rounded-lg py-2 pr-3.5 pl-3 text-base/7 font-semibold text-gray-900 hover:bg-gray-50">
-                  Shop
+                  Pages
                   <ChevronDownIcon :class="[open ? 'rotate-180 transform transition-transform duration-300' : 'transform transition-transform duration-300', 'size-5 flex-none']" aria-hidden="true" />
                 </DisclosureButton>
                 <transition
@@ -138,13 +138,13 @@
                   </DisclosurePanel>
                 </transition>
               </Disclosure>
-              <a href="#" class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 transition-colors duration-200 mobile-menu-category">Categories</a>
+              <a href="/product/bycategory" class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 transition-colors duration-200 mobile-menu-category">Shop</a>
               <a href="#" class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 transition-colors duration-200 mobile-menu-category">Nouveautés</a>
               <a href="#" class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 transition-colors duration-200 mobile-menu-category">Contacts</a>
             </div>
             <div class="py-6 flex items-center justify-between">
               <!-- Cart in mobile menu with animation -->
-              <div v-if="isLogedIn" class="cart-container-mobile" @click="goToCart">
+              <div v-if="isLogedIn" class="cart-container-mobile"  @click="closeMobileMenu">
                 <CartNotificationBadge :count="cartItemsCount" color="#ff6b00" />
               </div>
               
@@ -167,6 +167,9 @@ a {
   text-decoration: none;
 }
 
+.perso:focus{
+  
+}
 header {
   position: sticky;
   top: 0;
@@ -288,6 +291,7 @@ import {
   FingerPrintIcon,
   SquaresPlusIcon,
   XMarkIcon,
+  HeartIcon,
 } from '@heroicons/vue/24/outline'
 import { ChevronDownIcon, PhoneIcon, PlayCircleIcon } from '@heroicons/vue/20/solid'
 import axios from 'axios'
@@ -295,14 +299,13 @@ import CartNotificationBadge from './CartNotificationBadge.vue'
 
 const products = [
   { name: 'Nouveautés', description: 'Découvrez nos derniers produits', href: '#', icon: FingerPrintIcon },
-  { name: 'Categories', description: 'Explorez notre sélection par catégories', href: '#', icon: ChartPieIcon },
+  { name: 'Favoris', description: 'Retrouvez vos produits préférés', href: '#', icon: HeartIcon },
   { name: 'Panier', description: 'Consultez votre panier d\'achats', href: '/cart', icon: CursorArrowRaysIcon },
   { name: 'Commandes', description: 'Suivez vos commandes en cours', href: '#', icon: ArrowPathIcon },
 ]
 const callsToAction = []
 
 const logout = () => {
-  console.log('logging out...')
   axios.post('/logout').then(() => {
     window.location.reload()
   }).catch(err => {
@@ -310,18 +313,14 @@ const logout = () => {
   })
 }
 
-const goToCart = () => {
-  window.location.href = '/cart'
-}
-
-const cartItemsCount = ref(3)
+const cartItemsCount = ref(0)
 
 // Récupérer le nombre d'articles dans le panier
 const fetchCartItems = async () => {
   if (props.isLogedIn) {
     try {
-      const response = await axios.get('/api/cart/count')
-      cartItemsCount.value = response.data.count
+      const response = await axios.get('/cart/count')
+      cartItemsCount.value = parseInt(response.data.cart_count)
     } catch (error) {
       console.error('Erreur lors de la récupération du panier:', error)
     }
@@ -355,6 +354,9 @@ const closeMobileMenu = () => {
 
 onMounted(() => {
   fetchCartItems()
+  window.$emitter?.on('cart:updated', (count) => {
+      cartItemsCount.value = parseInt(count)
+  })
   
   // Gestion de la fermeture du menu lors du redimensionnement de l'écran
   window.addEventListener('resize', () => {
@@ -367,5 +369,6 @@ onMounted(() => {
 // Nettoyage des écouteurs d'événements
 onUnmounted(() => {
   window.removeEventListener('resize', closeMobileMenu)
+  window.$emitter?.off('cart:updated')
 })
 </script>

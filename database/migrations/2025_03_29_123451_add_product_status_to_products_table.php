@@ -14,7 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->string('product_status')->default(\App\Enums\Product_status::NEW_ARRIVAL->value);
+            $table->string('product_status')->default(Product_status::NEW_ARRIVAL->value);
         });
     }
 

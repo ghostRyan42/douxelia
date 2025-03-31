@@ -12,7 +12,7 @@
               <nav class="d-flex align-items-center">
                 <a href="/home" class="text-white text-decoration-none">Home<span class="mx-2">></span></a>
                 <a href="/product/bycategory" class="text-white text-decoration-none">Shop<span class="mx-2">></span></a>
-                <a :href="`/product/bycategory/#${product?.category?.slug}`" class="text-white text-decoration-none">{{ product?.category?.name }}<span class="mx-2">></span></a>
+                <a :href="`/product/bycategory#${product?.category?.slug}`" class="text-white text-decoration-none">{{ product?.category?.name }}<span class="mx-2">></span></a>
                 <a class="text-white text-decoration-none">{{ product?.name }}</a>
               </nav>
             </div>
@@ -36,16 +36,16 @@
                   <img :src="product?.image" class="d-block w-100 product-main-image" :alt="product?.name">
                 </div>
                 <div v-for="(img, index) in product?.images" :key="index" class="carousel-item">
-                  <img :src="img" class="d-block w-100 product-main-image" :alt="`${product?.name} - vue ${index + 1}`">
+                  <img :src="img.image_path" class="d-block w-100 product-main-image" :alt="`${product?.name} - vue ${index + 1}`">
                 </div>
               </div>
               
               <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="carousel-control-prev-icon bg-secondary" aria-hidden="true"></span>
                 <span class="visually-hidden">Previous</span>
               </button>
               <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="carousel-control-next-icon bg-secondary" aria-hidden="true"></span>
                 <span class="visually-hidden">Next</span>
               </button>
             </div>
@@ -61,7 +61,7 @@
                 class="thumbnail-item me-2" 
                 @click="setActiveSlide(index + 1)"
               >
-                <img :src="img" class="img-thumbnail" :alt="`${product?.name} - vue ${index + 1}`">
+                <img :src="img.image_path" class="img-thumbnail" :alt="`${product?.name} - vue ${index + 1}`">
               </div>
             </div>
           </div>
@@ -136,14 +136,14 @@
                 
                 <div class="d-flex flex-wrap gap-2">
                   <button 
-                    @click="addToCart" 
-                    class="btn btn-primary btn-lg"
+                    @click="(e) => addToCart(product,e)" 
+                    class="btn btn-primary text-white btn-lg"
                     :disabled="product?.stock <= 0"
                   >
                     <i class="fas fa-shopping-cart me-2"></i>Ajouter au panier
                   </button>
-                  <button @click="addToWishlist" class="btn btn-outline-secondary btn-lg">
-                    <i class="far fa-heart"></i>
+                  <button :data-product-id="product.id" :class="{'btn btn-outline-secondary btn-lg toggle-wishlist-btn':true,'in-wishlist':product.is_favorite}">
+                    <i :class="product.is_favorite ? 'fas fa-heart' : 'far fa-heart'"></i>
                   </button>
                   <button @click="shareProduct" class="btn btn-outline-secondary btn-lg">
                     <i class="fas fa-share-alt"></i>
@@ -215,11 +215,11 @@
                   <p>{{ product?.description }}</p>
                   
                   <!-- Extended description (dummy text if none provided) -->
-                  <p v-if="!extendedDescription">
+                  <!-- <p v-if="!extendedDescription">
                     Ce produit est un parfum de qualité supérieure, créé avec soin pour offrir une expérience olfactive unique. 
                     Avec ses notes distinctives et sa composition élégante, ce parfum est conçu pour durer et vous accompagner tout au long de la journée.
                   </p>
-                  <p v-else>{{ extendedDescription }}</p>
+                  <p v-else>{{ extendedDescription }}</p> -->
                 </div>
               </div>
             </div>
@@ -248,22 +248,22 @@
                           <th scope="row" class="bg-light">Catégorie</th>
                           <td>{{ product?.category?.name }}</td>
                         </tr>
-                        <tr>
+                        <!-- <tr>
                           <th scope="row" class="bg-light">Contenance</th>
                           <td>100ml</td>
-                        </tr>
+                        </tr> -->
                         <tr>
                           <th scope="row" class="bg-light">Type</th>
                           <td>Eau de Parfum</td>
                         </tr>
                         <tr>
                           <th scope="row" class="bg-light">Notes</th>
-                          <td>Orientales, épicées, boisées</td>
+                          <td>{{ product?.description }}</td>
                         </tr>
-                        <tr>
+                        <!-- <tr>
                           <th scope="row" class="bg-light">Durée</th>
                           <td>Longue tenue (8-12 heures)</td>
-                        </tr>
+                        </tr> -->
                       </tbody>
                     </table>
                   </div>
@@ -429,32 +429,33 @@
         </div>
         
         <!-- Related Products Section -->
-        <div class="related-products mb-5">
+        <div v-if="product.similaires.length > 0" class="related-products mb-5">
           <h3 class="section-title mb-4">Produits similaires</h3>
           <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
             <!-- Placeholder related products -->
-            <div v-for="n in 4" :key="n" class="col">
+            <div v-for="(item,n) in product.similaires" :key="n" class="col">
               <div class="card h-100 product-card shadow-sm">
                 <img 
-                  src="/api/placeholder/300/300" 
+                  @click="gotoDetail(item.slug)"
+                  :src="item.image" 
                   alt="Produit similaire" 
-                  class="card-img-top object-fit-cover"
+                  class="card-img-top cursor-pointer object-fit-fill"
                 >
                 <div class="card-body">
-                  <h5 class="card-title">Produit similaire {{ n }}</h5>
+                  <h5 class="card-title">{{ item.name }}</h5>
                   <div class="d-flex justify-content-between align-items-center">
                     <div class="price">
-                      <strong class="text-primary">${{ (50 + n * 5).toFixed(2) }}</strong>
+                      <strong class="text-primary">${{ item.price}}</strong>
                     </div>
                   </div>
                 </div>
                 <div class="card-footer bg-transparent">
                   <div class="d-flex justify-content-between">
-                    <button class="btn btn-sm btn-outline-primary">
+                    <a href="javascript:;" @click="gotoDetail(item.slug)" class="btn btn-sm btn-outline-primary">
                       <i class="fas fa-shopping-bag me-1"></i><span class="d-lg-inline d-md-none d-sm-inline">Ajouter au panier</span>
-                    </button>
-                    <button class="btn btn-sm btn-outline-secondary">
-                      <i class="far fa-heart me-1"></i><span class="d-lg-inline d-md-none d-sm-inline">Favoris</span>
+                    </a>
+                    <button :data-product-id="item.id" :class="{'btn btn-sm btn-outline-secondary toggle-wishlist-btn':true,'in-wishlist':item.is_favorite}">
+                      <i :class=" {'me-1':true, 'fas fa-heart': item.is_favorite , 'far fa-heart' : !item.is_favorite} "></i><span class="d-lg-inline d-md-none d-sm-inline">Favoris</span>
                     </button>
                   </div>
                 </div>
@@ -490,12 +491,13 @@
   const reviewRating = ref(0)
   const reviewComment = ref('')
   const extendedDescription = ref(null)
+  let carouselInstance = null;
   
   // Methods
   function setActiveSlide(index) {
-    // This would normally use bootstrap carousel API
-    // For simplicity, we'll just log the action
-    console.log(`Setting active slide to ${index}`)
+    if (carouselInstance) {
+      carouselInstance.to(index);
+    }
   }
   
   function incrementQuantity() {
@@ -510,18 +512,25 @@
     }
   }
   
-  function addToCart() {
+  function addToCart(product ,e) {
     if (props.isLoggedIn) {
-      console.log(`Adding ${quantity.value} of ${props.product?.name} to cart`)
-      // Implement cart logic here
+      window.addToCart(product.id, quantity.value, e.currentTarget )
     } else {
       requireLogin()
     }
   }
+
+  function gotoDetail(slug) {
+    // if (props.isLoggedIn) {
+      window.location.replace(`/product/detail/${slug}`)
+    // } else {
+    //   requireLogin()
+    // }
+  }
   
-  function addToWishlist() {
+  function addToWishlist(product,e) {
     if (props.isLoggedIn) {
-      console.log(`Adding ${props.product?.name} to wishlist`)
+        window.toggleWishlist(product.id, e.currentTarget);
       // Implement wishlist logic here
     } else {
       requireLogin()
@@ -577,14 +586,13 @@
     }).format(date)
   }
   
-  function requireLogin() {
-    // Redirect to login page or show login modal
-    alert('Veuillez vous connecter pour effectuer cette action')
-  }
-  
   // Lifecycle hooks
   onMounted(() => {
     console.log('Product detail component mounted:', props.product)
+    const carouselElement = document.getElementById("productCarousel");
+    if (carouselElement) {
+      carouselInstance = new bootstrap.Carousel(carouselElement);
+    }
   })
   
   // Watch for product changes
@@ -654,7 +662,7 @@
   /* Product Detail Styles */
   .product-main-image {
     height: 400px;
-    object-fit: cover;
+    object-fit: fill;
   }
   
   .thumbnail-container {
@@ -792,4 +800,7 @@
     background-color: var(--bs-primary);
   }
 
+  .btn-outline-secondary:hover {
+      color: white !important; /* Texte en blanc */
+  }
 </style>

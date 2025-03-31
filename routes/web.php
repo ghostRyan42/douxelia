@@ -28,9 +28,20 @@ Route::get('admin/login', [AuthController::class, 'showLoginForm'])->name('admin
 Route::post('admin/login', [AuthController::class, 'login'])->name('admin.login');
 Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
-// Route::middleware(['auth:admin'])->group(function () {
-//     Route::get('admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
-// });
+Route::middleware(['auth:web'])->group(function () {
+    // Panier
+    Route::post('/cart/add', 'App\Http\Controllers\CartController@add')->name('cart.add');
+    Route::post('/cart/remove', 'App\Http\Controllers\CartController@remove')->name('cart.remove');
+    Route::post('/cart/update-quantity', 'App\Http\Controllers\CartController@updateQuantity')->name('cart.update-quantity');
+    Route::get('/cart/count', 'App\Http\Controllers\CartController@count')->name('cart.count');
+    Route::get('/cart/details', 'App\Http\Controllers\CartController@index')->name('cart.index');
+    
+    // Favoris
+    Route::post('/wishlist/add', 'App\Http\Controllers\WishlistController@add')->name('wishlist.add');
+    Route::post('/wishlist/remove', 'App\Http\Controllers\WishlistController@remove')->name('wishlist.remove');
+    Route::get('/wishlist/check', 'App\Http\Controllers\WishlistController@check')->name('wishlist.check');
+});
+
 Route::middleware(['auth'])->prefix('admin')->group(function () {
     // Route::get('/admin/dashboard', [DashboardController::class, 'index']);
 
