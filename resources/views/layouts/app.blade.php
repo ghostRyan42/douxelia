@@ -21,6 +21,8 @@
     <!-- Google Fonts Mea Culpa -->
     <link href="https://fonts.googleapis.com/css2?family=Mea+Culpa&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/jquery-nice-select@1.1.0/css/nice-select.min.css" rel="stylesheet">
+    
 
 
     <!-- Scripts -->
@@ -34,9 +36,6 @@
             color="#0d6efd" 
             >
         </l-bouncy>
-        <!-- <div class="loader-logo ms-3 meaculpa-text">
-            {{ config('app.name', 'Douxelia') }}
-        </div> -->
     </div>
     
     <div id="app">
@@ -76,6 +75,9 @@
 <script type="module" src="https://cdn.jsdelivr.net/npm/ldrs/dist/auto/bouncy.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-nice-select@1.1.0/js/jquery.nice-select.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
     const preloaderOptions = {
             fadeOutTime: 500,  // en ms
@@ -102,9 +104,8 @@
         setTimeout(hidePreloader, 5000);
 
         document.addEventListener('DOMContentLoaded', function() {
-            // Récupérer la valeur de la variable CSS --bs-primary
-            const primaryColor = getComputedStyle(document.documentElement)
-                .getPropertyValue('--bs-primary').trim();
+
+            $('select').niceSelect();
             
             // Appliquer la couleur au loader
             const bouncyLoader = document.getElementById('bouncy-loader');
@@ -112,6 +113,27 @@
                 bouncyLoader.setAttribute('color', primaryColor);
             }
         });
+
+        function requireLogin() {
+            Swal.fire({
+                title: "Connexion requise",
+                text: "Vous devez être connecté pour poursuivre cette opération.",
+                icon: "warning",
+                confirmButtonText: "Se connecter",
+                showCancelButton: true,
+                cancelButtonText: "Annuler",
+                buttonsStyling: false,
+                customClass: {
+                    confirmButton: "btn btn-outline-primary mx-2",
+                    cancelButton: "btn btn-secondary mx-2"
+                    }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                window.location.href = "/login"; // Redirection vers la page de connexion
+                }
+            });
+            }
+
 
     
 </script>

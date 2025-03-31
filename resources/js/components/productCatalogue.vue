@@ -2,24 +2,24 @@
   <div class="shop-category container-fluid px-0">
     <!-- Banner Area -->
     <section class="banner-area organic-breadcrumb bg-light mb-4">
-      <div class="container">
+      <div class="w-100">
         <div 
-          :style="{backgroundImage: bannerImg}" 
+          :style="{backgroundImage: currentBannerImg}"  
           class="breadcrumb-banner d-flex flex-wrap align-items-center justify-content-end rounded shadow-sm"
         >
           <div class="col-first text-white p-4">
-            <h1 class="display-4 mb-3">{{ pageTitle }}</h1>
+            <h1 class="display-4 mb-3">{{ currentBannerText }}</h1>
             <nav class="d-flex align-items-center">
-              <a href="/" class="text-white text-decoration-none">Home<span class="mx-2">›</span></a>
-              <a href="/shop" class="text-white text-decoration-none">Shop<span class="mx-2">›</span></a>
-              <a href="/category" class="text-white text-decoration-none">{{ pageTitle }}</a>
+              <a href="/home" class="text-white text-decoration-none">Home<span class="mx-2">></span></a>
+              <a href="/product/bycategory" class="text-white text-decoration-none">Shop<span class="mx-2">></span></a>
+              <a class="text-white text-decoration-none">{{ seletedCateg != null ? seletedCateg.name : 'Tout les produits' }}</a>
             </nav>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="container-fluid px-4">
+    <div class="container container-fluid px-4">
       <div class="row">
         <!-- Sidebar mobile toggle button -->
         <button 
@@ -44,7 +44,7 @@
         >
           <!-- Sidebar header for mobile -->
           <div class="sidebar-header d-md-none">
-            <h5 class="mb-0">Filters</h5>
+            <h5 class="mb-0">Filtres</h5>
             <button @click="toggleSidebar" class="sidebar-close" aria-label="Close filters">
               <i class="fas fa-times"></i>
             </button>
@@ -53,20 +53,36 @@
           <!-- Categories Filter -->
           <div class="card sidebar-categories shadow-sm">
             <div class="card-header bg-primary text-white">
-              <h5 class="mb-0">Browse Categories</h5>
+              <h5 class="mb-0">Parcourir les catégories</h5>
             </div>
             <ul class="list-group list-group-flush">
               <li 
-                v-for="category in categories" 
-                :key="category.id" 
-                class="list-group-item"
+                :class="{'list-group-item':true, 'active' : seletedCateg == null}"
               >
                 <a 
-                  :href="`#${category.slug}`"
                   class="text-decoration-none d-flex justify-content-between align-items-center"
+                  @click.prevent="updateSelectedCategory(null)"
+                >
+                  Tout
+                  <span class="badge bg-secondary rounded-pill">
+                    {{ allProducts.length }}
+                  </span>
+                </a>
+              </li>
+              <li 
+                v-for="category in categories" 
+                :key="category.id" 
+                :class="{'list-group-item':true, 'active' : seletedCateg != null && seletedCateg.id == category.id}"
+              >
+                <a 
+                  href=""
+                  class="text-decoration-none d-flex justify-content-between align-items-center"
+                  @click.prevent="updateSelectedCategory(category.slug)"
                 >
                   {{ category.name }}
-                  <span class="badge bg-secondary rounded-pill">{{ category.productCount }}</span>
+                  <span class="badge bg-secondary rounded-pill">
+                    {{ category.products ? category.products.length : 0 }}
+                  </span>
                 </a>
               </li>
             </ul>
@@ -75,12 +91,12 @@
           <!-- Product Filters -->
           <div class="card sidebar-filter mt-4 shadow-sm">
             <div class="card-header bg-primary text-white">
-              <h5 class="mb-0">Product Filters</h5>
+              <h5 class="mb-0">Filtres de produits</h5>
             </div>
             <div class="card-body">
               <!-- Brands Filter -->
               <div class="mb-3">
-                <h6 class="card-subtitle mb-2 text-muted">Brands</h6>
+                <h6 class="card-subtitle mb-2 text-muted">Marques</h6>
                 <div class="form-check" 
                   v-for="brand in brands" 
                   :key="brand.id"
@@ -102,7 +118,7 @@
 
               <!-- Color Filter -->
               <div class="mb-3">
-                <h6 class="card-subtitle mb-2 text-muted">Color</h6>
+                <h6 class="card-subtitle mb-2 text-muted">Couleur</h6>
                 <div class="form-check" 
                   v-for="color in colors" 
                   :key="color.id"
@@ -124,7 +140,7 @@
 
               <!-- Price Range Filter -->
               <div>
-                <h6 class="card-subtitle mb-2 text-muted">Price Range</h6>
+                <h6 class="card-subtitle mb-2 text-muted">Fourchette de prix</h6>
                 <input 
                   type="range" 
                   class="form-range" 
@@ -145,7 +161,7 @@
                 @click="toggleSidebar" 
                 class="btn btn-primary w-100 mt-4 d-md-none"
               >
-                Apply Filters
+                Appliquer les filtres
               </button>
             </div>
           </div>
@@ -156,16 +172,16 @@
           <!-- Filter Bar -->
           <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
             <div class="d-flex align-items-center mb-2 mb-sm-0">
-              <select class="form-select form-select-sm me-2" v-model="sortOption">
-                <option value="default">Default sorting</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="newest">Newest Arrivals</option>
+              <select class="border-primary me-2" v-model="sortOption">
+                <option value="default">Tri par défaut</option>
+                <option value="price-low">Prix: Croissant</option>
+                <option value="price-high">Prix: Décroissant</option>
+                <option value="newest">Nouveautés</option>
               </select>
-              <select class="form-select form-select-sm" v-model="pageSize">
-                <option value="12">Show 12</option>
-                <option value="24">Show 24</option>
-                <option value="36">Show 36</option>
+              <select class="border-primary" v-model="pageSize">
+                <option value="12">Afficher 12</option>
+                <option value="24">Afficher 24</option>
+                <option value="36">Afficher 36</option>
               </select>
             </div>
             <div class="d-md-none">
@@ -173,17 +189,30 @@
                 @click="toggleSidebar" 
                 class="btn btn-sm btn-outline-primary"
               >
-                <i class="fas fa-filter me-1"></i>Filters
+                <i class="fas fa-filter me-1"></i>Filtres
               </button>
             </div>
           </div>
 
+          <div v-if="seletedCateg" class="alert d-none d-lg-block d-md-block alert-primary mb-3">
+            Produits dans la catégorie : <strong>{{ seletedCateg.name }}</strong>
+            <button @click="updateSelectedCategory(null)" class="btn btn-sm btn-outline-secondary ms-2">
+              <i class="fas fa-times"></i> Effacer
+            </button>
+          </div>
+
           <!-- Product Grid -->
-          <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+          <div class=" main-product px-2 py-2" style="overflow-y: auto; width:fit-content; overflow-x:hidden;">
+            <transition-group 
+              name="product-list"
+              tag="div"
+              class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4"
+            >
             <div 
               v-for="product in paginatedProducts" 
               :key="product.id" 
               class="col"
+              :style="{ '--i': index }"
             >
               <div class="card h-100 product-card shadow-sm">
                 <img 
@@ -195,41 +224,42 @@
                   <h5 class="card-title">{{ product.name }}</h5>
                   <div class="d-flex justify-content-between align-items-center">
                     <div class="price">
-                      <strong class="text-primary">${{ product.currentPrice.toFixed(2) }}</strong>
-                      <small v-if="product.originalPrice" class="text-muted text-decoration-line-through ms-2">
-                        ${{ product.originalPrice.toFixed(2) }}
+                      <strong class="text-primary">${{ parseFloat(product.reduce_price || product.price).toFixed(2) }}</strong>
+                      <small v-if="product.reduce_price" class="text-muted text-decoration-line-through ms-2">
+                        ${{ parseFloat(product.price).toFixed(2) }}
                       </small>
                     </div>
                   </div>
                 </div>
                 <div class="card-footer bg-transparent">
-                  <div class="d-flex justify-content-between">
+                  <div class="d-flex  justify-content-between">
                     <button 
                       class="btn btn-sm btn-outline-primary" 
                       @click.prevent="addToCart(product)"
                     >
-                      <i class="fas fa-shopping-bag me-1"></i>Add to Bag
+                      <i class="fas fa-shopping-bag me-1"></i><span class="d-lg-inline d-md-none d-sm-inline">Ajouter au panier</span>
                     </button>
                     <button 
                       class="btn btn-sm btn-outline-secondary" 
                       @click.prevent="toggleWishlist(product)"
                     >
-                      <i class="far fa-heart me-1"></i>Wishlist
+                      <i class="far fa-heart me-1"></i><span class="d-lg-inline d-md-none d-sm-inline">Favoris</span>
                     </button>
                   </div>
                 </div>
               </div>
             </div>
+          </transition-group>
           </div>
 
           <!-- Empty state for no products -->
           <div v-if="paginatedProducts.length === 0" class="text-center py-5">
             <div class="py-4">
               <i class="fas fa-search fa-3x text-muted mb-3"></i>
-              <h4>No products found</h4>
-              <p class="text-muted">Try adjusting your search or filter criteria</p>
+              <h4>Aucun produit trouvé</h4>
+              <p class="text-muted">Essayez d'ajuster vos critères de recherche ou de filtrage</p>
               <button @click="resetFilters" class="btn btn-outline-primary mt-2">
-                Reset Filters
+                Réinitialiser les filtres
               </button>
             </div>
           </div>
@@ -243,7 +273,7 @@
                   href="#" 
                   @click.prevent="prevPage"
                 >
-                  Previous
+                  Précédent
                 </a>
               </li>
               <li 
@@ -266,7 +296,7 @@
                   href="#" 
                   @click.prevent="nextPage"
                 >
-                  Next
+                  Suivant
                 </a>
               </li>
             </ul>
@@ -276,8 +306,247 @@
     </div>
   </div>
 </template>
+  
+<script setup>
+  import { ref, computed, onMounted, onUnmounted } from 'vue'
+  
+  // Props
+  const props = defineProps({
+    pageTitle: {
+      type: String,
+      default: 'Catégorie'
+    },
+    categories: {
+      type: Array,
+      default: () => []
+    },
+    isLoggedIn: {
+      type: Boolean,
+      default: false
+    }
+  })
+  
+  // State
+  const selectedBrand = ref(null)
+  const selectedColor = ref(null)
+  const priceRange = ref(500)
+  const sortOption = ref('default')
+  const pageSize = ref(12)
+  const currentPage = ref(1)
+  const isSidebarOpen = ref(false)
+  const seletedCateg = ref(null)
+  
+  // Brands and Colors (default data)
+  const brands = ref([
+    { id: 1, name: 'Apple', slug: 'apple', productCount: 29 },
+    { id: 2, name: 'Asus', slug: 'asus', productCount: 29 },
+    // Add more brands
+  ])
+  
+  const colors = ref([
+    { id: 1, name: 'Noir', slug: 'black', productCount: 29 },
+    { id: 2, name: 'Cuir Noir', slug: 'black-leather', productCount: 29 },
+    // Add more colors
+  ])
+
+  const currentBannerImg = computed(() => {
+    if (seletedCateg.value && seletedCateg.value.image) {
+      return `url(${seletedCateg.value.image})`
+    }
+    return ''
+  })
+
+  const currentBannerText = computed(() => {
+    if (seletedCateg.value && seletedCateg.value.name) {
+      return `${seletedCateg.value.name}`
+    }
+    return 'Produits Par Catégorie'
+  })
+  
+  // Price range
+  const minPrice = ref(0)
+  const maxPrice = ref(1000)
+  
+  // Get all products from all categories
+  const allProducts = computed(() => {
+    let products = []
+    props.categories.forEach(category => {
+      if (category.products && Array.isArray(category.products)) {
+        products = products.concat(category.products)
+      }
+    })
+    return products
+  })
+  
+  // Computed Properties
+  const filteredProducts = computed(() => {
+
+    let products = allProducts.value;
+    console.log(seletedCateg.value)
+      if (seletedCateg.value != null && window.location.hash !== '') {
+        products = seletedCateg.value.products || [];
+      }
+
+    return products.filter(product => {
+     
+      const brandMatch = !selectedBrand.value || product.brand === selectedBrand.value
+      
+      const colorMatch = !selectedColor.value || product.color === selectedColor.value
+      
+      const productPrice = parseFloat(product.reduce_price || product.price)
+      const priceMatch = productPrice <= priceRange.value
+  
+      return brandMatch && colorMatch && priceMatch
+    })
+  })
+  
+  const sortedProducts = computed(() => {
+    const productsToSort = [...filteredProducts.value]
+    
+    switch(sortOption.value) {
+      case 'price-low':
+        return productsToSort.sort((a, b) => {
+          const priceA = parseFloat(a.reduce_price || a.price)
+          const priceB = parseFloat(b.reduce_price || b.price)
+          return priceA - priceB
+        })
+      case 'price-high':
+        return productsToSort.sort((a, b) => {
+          const priceA = parseFloat(a.reduce_price || a.price)
+          const priceB = parseFloat(b.reduce_price || b.price)
+          return priceB - priceA
+        })
+      case 'newest':
+        return productsToSort.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      default:
+        return productsToSort
+    }
+  })
+  
+  const paginatedProducts = computed(() => {
+    const start = (currentPage.value - 1) * pageSize.value
+    const end = start + pageSize.value
+    return sortedProducts.value.slice(start, end)
+  })
+  
+  const totalPages = computed(() => 
+    Math.ceil(sortedProducts.value.length / pageSize.value)
+  )
+  
+  // Methods
+  function changePage(page) {
+    currentPage.value = page
+  }
+
+  function updateSelectedCategory(categorySlug) {
+    if (!categorySlug) {
+      seletedCateg.value = null
+      history.pushState("", document.title, window.location.pathname + window.location.search)
+    } else {
+      seletedCateg.value = props.categories.find(item => item.slug === categorySlug) || null      
+      window.location.hash = categorySlug
+    }
+    
+    currentPage.value = 1
+  }
+  
+  function prevPage() {
+    if (currentPage.value > 1) {
+      currentPage.value--
+    }
+  }
+  
+  function nextPage() {
+    if (currentPage.value < totalPages.value) {
+      currentPage.value++
+    }
+  }
+  
+  function addToCart(product) {
+    if (props.isLoggedIn) {
+      window.location.replace(`/product/detail/${product.slug}`)
+    } else {
+      requireLogin()
+    }
+  }
+  
+  function toggleWishlist(product) {
+    if (props.isLoggedIn) {
+      // Implement wishlist toggle logic
+      console.log('Toggled wishlist:', product)
+    } else {
+      requireLogin()
+    }
+  }
+  
+  function toggleSidebar() {
+    isSidebarOpen.value = !isSidebarOpen.value
+    document.body.style.overflow = isSidebarOpen.value ? 'hidden' : 'auto'
+  }
+  
+  // Optional: Reset filters
+  function resetFilters() {
+    selectedBrand.value = null
+    selectedColor.value = null
+    priceRange.value = maxPrice.value
+    sortOption.value = 'default'
+    pageSize.value = 12
+    currentPage.value = 1
+  }
+  
+  // Lifecycle
+  onMounted(() => {
+    window.addEventListener('resize', handleResize)
+    let seletedCategslug = window.location.hash
+    seletedCateg.value = props.categories.find(item=>item.slug == seletedCategslug) ?? null
+    console.log(seletedCateg.value)
+  })
+  
+  const handleResize = () => {
+    if (window.innerWidth > 768 && isSidebarOpen.value) {
+      isSidebarOpen.value = false
+      document.body.style.overflow = 'auto'
+    }
+  }
+  
+  onUnmounted(() => {
+    window.removeEventListener('resize', handleResize)
+    document.body.style.overflow = 'auto'
+  })
+</script>
 
 <style scoped>
+
+.main-product{
+  max-height: 100vh;
+  overflow-y: auto;
+}
+
+.product-list-enter-active,
+.product-list-leave-active {
+  transition: all 0.5s ease;
+}
+
+.product-list-enter-from {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+.product-list-leave-to {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+/* Animation décalée pour les éléments */
+.product-list-enter-active {
+  transition-delay: calc(0.1s * var(--i));
+}
+
+/* Style optionnel pour améliorer la fluidité sur l'ensemble de la page */
+.sidebar-categories .list-group-item a,
+.product-card {
+  will-change: transform;
+}
 /* Styles généraux améliorés */
 .shop-category {
   position: relative;
@@ -290,7 +559,7 @@
   background-blend-mode: overlay;
   background-color: rgba(0, 0, 0, 0.5);
   border-radius: 8px;
-  height: 220px;
+  height: 320px;
   position: relative;
   overflow: hidden;
   transition: all 0.3s ease;
@@ -397,19 +666,23 @@
   border-left: 3px solid var(--bs-primary);
 }
 
+.sidebar-categories .list-group-item.active {
+  background-color: var(--bs-secondary);
+  border-left: 3px solid white;
+}
+
+.sidebar-categories .list-group-item.active a {
+  color: white;
+}
+
 .form-check-input:checked {
   background-color: var(--bs-primary);
   border-color: var(--bs-primary);
 }
 
-/* Style pour les sélecteurs */
-.form-select {
-  cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: none;
-}
 
-.form-select:focus {
+
+select:focus {
   border-color: var(--bs-primary);
   box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
 }
@@ -594,188 +867,6 @@
   outline: 3px solid rgba(var(--bs-primary-rgb), 0.5);
   outline-offset: 2px;
 }
-</style>
-  
-  <script setup>
-    import { ref, computed, onMounted, onUnmounted } from 'vue'
-    
-    // Props
-    const props = defineProps({
-        pageTitle: {
-        type: String,
-        default: 'Fashion Category'
-        },
-        bannerImg:{
-            type: String,
-            required:true
-        },
-        categories: {
-        type: Array,
-        default: () => [
-            {
-            id: 1,
-            name: 'Fruits and Vegetables',
-            slug: 'fruits-vegetables',
-            productCount: 53,
-            subcategories: [
-                { id: 11, name: 'Frozen Fish', productCount: 13, link: '#' },
-                { id: 12, name: 'Dried Fish', productCount: 9, link: '#' },
-            ]
-            },
-            // Add more default categories
-        ]
-        },
-        products: {
-        type: Array,
-        default: () => [
-            {
-            id: 1,
-            name: 'Addidas New Hammer Sole',
-            image: '/assets/img/product/p1.jpg',
-            currentPrice: 150.00,
-            originalPrice: 210.00
-            },
-            // Add more default products
-        ]
-        },
-        isLoggedIn: {
-        type: Boolean,
-        default: false
-        }
-    })
-    
-    // State
-    const selectedBrand = ref(null)
-    const selectedColor = ref(null)
-    const priceRange = ref(500)
-    const sortOption = ref('default')
-    const pageSize = ref(12)
-    const currentPage = ref(1)
-    
-    // Brands and Colors (default data)
-    const brands = ref([
-        { id: 1, name: 'Apple', slug: 'apple', productCount: 29 },
-        { id: 2, name: 'Asus', slug: 'asus', productCount: 29 },
-        // Add more brands
-    ])
-    
-    const colors = ref([
-        { id: 1, name: 'Black', slug: 'black', productCount: 29 },
-        { id: 2, name: 'Black Leather', slug: 'black-leather', productCount: 29 },
-        // Add more colors
-    ])
-    
-    // Price range
-    const minPrice = ref(0)
-    const maxPrice = ref(1000)
-    
-    // Computed Properties
-    const filteredProducts = computed(() => {
-        return props.products.filter(product => {
-        // Apply brand filter
-        const brandMatch = !selectedBrand.value || product.brand === selectedBrand.value
-        
-        // Apply color filter
-        const colorMatch = !selectedColor.value || product.color === selectedColor.value
-        
-        // Apply price filter
-        const priceMatch = product.currentPrice <= priceRange.value
-    
-        return brandMatch && colorMatch && priceMatch
-        })
-    })
-    
-    const sortedProducts = computed(() => {
-        const productsToSort = [...filteredProducts.value]
-        
-        switch(sortOption.value) {
-        case 'price-low':
-            return productsToSort.sort((a, b) => a.currentPrice - b.currentPrice)
-        case 'price-high':
-            return productsToSort.sort((a, b) => b.currentPrice - a.currentPrice)
-        case 'newest':
-            return productsToSort.sort((a, b) => b.id - a.id)
-        default:
-            return productsToSort
-        }
-    })
-    
-    const paginatedProducts = computed(() => {
-        const start = (currentPage.value - 1) * pageSize.value
-        const end = start + pageSize.value
-        return sortedProducts.value.slice(start, end)
-    })
-    
-    const totalPages = computed(() => 
-        Math.ceil(sortedProducts.value.length / pageSize.value)
-    )
-    
-    // Methods
-    function changePage(page) {
-        currentPage.value = page
-    }
-    
-    function prevPage() {
-        if (currentPage.value > 1) {
-        currentPage.value--
-        }
-    }
-    
-    function nextPage() {
-        if (currentPage.value < totalPages.value) {
-        currentPage.value++
-        }
-    }
-    
-    function addToCart(product) {
-        if (props.isLoggedIn) {
-        // Implement add to cart logic
-        console.log('Added to cart:', product)
-        } else {
-        // Redirect to login or show login modal
-        alert('Please log in to add items to cart')
-        }
-    }
-    
-    function toggleWishlist(product) {
-        if (props.isLoggedIn) {
-        // Implement wishlist toggle logic
-        console.log('Toggled wishlist:', product)
-        } else {
-        alert('Please log in to add to wishlist')
-        }
-    }
-    
-    function viewProductDetails(product) {
-        // Implement navigation to product details page
-        console.log('View product details:', product)
-    }
-    
-    // Optional: Reset filters
-    function resetFilters() {
-        selectedBrand.value = null
-        selectedColor.value = null
-        priceRange.value = maxPrice.value
-        sortOption.value = 'default'
-        pageSize.value = 12
-        currentPage.value = 1
-    }
-    
-    // Lifecycle
-    onMounted(() => {
-        // Any initialization logic
-        window.addEventListener('resize', handleResize)
-    })
-    const handleResize = () => {
-      if (window.innerWidth > 768 && isSidebarOpen.value) {
-        isSidebarOpen.value = false
-        document.body.style.overflow = 'auto'
-      }
-    }
 
-    onUnmounted(() => {
-      window.removeEventListener('resize', handleResize)
-       document.body.style.overflow = 'auto'
-    })
-  </script>
+</style>
   

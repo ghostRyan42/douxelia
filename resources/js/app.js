@@ -5,9 +5,9 @@
  */
 
 import './bootstrap';
-import './main';
+// import './main';
 import '../sass/custombstrap.scss';
-import router from './router';
+// import router from './router';
 import { createApp } from 'vue';
 
 /**
@@ -16,7 +16,18 @@ import { createApp } from 'vue';
  * to use in your application's views. An example is included for you.
  */
 
-const app = createApp({});
+const app = createApp({
+    data() {
+        return {
+          cartItemsCount: 0 
+        }
+      },
+    methods: {
+        updateCartCount(count) {
+          this.cartItemsCount = count;
+        }
+      }
+});
 
 import ExampleComponent from './components/ExampleComponent.vue';
 import HeaderComponent from './components/HeaderComponent.vue'
@@ -25,6 +36,8 @@ import BannerComponent from './components/BannerComponent.vue';
 import SliderComponent from './components/SliderComponent.vue';
 import HeaderComponent2 from './components/headerComponent2.vue';
 import ProductCatalogue from './components/productCatalogue.vue';
+import NotiFireComponent from './components/CartNotificationBadge.vue';
+import ProductDetail from './components/ProductDetail.vue';
 
 app.component('example-component', ExampleComponent);
 app.component('header-component',HeaderComponent);
@@ -33,7 +46,9 @@ app.component('banner-component',BannerComposant);
 app.component('banner-component-2',BannerComponent);
 app.component('slider-component',SliderComponent);
 app.component('product-catalogue',ProductCatalogue);
-app.use(router);
+app.component('cart-notification',NotiFireComponent);
+app.component('product-single',ProductDetail);
+// app.use(router);
 
 /**
  * The following block of code may be used to automatically register your

@@ -91,7 +91,7 @@
         
         <div class="{{ $colClass }}">
           <div class="category-card position-relative overflow-hidden rounded shadow h-100">
-            <a href="{{ route('product.byCategory') }}"><img 
+            <a href="{{ route('product.byCategory') }}#{{ $category['slug'] }}"><img 
               class="img-fluid w-100 h-100" 
               style="object-fit: cover; max-height: 300px;" 
               src="{{ $imageUrl }}" 

@@ -138,7 +138,14 @@ class ProductController extends Controller
 
     public function byCategory()
     {
-        return view('product.byCategory');
+        $categories = Category::with('products')->get();
+        return view('product.byCategory', compact('categories'));
+    }
+
+    public function byDetail($slug)
+    {
+        $product = Product::with(['reviews','images', 'category', 'orderItems'])->where('slug', $slug)->get();
+        return view('product.productDetail', compact('product'));
     }
 }
 

@@ -23,6 +23,7 @@ Auth::routes();
 
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 Route::get('/product/bycategory', [ProductController::class, 'byCategory'])->name('product.byCategory');
+Route::get('/product/detail/{slug}', [ProductController::class, 'byDetail'])->name('product.detail');
 Route::get('admin/login', [AuthController::class, 'showLoginForm'])->name('admin.login.form');
 Route::post('admin/login', [AuthController::class, 'login'])->name('admin.login');
 Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
