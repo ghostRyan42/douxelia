@@ -31,12 +31,12 @@
             >
               <div>
                 <div class="p-4">
-                  <div v-for="item in products" :key="item.name" class="group relative flex items-center gap-x-6 rounded-lg p-4 text-sm/6 hover:bg-gray-50">
+                  <div v-for="item in products" :key="item.name" :class="{'group relative flex items-center gap-x-6 rounded-lg p-4 text-sm/6 hover:bg-gray-50':true}">
                     <div class="flex size-11 flex-none items-center justify-center rounded-lg bg-gray-50 group-hover:bg-white">
                       <component :is="item.icon" class="size-6 text-gray-600 group-hover:text-indigo-600" aria-hidden="true" />
                     </div>
                     <div class="flex-auto">
-                      <a :href="item.href" class="block font-semibold text-gray-900">
+                      <a @click="!isLogedIn && (item.name=='Favoris' || item.name == 'Panier' || item.name == 'Commandes') ? goLogin($event) : null " :href="item.href" :class="{'block font-semibold text-gray-900':true, 'open-favorite-sidebar': item.name === 'Favoris' && isLogedIn ,'open-cart-sidebar': item.name === 'Panier' && isLogedIn }">
                         {{ item.name }}
                         <span class="absolute inset-0" />
                       </a>
@@ -287,9 +287,9 @@ import {
   ArrowPathIcon,
   Bars3Icon,
   ChartPieIcon,
-  CursorArrowRaysIcon,
+  ArchiveBoxIcon,
   FingerPrintIcon,
-  SquaresPlusIcon,
+  ShoppingCartIcon,
   XMarkIcon,
   HeartIcon,
 } from '@heroicons/vue/24/outline'
@@ -300,8 +300,8 @@ import CartNotificationBadge from './CartNotificationBadge.vue'
 const products = [
   { name: 'Nouveautés', description: 'Découvrez nos derniers produits', href: '#', icon: FingerPrintIcon },
   { name: 'Favoris', description: 'Retrouvez vos produits préférés', href: '#', icon: HeartIcon },
-  { name: 'Panier', description: 'Consultez votre panier d\'achats', href: '/cart', icon: CursorArrowRaysIcon },
-  { name: 'Commandes', description: 'Suivez vos commandes en cours', href: '#', icon: ArrowPathIcon },
+  { name: 'Panier', description: 'Consultez votre panier d\'achats', href: '#', icon: ShoppingCartIcon },
+  { name: 'Commandes', description: 'Suivez vos commandes en cours', href: '#', icon: ArchiveBoxIcon },
 ]
 const callsToAction = []
 
@@ -311,6 +311,11 @@ const logout = () => {
   }).catch(err => {
     console.error('Erreur de déconnexion:', err)
   })
+}
+
+const goLogin = (e) => {
+  e.preventDefault()
+  window.location.href = '/login'
 }
 
 const cartItemsCount = ref(0)

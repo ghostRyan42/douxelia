@@ -28,17 +28,23 @@ class HomeController extends Controller
     {
         $categories = Category::all();
     
-        $trendingProducts = Product::whereHas('statuses', function ($query) {
-            $query->where('status', Product_status::TRENDING->value);
-        })->take(5)->get();
-
-        $newArrivals = Product::whereHas('statuses', function ($query) {
-            $query->where('status', Product_status::NEW_ARRIVAL->value);
-        })->take(5)->get();
-
-        $featuredProducts = Product::whereHas('statuses', function ($query) {
-            $query->where('status', Product_status::FEATURED->value);
-        })->take(5)->get();
+        $trendingProducts = Product::where('status', 'active')
+            ->where('product_status', Product_status::TRENDING->value)
+            ->latest()
+            ->take(5)
+            ->get();
+        
+        $newArrivals = Product::where('status', 'active')
+            ->where('product_status', Product_status::NEW_ARRIVAL->value)
+            ->latest()
+            ->take(4)
+            ->get();
+        
+        $featuredProducts = Product::where('status', 'active')
+            ->where('product_status', Product_status::FEATURED->value)
+            ->latest()
+            ->take(5)
+            ->get();
 
         return view('home',compact('categories','trendingProducts','newArrivals','featuredProducts'));
     }

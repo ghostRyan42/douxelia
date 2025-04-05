@@ -10,4 +10,10 @@ class Config extends Model
     use HasFactory;
 
     protected $fillable = ['numero', 'label'];
+
+    public function getLabelNumero($label)
+    {
+        $conf = Config::where('label', $label)->first();
+        return $conf->numero ?? '';
+    }
 }

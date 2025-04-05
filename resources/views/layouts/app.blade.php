@@ -29,15 +29,18 @@
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 </head>
 <body class="bg-light">
-    <div class="preloader" id="preloader">
-        <l-bouncy
-            size="45"
-            speed="1.95"
-            color="#0d6efd" 
-            >
-        </l-bouncy>
-    </div>
-    
+    @if ($config->getLabelNumero('preloader') == '1')
+        @include('__include.__cartPreloader')
+    @else
+        <div class="preloader" id="preloader">
+            <l-bouncy
+                size="45"
+                speed="1.95"
+                color="#0d6efd" 
+                >
+            </l-bouncy>
+        </div>
+    @endif
     <div id="app">
         @if(Auth::check())
             <header-component-2 :is-loged-in="{{ json_encode(true) }}"></header-component-2>
@@ -87,7 +90,7 @@
             align-items: center;
             z-index: 9999;
             transition: opacity 0.5s ease-in-out;
-        }
+    }
 </style>
 <script type="module" src="https://cdn.jsdelivr.net/npm/ldrs/dist/auto/bouncy.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -125,10 +128,10 @@
             $('select').niceSelect();
             
             // Appliquer la couleur au loader
-            const bouncyLoader = document.getElementById('bouncy-loader');
-            if (bouncyLoader) {
-                bouncyLoader.setAttribute('color', primaryColor);
-            }
+            // const bouncyLoader = document.getElementById('bouncy-loader');
+            // if (bouncyLoader) {
+            //     bouncyLoader.setAttribute('color', primaryColor);
+            // }
 
             $('.toggle-wishlist-btn').on('click', function(e) {
                 e.preventDefault();
@@ -148,6 +151,13 @@
                 e.preventDefault();
                 loadCartContent();
                 const cartOffcanvas = new bootstrap.Offcanvas($('#cartOffcanvas').width('600px'));
+                cartOffcanvas.show();
+            });
+
+            $(document).on('click', '.open-favorite-sidebar', function(e) {
+                e.preventDefault();
+                loadWishContent();
+                const cartOffcanvas = new bootstrap.Offcanvas($('#cartOffcanvas'));
                 cartOffcanvas.show();
             });
         });
@@ -336,8 +346,27 @@
             .then(response => {
                 if (response.data) {
                     $('#cart-content').html(response.data);
-                    // Initialiser les écouteurs d'événements pour les boutons du panier
-                    initCartEventListeners();
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement du panier:', error);
+                $('#cart-content').html(`
+                    <div class="p-4 text-center">
+                        <i class="fas fa-exclamation-circle text-danger fa-3x mb-3"></i>
+                        <p>Impossible de charger votre panier. Veuillez réessayer.</p>
+                        <button class="btn btn-outline-primary mt-2" onclick="loadCartContent()">
+                            <i class="fas fa-sync-alt me-2"></i>Réessayer
+                        </button>
+                    </div>
+                `);
+            });
+    }
+
+    function loadWishContent() {
+        axios.get("{{ route('wishlist.index') }}")
+            .then(response => {
+                if (response.data) {
+                    $('#cart-content').html(response.data);
                 }
             })
             .catch(error => {

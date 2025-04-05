@@ -13,6 +13,7 @@
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
 
     <!-- Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -286,8 +287,21 @@
         </div>
     </main>
 
-
+    <script src="https://cdn.jsdelivr.net/npm/jquery-nice-select@1.1.0/js/jquery.nice-select.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
     <script>
+        function notifyError(msg){
+            var notyf = new Notyf({
+                duration: 3000,
+                position: {
+                    x: 'right',
+                    y: 'top',
+                },
+                dismissible: true
+            });
+            notyf.error(msg);
+        }
+        
         $(document).ready(function() {
             const sidebar = $('#sidebar');
             const mainContent = $('#main-content');
@@ -300,6 +314,7 @@
             function isMobile() {
                 return window.innerWidth <= 768;
             }
+            
 
             // Initialize sidebar state based on screen size
             function initSidebar() {

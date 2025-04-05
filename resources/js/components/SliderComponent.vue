@@ -1,104 +1,207 @@
 <template>
     <div class="wrapper px-2">
-        <div class="container w-100 d-flex justify-content-center">
-            <input type="radio" name="slide" id="c1" checked>
-            <label for="c1" class="card">
-                <div class="row">
-                    <div class="icon">1</div>
-                    <div class="description">
-                        <h4>Winter</h4>
-                        <p>Winter has so much to offer -
-                         creative activities</p>
+        <div class="container d-none d-md-flex w-100 justify-content-center">
+            <template v-for="(product, index) in products" :key="index">
+                <input type="radio" name="slide" :id="'c' + (index + 1)" :checked="index === 0">
+                <label :for="'c' + (index + 1)" class="card" :class="'card-' + (index + 1)">
+                    <div @click="seeMore(product)" class="row d-flex justify-content-start">
+                        <div class="icon">{{ index + 1 }}</div>
+                        <div class="description px-0 text-white my-1 mx-1 d-flex justify-content-start text-truncate">
+                            <div class="mx-2 rounded" style="background-color: rgba(0, 0, 0, 0.4); width:fit-content;">
+                                <h4>{{ product.name }}</h4>
+                                <p class="px-4">{{ product.description.length >= 50 ? product.description.substring(0, 50) + '...'  : product.description }}</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </label>
-            <input type="radio" name="slide" id="c2" >
-            <label for="c2" class="card">
-                <div class="row">
-                    <div class="icon">2</div>
-                    <div class="description">
-                        <h4>Digital Technology</h4>
-                        <p>Gets better every day -
-                         stay tuned</p>
-                    </div>
-                </div>
-            </label>
-            <input type="radio" name="slide" id="c3" >
-            <label for="c3" class="card">
-                <div class="row">
-                    <div class="icon">3</div>
-                    <div class="description">
-                        <h4>Globalization</h4>
-                        <p>Help people all over the world</p>
-                    </div>
-                </div>
-            </label>
-            <input type="radio" name="slide" id="c4" >
-            <label for="c4" class="card">
-                <div class="row">
-                    <div class="icon">4</div>
-                    <div class="description">
-                        <h4>New technologies</h4>
-                        <p>Space engineering becomes
-                         more and more advanced</p>
-                    </div>
-                </div>
-            </label>
+                </label>
+            </template>
         </div>
     </div>
 
-    <div class="mobile-carousel">
+    <div class="mobile-carousel d-block d-sm-none">
         <div class="slides-container">
-            <div class="slide" id="slide1">
-                <div class="slide-content">
-                    <div class="slide-number">1</div>
-                    <div class="slide-info">
-                        <h3>Winter</h3>
-                        <p>Winter has so much to offer - creative activities</p>
+            <template v-for="(product, index) in products" :key="index">
+                <div @click="goToSlide()" class="slide" :id="'slide' + (index + 1)">
+                    <div class="slide-content">
+                        <div class="slide-number">{{ index + 1 }}</div>
+                        <div @click="seeMore(product)" class="slide-info">
+                            <h3>{{ product.name }}</h3>
+                            <p>{{ product.description }}</p>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="slide" id="slide2">
-                <div class="slide-content">
-                    <div class="slide-number">2</div>
-                    <div class="slide-info">
-                        <h3>Digital Technology</h3>
-                        <p>Gets better every day - stay tuned</p>
-                    </div>
-                </div>
-            </div>
-            <div class="slide" id="slide3">
-                <div class="slide-content">
-                    <div class="slide-number">3</div>
-                    <div class="slide-info">
-                        <h3>Globalization</h3>
-                        <p>Help people all over the world</p>
-                    </div>
-                </div>
-            </div>
-            <div class="slide" id="slide4">
-                <div class="slide-content">
-                    <div class="slide-number">4</div>
-                    <div class="slide-info">
-                        <h3>New technologies</h3>
-                        <p>Space engineering becomes more and more advanced</p>
-                    </div>
-                </div>
-            </div>
+            </template>
         </div>
         
         <div class="navigation">
             <div class="nav-btn prev-btn">&#10094;</div>
             <div class="indicators">
-                <span class="indicator active" data-slide="0"></span>
-                <span class="indicator" data-slide="1"></span>
-                <span class="indicator" data-slide="2"></span>
-                <span class="indicator" data-slide="3"></span>
+                <span v-for="(_, index) in products" :key="index" class="indicator" :class="{ active: index === 0 }" :data-slide="index"></span>
             </div>
             <div class="nav-btn next-btn">&#10095;</div>
         </div>
     </div>
 </template>
+
+<script>
+export default {
+    name: 'ProductSlider',
+    props: {
+        products: {
+            type: Array,
+            required: true,
+            validator: function(value) {
+                return value.length === 4 && value.every(product => 
+                    product.hasOwnProperty('image_url') && 
+                    product.hasOwnProperty('name') && 
+                    product.hasOwnProperty('description')
+                );
+            }
+        }
+    },
+    mounted() {
+        this.$nextTick(() => {
+            this.applyBackgroundImages();
+            this.initSlider();
+        });
+    },
+    methods: {
+        applyBackgroundImages() {
+            // Appliquer les images de fond pour les cartes du desktop slider
+            this.products.forEach((product, index) => {
+                const cardElements = document.querySelectorAll(`.card-${index + 1}`);
+                cardElements.forEach(el => {
+                    el.style.backgroundImage = `url(${product.image_url})`;
+                });
+                
+                // Appliquer les images de fond pour les slides du mobile carousel
+                const slideElement = document.getElementById(`slide${index + 1}`);
+                if (slideElement) {
+                    slideElement.style.backgroundImage = `url(${product.image_url})`;
+                }
+            });
+        },
+        seeMore(product) {
+            window.location.href = 'product/detail/'+product.slug;
+            
+        },
+        initSlider() {
+            const slidesContainer = document.querySelector('.slides-container');
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.querySelector('.prev-btn');
+            const nextBtn = document.querySelector('.next-btn');
+            const indicators = document.querySelectorAll('.indicator');
+            
+            let currentIndex = 0;
+            const totalSlides = slides.length;
+            
+            // Gestion des erreurs de chargement d'images
+            slides.forEach(slide => {
+                const bgImage = getComputedStyle(slide).backgroundImage;
+                if (bgImage.includes('url')) {
+                    const img = new Image();
+                    const imgUrl = bgImage.slice(5, -2).replace(/"/g, "");
+                    img.src = imgUrl;
+                    
+                    img.onerror = () => {
+                        slide.classList.add('image-error');
+                        console.warn(`Couldn't load image: ${imgUrl}`);
+                    };
+                }
+            });
+            
+            // Afficher uniquement sur mobile ou desktop selon la taille de l'écran
+            const checkViewport = () => {
+                const mobileCarousel = document.querySelector('.mobile-carousel');
+                const desktopSlider = document.querySelector('.wrapper');
+                
+                if (window.innerWidth <= 768) {
+                    if (desktopSlider) desktopSlider.style.display = 'none';
+                    if (mobileCarousel) mobileCarousel.style.display = 'block';
+                } else {
+                    if (desktopSlider) desktopSlider.style.display = 'flex';
+                    if (mobileCarousel) mobileCarousel.style.display = 'none';
+                }
+            };
+            
+            // Initialisation de l'affichage responsive
+            // checkViewport();
+            window.addEventListener('resize', checkViewport);
+            
+            // Navigation
+            const goToSlide = (index) => {
+                if (index < 0) index = totalSlides - 1;
+                if (index >= totalSlides) index = 0;
+                
+                currentIndex = index;
+                slidesContainer.style.transform = `translateX(-${currentIndex * 100}%)`;
+                
+                // Mise à jour des indicateurs
+                indicators.forEach((indicator, i) => {
+                    indicator.classList.toggle('active', i === currentIndex);
+                });
+            };
+            
+            // Écouteurs d'événements
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+            }
+            
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+            }
+            
+            indicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => goToSlide(index));
+            });
+            
+            // Gestion du swipe sur mobile
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            if (slidesContainer) {
+                slidesContainer.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].screenX;
+                });
+                
+                slidesContainer.addEventListener('touchend', (e) => {
+                    touchEndX = e.changedTouches[0].screenX;
+                    handleSwipe();
+                });
+            }
+            
+            
+            const handleSwipe = () => {
+                const swipeThreshold = 50;
+                if (touchEndX < touchStartX - swipeThreshold) {
+                    // Swipe gauche (suivant)
+                    goToSlide(currentIndex + 1);
+                } else if (touchEndX > touchStartX + swipeThreshold) {
+                    // Swipe droite (précédent)
+                    goToSlide(currentIndex - 1);
+                }
+            };
+            
+            // Défilement automatique
+            let interval = setInterval(() => {
+                goToSlide(currentIndex + 1);
+            }, 5000);
+            
+            if (slidesContainer) {
+                slidesContainer.addEventListener('mouseenter', () => {
+                    clearInterval(interval);
+                });
+                
+                slidesContainer.addEventListener('mouseleave', () => {
+                    interval = setInterval(() => {
+                        goToSlide(currentIndex + 1);
+                    }, 5000);
+                });
+            }
+        }
+    }
+}
+</script>
 
 <style scoped>
 .wrapper {
@@ -119,7 +222,7 @@
 .card {
     width: 80px;
     border-radius: .75rem;
-    background-size: cover;
+    background-size: 600px 100%;
     cursor: pointer;
     overflow: hidden;
     border-radius: 2rem;
@@ -128,19 +231,27 @@
     align-items: flex-end;
     transition: .6s cubic-bezier(.28,-0.03,0,.99);
     box-shadow: 0px 10px 30px -5px rgba(0,0,0,0.8);
+    background-repeat: no-repeat;
+}
+
+input:checked + label {
+    width: 600px;
+    background-size: 600px 100%; /* Applique 100% 100% uniquement à la carte active */
 }
 
 .card > .row {
     color: white;
     display: flex;
     flex-wrap: nowrap;
+    margin-top: auto;
 }
 
 .card > .row > .icon {
     background: #223;
     color: white;
-    border-radius: 50%;
+    border-radius: 100%;
     width: 50px;
+    height: 50px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -158,11 +269,19 @@
     transform: translateY(30px);
     transition-delay: .3s;
     transition: all .3s ease;
+    margin-right: auto;
 }
 
 .description p {
-    color: #b0b0ba;
     padding-top: 5px;
+}
+
+.description h4 {
+    transition: all .1s ease;
+}
+
+.description h4:hover {
+    font-weight: bold;
 }
 
 .description h4 {
@@ -180,19 +299,6 @@ input:checked + label {
 input:checked + label .description {
     opacity: 1 !important;
     transform: translateY(0) !important;
-}
-
-.card[for="c1"] {
-    background-image: url('assets/img/banner/img1.jpg');
-}
-.card[for="c2"] {
-    background-image: url('assets/img/banner/img2.jpg');
-}
-.card[for="c3"] {
-    background-image: url('assets/img/banner/img3.jpg');
-}
-.card[for="c4"] {
-    background-image: url('assets/img/banner/img4.jpg');
 }
 
 .mobile-carousel {
@@ -222,20 +328,6 @@ input:checked + label .description {
     background-size: cover;
     background-position: center;
     position: relative;
-}
-
-/* Images de fond des slides - utilisez les mêmes chemins que dans votre slider original */
-#slide1 {
-    background-image: url('assets/img/banner/img1.jpg');
-}
-#slide2 {
-    background-image: url('assets/img/banner/img2.jpg');
-}
-#slide3 {
-    background-image: url('assets/img/banner/img3.jpg');
-}
-#slide4 {
-    background-image: url('assets/img/banner/img4.jpg');
 }
 
 /* Fallback en cas de problème de chargement des images */
@@ -336,109 +428,3 @@ input:checked + label .description {
     background: white;
 }
 </style>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const slidesContainer = document.querySelector('.slides-container');
-    const slides = document.querySelectorAll('.slide');
-    const prevBtn = document.querySelector('.prev-btn');
-    const nextBtn = document.querySelector('.next-btn');
-    const indicators = document.querySelectorAll('.indicator');
-    
-    let currentIndex = 0;
-    const totalSlides = slides.length;
-    
-    // Gestion des erreurs de chargement d'images
-    slides.forEach(slide => {
-        const bgImage = getComputedStyle(slide).backgroundImage;
-        if (bgImage.includes('url')) {
-            const img = new Image();
-            const imgUrl = bgImage.slice(4, -1).replace(/"/g, "");
-            img.src = imgUrl;
-            
-            img.onerror = () => {
-                slide.classList.add('image-error');
-                console.warn(`Couldn't load image: ${imgUrl}`);
-            };
-        }
-    });
-    
-    // Afficher uniquement sur mobile
-    function checkViewport() {
-        const mobileCarousel = document.querySelector('.mobile-carousel');
-        const desktopSlider = document.querySelector('.wrapper'); // sélecteur de votre slider original
-        
-        if (window.innerWidth <= 768) {
-            if (desktopSlider) desktopSlider.style.display = 'none';
-            if (mobileCarousel) mobileCarousel.style.display = 'block';
-        } else {
-            if (desktopSlider) desktopSlider.style.display = 'flex';
-            if (mobileCarousel) mobileCarousel.style.display = 'none';
-        }
-    }
-    
-    // Initialisation
-    checkViewport();
-    window.addEventListener('resize', checkViewport);
-    
-    // Navigation
-    function goToSlide(index) {
-        if (index < 0) index = totalSlides - 1;
-        if (index >= totalSlides) index = 0;
-        
-        currentIndex = index;
-        slidesContainer.style.transform = `translateX(-${currentIndex * 100}%)`;
-        
-        // Mise à jour des indicateurs
-        indicators.forEach((indicator, i) => {
-            indicator.classList.toggle('active', i === currentIndex);
-        });
-    }
-    
-    // Écouteurs d'événements
-    prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
-    nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
-    
-    indicators.forEach((indicator, index) => {
-        indicator.addEventListener('click', () => goToSlide(index));
-    });
-    
-    // Gestion du swipe sur mobile
-    let touchStartX = 0;
-    let touchEndX = 0;
-    
-    slidesContainer.addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-    });
-    
-    slidesContainer.addEventListener('touchend', (e) => {
-        touchEndX = e.changedTouches[0].screenX;
-        handleSwipe();
-    });
-    
-    function handleSwipe() {
-        const swipeThreshold = 50;
-        if (touchEndX < touchStartX - swipeThreshold) {
-            // Swipe gauche (suivant)
-            goToSlide(currentIndex + 1);
-        } else if (touchEndX > touchStartX + swipeThreshold) {
-            // Swipe droite (précédent)
-            goToSlide(currentIndex - 1);
-        }
-    }
-    let interval = setInterval(() => {
-        goToSlide(currentIndex + 1);
-    }, 5000);
-    
-    slidesContainer.addEventListener('mouseenter', () => {
-        clearInterval(interval);
-    });
-    
-    slidesContainer.addEventListener('mouseleave', () => {
-        interval = setInterval(() => {
-            goToSlide(currentIndex + 1);
-        }, 5000);
-    });
-    
-});
-</script>

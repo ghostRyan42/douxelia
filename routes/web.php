@@ -14,6 +14,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ConfigurationController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\AIserviceController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -40,6 +41,7 @@ Route::middleware(['auth:web'])->group(function () {
     Route::post('/wishlist/add', 'App\Http\Controllers\WishlistController@add')->name('wishlist.add');
     Route::post('/wishlist/remove', 'App\Http\Controllers\WishlistController@remove')->name('wishlist.remove');
     Route::get('/wishlist/check', 'App\Http\Controllers\WishlistController@check')->name('wishlist.check');
+    Route::get('/wishlist/details', 'App\Http\Controllers\WishlistController@index')->name('wishlist.index');
 });
 
 Route::middleware(['auth'])->prefix('admin')->group(function () {
@@ -53,6 +55,9 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::resource('users', UserController::class);
     Route::resource('reviews', ReviewController::class);
     Route::resource('configurations', ConfigurationController::class);
+    Route::post('/generateProdDesc', [AIserviceController::class, 'generateProduitDescription'])->name('ai.prod_desc');
+    Route::post('/generateCategDesc', [AIserviceController::class, 'generateCategDescription'])->name('ai.categ_desc');
+
 });
 
  Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');

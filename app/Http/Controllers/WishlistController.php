@@ -111,4 +111,28 @@ class WishlistController extends Controller
             ], 500);
         }
     }
+
+    public function index()
+    {
+        $userId = Auth::id();
+        
+        // Récupérer les favoris avec les informations des produits
+        $favorites = Favorite::where('user_id', $userId)
+                    ->with('product')
+                    ->get()
+                    ->map(function ($favorite) {
+                        return [
+                            'id' => $favorite->id,
+                            'product_id' => $favorite->product_id,
+                            'product_slug' => $favorite->product->slug,
+                            'product_name' => $favorite->product->name,
+                            'product_price' => $favorite->product->price,
+                            'description' => $favorite->product->description,
+                            'image' => $favorite->product->image_url,
+                            'created_at' => $favorite->created_at
+                        ];
+                    });
+        
+        return view('favorite.index', compact('favorites'));
+    }
 }

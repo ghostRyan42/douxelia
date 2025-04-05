@@ -2,18 +2,25 @@
 
 @section('content')
 
-@php
-	//dd($categories)
-@endphp
 <!-- Banner Area -->
 <section class="banner-area py-0 pb-0" style="background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);">
-    <banner-component></banner-component>
+    @if(count($featuredProducts) <= 1)
+        <banner-component-2 :products="{{ json_encode($featuredProducts) }}" :status-map="{{ json_encode(collect(App\Enums\Product_status::cases())->mapWithKeys(fn($statut) => [$statut->value => $statut->label()])) }}"></banner-component-2>
+    @elseif ($config->getLabelNumero('first_banner')=='1')
+        <banner-component :products="{{ json_encode($featuredProducts) }}" :status-map="{{ json_encode(collect(App\Enums\Product_status::cases())->mapWithKeys(fn($statut) => [$statut->value => $statut->label()])) }}"></banner-component>
+    @else
+        <banner-component-2 :products="{{ json_encode($featuredProducts) }}" :status-map="{{ json_encode(collect(App\Enums\Product_status::cases())->mapWithKeys(fn($statut) => [$statut->value => $statut->label()])) }}"></banner-component-2>
+    @endif
 </section>
 
 <!-- Features Area -->
 <section class="features-area py-5">
     <div class="container">
-        <div class="row g-4">
+    <div class="col-lg-6 mx-auto py-5 text-center">
+            <h2 class="display-6 fw-bold">Nos services</h2>
+            <p class="lead text-muted">{{ !empty($config->getLabelNumero('service_description')) ? $config->getLabelNumero('service_description') : "Profitez d'une expérience optimisée grâce à nos fonctionnalités avancées" }}</p>
+        </div>
+        <div class="row mt-4 g-4">
             <!-- Single Feature -->
             <div class="col-lg-3 col-md-6">
                 <div class="card h-100 border-0 shadow-sm">
@@ -70,9 +77,15 @@
 </section>
 
 <!-- Category Area -->
-<section class="category-area py-5 bg-light">
+<section class="category-area py-5 bg-white">
   <div class="container">
-    <div class="row g-4">
+    <div class="row py-5 ">
+        <div class="col-lg-6 mx-auto text-center">
+            <h2 class="display-6 fw-bold">Nos Catégories</h2>
+            <p class="lead text-muted">{{ !empty($config->getLabelNumero('categ_description')) ? $config->getLabelNumero('categ_description') : "Explorez toutes nos catégories pour découvrir une gamme variée de produits adaptés à vos besoins et vos envies."  }}</p>
+        </div>
+    </div>
+    <div class="row mt-4 g-4">
       @php
         // On saute la première catégorie si nécessaire
         $displayCategories = $categories->toArray();
@@ -113,13 +126,13 @@
     <div class="container">
         <div class="row mb-5">
             <div class="col-lg-6 mx-auto text-center">
-                <h2 class="display-6 fw-bold">Latest Products</h2>
-                <p class="lead text-muted">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                <h2 class="display-6 fw-bold">Derniers Produits</h2>
+                <p class="lead text-muted">{{ !empty($config->getLabelNumero('product_description')) ? $config->getLabelNumero('product_description') : "Découvrez nos dernières nouveautés, ajoutées récemment pour vous offrir le meilleur du shopping. Ne manquez pas ces produits fraîchement arrivés !" }}</p>
             </div>
         </div>
         
         <div class="row d-flex justify-content-center g-4">
-            <slider-component></slider-component>
+            <slider-component :products="{{ json_encode($newArrivals) }}" ></slider-component>
             <!-- <div class="col-lg-3 col-md-6">
                 <div class="card h-100 border-0 shadow-sm product-card">
                     <img class="card-img-top" src="assets/img/product/p1.jpg" alt="Product">
