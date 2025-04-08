@@ -6,6 +6,8 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\Order;
 use App\Models\Category;
+use App\Models\Config;
+
 
 class DashboardController extends Controller
 {
@@ -23,5 +25,15 @@ class DashboardController extends Controller
         // Retourner la vue avec les données
         return view('admin.dashboard', compact('totalProducts', 'totalUsers', 'totalOrders', 'totalCategories', 'products'));
     }
+
+
+public function showConfigPage()
+{
+    return view('admin.config', [
+        'headerConfig' => Config::where('label', 'header')->first(),
+        'aboutConfig' => Config::where('label', 'about')->first(),
+    ]);
+}
+
 }
 

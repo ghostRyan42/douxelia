@@ -56,6 +56,25 @@ class Product extends Model
         return $this->statuses()->where('status', $status)->exists();
     }
 
+    public function promotion() {
+        return $this->belongsTo(Promotion::class, 'promo_id');
+    }
+    
+    public function activePromotion()
+{
+    return $this->belongsTo(Promotion::class, 'promo_id')->where('is_active', true);
+}
+
+public function getDiscountedPrice()
+{
+    if ($this->activePromotion) {
+        $discount = ($this->price * $this->activePromotion->reduction_percent) / 100;
+        return round($this->price - $discount, 2);
+    }
+    return $this->price;
+}
+
+
     protected static function boot()
     {
         parent::boot();
