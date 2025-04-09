@@ -1,108 +1,135 @@
 <template>
-    <section class="banner-area py-0">
-      <div class="container">
-        <div class="row fullscreen align-items-center justify-content-start">
-          <div class="col-lg-12">
-            <div class="active-banner-slider">
-              <div class="carousel-container" ref="carouselContainer">
-                <div 
-                  v-for="(slide, index) in slides" 
-                  :key="index" 
-                  class="carousel-slide"
-                  :class="{ 
-                    'active': currentSlide === index,
-                    'prev': previousSlide === index
-                  }"
-                >
-                  <div class="row single-slide align-items-center d-flex">
-                    <div class="col-lg-5 col-md-6">
-                      <div class="banner-content">
-                        <h1>{{ slide.title }}</h1>
-                        <p>{{ slide.description }}</p>
-                        <div class="add-bag d-flex align-items-center">
-                          <a class="add-btn" href="#"><i class="fas fa-plus text-white"></i></a>
-                          <span class="add-text text-uppercase">Add to Bag</span>
-                        </div>
+  <section class="banner-area py-0">
+    <div class="container">
+      <div class="row fullscreen align-items-center justify-content-start">
+        <div class="col-lg-12">
+          <div class="active-banner-slider">
+            <div class="carousel-container" ref="carouselContainer">
+              <div
+                v-for="(product, index) in products"
+                :key="product.id"
+                class="carousel-slide"
+                :class="{
+                  'active': currentSlide === index,
+                  'prev': previousSlide === index
+                }"
+              >
+                <div class="row single-slide align-items-center d-flex">
+                  <div class="col-lg-5 col-md-6">
+                    <div class="banner-content">
+                      <h1>{{ product.name }}</h1>
+                      <p>{{ product.description }}</p>
+                      <div class="price-tag">{{ formatPrice(product.price) }}</div>
+                      <div class="product-status" v-if="product.product_status">
+                        {{ getStatusLabel(product.product_status) }}
+                      </div>
+                      <div class="add-bag d-flex align-items-center">
+                        <a class="add-btn" href="#" @click.prevent="addToCart(product)">
+                          <i class="fas fa-plus text-white"></i>
+                        </a>
+                        <span class="add-text text-uppercase">Consulter</span>
                       </div>
                     </div>
-                    <div class="col-lg-7">
-                      <div class="banner-img">
-                        <img class="img-fluid" :src="slide.image" :alt="slide.title">
-                      </div>
+                  </div>
+                  <div class="col-lg-7">
+                    <div class="banner-img">
+                      <img class="img-fluid" :src="product.image_url || product.image" :alt="product.name">
                     </div>
                   </div>
                 </div>
               </div>
-              
-              <div class="owl-nav">
-                <div class="owl-prev" @click="prevSlide">
-                  <img src="http://127.0.0.1:8000/karma-master/img/banner/prev.png">
-                </div>
-                <div class="owl-next" @click="nextSlide">
-                  <img src="http://127.0.0.1:8000/karma-master/img/banner/next.png">
-                </div>
+            </div>
+            
+            <div class="owl-nav">
+              <div class="owl-prev" @click="prevSlide">
+                <img src="http://127.0.0.1:8000/karma-master/img/banner/prev.png" alt="Previous">
+              </div>
+              <div class="owl-next" @click="nextSlide">
+                <img src="http://127.0.0.1:8000/karma-master/img/banner/next.png" alt="Next">
               </div>
             </div>
           </div>
         </div>
       </div>
-    </section>
-  </template>
-  
-  <script setup>
-  import { ref, onMounted, onUnmounted } from 'vue'
-  
-  const slides = ref([
-    {
-      title: 'Nike New\nCollection!',
-      description: 'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.',
-      image: 'http://127.0.0.1:8000/karma-master/img/banner/banner-img.png'
+    </div>
+  </section>
+</template>
+
+<script setup>
+  import { ref, onMounted, onUnmounted, defineProps, defineEmits } from 'vue'
+
+  // Define props
+  const props = defineProps({
+    products: {
+      type: Array,
+      required: true,
+      default: () => []
     },
-    {
-      title: 'Summer\nSports Line',
-      description: 'Discover our latest collection of high-performance athletic wear designed for ultimate comfort and style.',
-      image: 'http://127.0.0.1:8000/karma-master/img/banner/banner-img.png'
-    },
-    {
-      title: 'Running\nEssentials',
-      description: 'Innovative designs that push the boundaries of athletic performance, perfect for serious runners.',
-      image: 'http://127.0.0.1:8000/karma-master/img/banner/banner-img.png'
+    statusMap: {
+        type: Object,
+        default: () => ({
+            'new_arrival': 'NOUVEAU',
+            'best_seller': 'MEILLEURE VENTE',
+            'featured': 'EN VEDETTE',
+            'on_sale': 'SOLDES'
+        })
     }
-  ])
-  
+  })
+
+  // Define emits
+  const emit = defineEmits(['add-to-cart'])
+
+  // State
   const currentSlide = ref(0)
   const carouselContainer = ref(null)
   const previousSlide = ref(null)
-  
+
+  // Methods
   const nextSlide = () => {
-  previousSlide.value = currentSlide.value
-  currentSlide.value = (currentSlide.value + 1) % slides.value.length
-}
+    previousSlide.value = currentSlide.value
+    currentSlide.value = (currentSlide.value + 1) % props.products.length
+  }
 
-const prevSlide = () => {
-  previousSlide.value = currentSlide.value
-  currentSlide.value = (currentSlide.value - 1 + slides.value.length) % slides.value.length
-}
+  const prevSlide = () => {
+    previousSlide.value = currentSlide.value
+    currentSlide.value = (currentSlide.value - 1 + props.products.length) % props.products.length
+  }
 
-  
-  
-  // Optional: Auto-slide functionality
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat('fr-FR', { 
+      style: 'currency', 
+      currency: 'EUR' 
+    }).format(parseFloat(price))
+  }
+
+  const getStatusLabel = (status) => {
+      const statusmap = props.statusMap;
+      
+      return statusmap[status] || status;
+  };
+
+  const addToCart = (product) => {
+    window.location.href = 'product/detail/'+product.slug;
+  }
+
+  // Auto-slide functionality
   const autoSlideInterval = ref(null)
-  
+
   const startAutoSlide = () => {
     autoSlideInterval.value = setInterval(nextSlide, 10000)
   }
-  
+
   const stopAutoSlide = () => {
     if (autoSlideInterval.value) {
       clearInterval(autoSlideInterval.value)
     }
   }
-  
+
+  // Lifecycle hooks
   onMounted(() => {
     startAutoSlide()
   })
-  
+
   onUnmounted(() => {
     stopAutoSlide()
   })

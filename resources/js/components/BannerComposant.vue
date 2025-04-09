@@ -1,24 +1,27 @@
 <template>
     <div class="slider" ref="slider">
         <div class="list" ref="sliderList">
-            <div class="item" v-for="(image, index) in images" :key="index">
-                <img :src="image.src" :alt="image.alt">
+            <div class="item" v-for="(product, index) in products" :key="product.id">
+                <img :src="product.image_url || product.image" :alt="product.name">
                 <div class="content">
-                    <div class="title">MAGIC SLIDER</div>
-                    <div class="type">{{ image.type }}</div>
+                    <div class="title fs-1 fs-lg-1">{{ product.name }}</div>
+                    <div class="type fs-1 fs-lg-1">{{ getStatusLabel(product.product_status) }}</div>
                     <div class="description">
-                        {{ image.description }}
+                        <p class="d-block mb-0 py-3 fs-5 rounded px-1" style="background-color: rgba(0, 0, 0, 0.4); width:fit-content;">{{ product.description.length > 65 ? product.description.substring(0, 100) + '...' : product.description }}</p>
+                        <div class="price text-primary fw-bold">
+                            {{ formatPrice(product.price) }}
+                        </div>
                     </div>
-                    <div class="button">
-                        <button>SEE MORE</button>
+                    <div class="buttons btn btn-secondary text-white">
+                        <button @click="seeMore(product)">VOIR PLUS</button>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="thumbnail" ref="thumbnail">
-            <div class="item" v-for="(image, index) in images" :key="index">
-                <img :src="image.src" :alt="image.alt">
+            <div class="item" v-for="(product, index) in products" :key="product.id">
+                <img :src="product.image_url || product.image" :alt="product.name">
             </div>
         </div>
 
@@ -30,20 +33,47 @@
 </template>
 
 <script>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, defineProps } from "vue";
 
 export default {
-    setup() {
+    props: {
+        products: {
+            type: Array,
+            required: true,
+            default: () => []
+        },
+        statusMap: {
+            type: Object,
+            default: () => ({
+                'new_arrival': 'NOUVEAU',
+                'best_seller': 'MEILLEURE VENTE',
+                'featured': 'EN VEDETTE',
+                'on_sale': 'SOLDES'
+            })
+        }
+    },
+    
+    setup(props, { emit }) {
         const slider = ref(null);
         const sliderList = ref(null);
         const thumbnail = ref(null);
 
-        const images = ref([
-            { src: "assets/img/banner/img1.jpg", alt: "Image 1", type: "FLOWER", description: "Description 1" },
-            { src: "assets/img/banner/img2.jpg", alt: "Image 2", type: "NATURE", description: "Description 2" },
-            { src: "assets/img/banner/img4.jpg", alt: "Image 3", type: "PLANT", description: "Description 3" },
-            { src: "assets/img/banner/img3.jpg", alt: "Image 4", type: "NATURE", description: "Description 4" },
-        ]);
+        const getStatusLabel = (status) => {
+            const statusmap = props.statusMap;
+            
+            return statusmap[status] || status;
+        };
+        
+        const formatPrice = (price) => {
+            return new Intl.NumberFormat('fr-FR', { 
+                style: 'currency', 
+                currency: 'XOF' 
+            }).format(parseFloat(price));
+        };
+        
+        const seeMore = (product) => {
+            window.location.href = 'product/detail/'+product.slug;
+        };
 
         const moveSlider = (direction) => {
             if (!slider.value || !sliderList.value || !thumbnail.value) return;
@@ -72,7 +102,7 @@ export default {
 
         onMounted(() => {
             // S'assurer que le premier élément de la miniature passe à la fin
-            if (thumbnail.value) {
+            if (thumbnail.value && thumbnail.value.children.length > 0) {
                 thumbnail.value.appendChild(thumbnail.value.children[0]);
             }
         });
@@ -81,8 +111,10 @@ export default {
             slider,
             sliderList,
             thumbnail,
-            images,
             moveSlider,
+            getStatusLabel,
+            formatPrice,
+            seeMore
         };
     },
 };
@@ -92,6 +124,10 @@ export default {
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
 /* slider section  */
+
+.price{
+    mix-blend-mode: difference;
+}
 
 .slider{
     height: 100vh;
@@ -109,7 +145,7 @@ export default {
 .slider .list .item img{
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: fill;
 }
 .slider .list .item .content{
     position: absolute;

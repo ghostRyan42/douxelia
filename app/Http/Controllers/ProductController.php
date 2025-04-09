@@ -29,24 +29,22 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        // Validation des entrées
         $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'image_url' => 'nullable|url', 
-            'status' => 'nullable|string|in:active,inactive', 
+            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image_url' => 'nullable|url',
+            'status' => 'nullable|string|in:active,inactive',
             'product_status' => 'required|string|in:' . implode(',', array_column(Product_status::cases(), 'value')),
-
         ]);
     
-        // Vérification si une image ou une URL est fournie
-        if (!$request->hasFile('image') && !$request->filled('image_url')) {
-            return back()->withErrors(['image' => "Une image ou une URL d'image est requise."])->withInput();
-        };
+        // Vérifie si au moins une image est présente (fichier ou URL)
+        if (!$request->hasFile('images') && !$request->filled('image_url')) {
+            return back()->withErrors(['images' => "Une ou plusieurs images ou une URL d'image sont requises."])->withInput();
+        }
     
         // Création du produit
         $product = new Product();
@@ -59,20 +57,33 @@ class ProductController extends Controller
         $product->status = $request->status ?? 'inactive';
         $product->product_status = $request->product_status;
         $product->code = 'PROD-' . strtoupper(Str::random(8));
+        $product->save();
     
-        // Gestion de l'image
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('products', 'public');
-            $product->image = $imagePath;
-        } else {
-            $product->image = $request->image_url;
+        // Gestion des fichiers images
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $index => $imageFile) {
+                $path = $imageFile->store('products', 'public');
+    
+                ProductImage::create([
+                    'product_id' => $product->id,
+                    'image_path' => $path,
+                    'is_main' => $index === 0 // la première image est l'image principale
+                ]);
+            }
         }
     
-        // Sauvegarde du produit
-        $product->save();
+        // Gestion de l'URL si aucune image uploadée
+        if ($request->filled('image_url')) {
+            ProductImage::create([
+                'product_id' => $product->id,
+                'image_path' => $request->image_url,
+                'is_main' => !$request->hasFile('images') // principale uniquement si aucun fichier n’a été uploadé
+            ]);
+        }
     
         return redirect()->route('products.index')->with('success', 'Produit ajouté avec succès.');
     }
+    
     
 
     public function show(Product $product)
@@ -94,12 +105,11 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif',
+            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'nullable|string',
             'product_status' => 'required|string|in:' . implode(',', array_column(Product_status::cases(), 'value')),
-
         ]);
-
+    
         $product->name = $request->name;
         $product->slug = Str::slug($request->name);
         $product->description = $request->description;
@@ -108,22 +118,42 @@ class ProductController extends Controller
         $product->category_id = $request->category_id;
         $product->status = $request->status;
         $product->product_status = $request->product_status;
-
-
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('products', 'public');
-            $product->image = $imagePath;
-        }
-
         $product->save();
-
+    
+        // Si de nouvelles images ont été ajoutées
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $index => $imageFile) {
+                $path = $imageFile->store('products', 'public');
+    
+                ProductImage::create([
+                    'product_id' => $product->id,
+                    'image_path' => $path,
+                    'is_main' => false, // Par défaut, pas image principale ici
+                ]);
+            }
+        }
+    
         return redirect()->route('products.index')->with('success', 'Produit mis à jour avec succès.');
     }
-
+    
     public function destroy(Product $product)
     {
         $product->delete();
         return redirect()->route('products.index')->with('success', 'Produit supprimé avec succès.');
+    }
+
+    public function byCategory()
+    {
+        $categories = Category::with('products')->get();       
+        return view('product.byCategory', compact('categories'));
+    }
+
+    public function byDetail($slug)
+    {
+        $product = Product::with(['reviews','images', 'category', 'orderItems'])->where('slug', $slug)->get();
+        $similaire = Product::where('category_id', $product[0]->category_id)->where('id', '!=', $product[0]->id)->get();
+        $product[0]->similaires = $similaire;
+        return view('product.productDetail', compact('product'));
     }
 }
 

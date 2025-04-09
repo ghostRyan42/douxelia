@@ -4,10 +4,10 @@
         <nav class="navbar navbar-expand-lg navbar-light main_box">
           <div class="container">
             <!-- Brand and toggle get grouped for better mobile display -->
-            <router-link class="navbar-brand d-flex align-items-center logo_h" to="/">
+            <a class="navbar-brand d-flex align-items-center logo_h" href="/">
               <img src="/assets/logo/logo_douxelia.png">
               <span class="meaculpa-text">Douxelia</span>
-            </router-link>
+            </a>
             <button 
               class="navbar-toggler" 
               type="button" 
@@ -27,7 +27,7 @@
             >
               <ul class="navbar-nav ms-auto menu_nav">
                 <li class="nav-item" :class="{ active: currentRoute === '/' }">
-                  <router-link class="nav-link bg-primary" to="/">Home</router-link>
+                  <a class="nav-link bg-primary" href="/">Home</a>
                 </li>
                 
                 <li class="nav-item dropdown">
@@ -45,11 +45,11 @@
                     class="dropdown-menu"
                     :class="{'show': activeDropdown === 'shop'}"
                   >
-                    <li><router-link class="dropdown-item" to="/category">Shop Category</router-link></li>
-                    <li><router-link class="dropdown-item" to="/product">Product Details</router-link></li>
-                    <li><router-link class="dropdown-item" to="/checkout">Product Checkout</router-link></li>
-                    <li><router-link class="dropdown-item" to="/cart">Shopping Cart</router-link></li>
-                    <li><router-link class="dropdown-item" to="/confirmation">Confirmation</router-link></li>
+                    <li><a class="dropdown-item" href="/category">Shop Category</a></li>
+                    <li><a class="dropdown-item" href="/product">Product Details</a></li>
+                    <li><a class="dropdown-item" href="/checkout">Product Checkout</a></li>
+                    <li><a class="dropdown-item" href="/cart">Shopping Cart</a></li>
+                    <li><a class="dropdown-item" href="/confirmation">Confirmation</a></li>
                   </ul>
                 </li>
                 
@@ -68,8 +68,8 @@
                     class="dropdown-menu"
                     :class="{'show': activeDropdown === 'blog'}"
                   >
-                    <li><router-link class="dropdown-item" to="/blog">Blog</router-link></li>
-                    <li><router-link class="dropdown-item" to="/blog-details">Blog Details</router-link></li>
+                    <li><a class="dropdown-item" href="/blog">Blog</a></li>
+                    <li><a class="dropdown-item" href="/blog-details">Blog Details</a></li>
                   </ul>
                 </li>
                 
@@ -88,20 +88,20 @@
                     class="dropdown-menu"
                     :class="{'show': activeDropdown === 'pages'}"
                   >
-                    <li><router-link class="dropdown-item" to="/login">Login</router-link></li>
-                    <li><router-link class="dropdown-item" to="/tracking">Tracking</router-link></li>
-                    <li><router-link class="dropdown-item" to="/elements">Elements</router-link></li>
+                    <li><a class="dropdown-item" href="/login">Login</a></li>
+                    <li><a class="dropdown-item" href="/tracking">Tracking</a></li>
+                    <li><a class="dropdown-item" href="/elements">Elements</a></li>
                   </ul>
                 </li>
                 
                 <li class="nav-item">
-                  <router-link class="nav-link" to="/contact">Contact</router-link>
+                  <a class="nav-link" href="/contact">Contact</a>
                 </li>
               </ul>
               
               <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                  <router-link to="/cart" class="nav-link position-relative">
+                  <a href="/cart" class="nav-link position-relative">
                     <i class="bi bi-bag"></i>
                     <span 
                       v-if="cartCount > 0" 
@@ -109,7 +109,7 @@
                     >
                       {{ cartCount }}
                     </span>
-                  </router-link>
+                  </a>
                 </li>
                 <li class="nav-item">
                   <button class="btn nav-link" @click="toggleSearch">
@@ -118,9 +118,9 @@
                 </li>
 
                 <li class="nav-item2">
-                  <router-link to="/logout" class="nav-link2 position-relative">
+                  <a href="/logout" class="nav-link2 position-relative">
                     <i class="bi bi-sign-out"></i>
-                  </router-link>
+                  </a>
                 </li>
               </ul>
             </div>

@@ -52,15 +52,17 @@
                             <div class="flex items-center gap-4">
                                 <!-- Bouton Voir -->
                                 <a href="{{ route('categories.show', $category->id) }}" class="text-blue-500 hover:text-blue-700">
-                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12m0 0a3 3 0 11-6 0 3 3 0 016 0zm-9 0a9 9 0 0118 0m-9 9a9 9 0 01-9-9"></path>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22.542" height="13.976">
+                                        <path
+                                            d="M11.271 0C7.354 0 3.615 2.208.456 6.385L0 6.988l.456.6c3.159 4.176 6.9 6.384 10.815 6.384s7.656-2.208 10.814-6.384l.457-.6-.457-.6C18.926 2.208 15.187 0 11.271 0zM2.524 6.988C5.161 3.742 8.151 2.026 11.212 2a4.986 4.986 0 0 0-.654 9.922C7.727 11.682 4.972 10 2.524 6.988zm9.467 4.938a4.986 4.986 0 0 0-.655-9.921c3.058.024 6.046 1.739 8.681 4.983-2.446 3.012-5.198 4.691-8.026 4.938z" />
                                     </svg>
                                 </a>
 
                                 <!-- Bouton Modifier -->
                                 <a href="{{ route('categories.edit', $category->id) }}" class="text-yellow-500 hover:text-yellow-700">
-                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 3l4 4m0 0l-2 9H5l-2-9 4-4h10z"></path>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <path
+                                            d="M20.548 3.452a1.542 1.542 0 0 1 0 2.182l-7.636 7.636-3.273 1.091 1.091-3.273 7.636-7.636a1.542 1.542 0 0 1 2.182 0zM4 21h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-2 0v7H5V6h7a1 1 0 0 0 0-2H4a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1z" />
                                     </svg>
                                 </a>
 
@@ -69,8 +71,9 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-500 hover:text-red-700">
-                                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                            <path
+                                                d="M5.755 20.283 4 8h16l-1.755 12.283A2 2 0 0 1 16.265 22h-8.53a2 2 0 0 1-1.98-1.717zM21 4h-5V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v1H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2z" />
                                         </svg>
                                     </button>
                                 </form>
