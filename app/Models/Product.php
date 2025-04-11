@@ -55,6 +55,7 @@ class Product extends Model
     {
         return $this->hasMany(ProductStatus::class);
     }
+    
 
     // Vérifier si un produit a un statut spécifique
     public function hasStatus(string $status): bool
@@ -62,6 +63,26 @@ class Product extends Model
         return $this->statuses()->where('status', $status)->exists();
     }
 
+<<<<<<< HEAD
+    public function promotion() {
+        return $this->belongsTo(Promotion::class, 'promo_id');
+    }
+    
+    public function activePromotion()
+{
+    return $this->belongsTo(Promotion::class, 'promo_id')->where('is_active', true);
+}
+
+public function getDiscountedPrice()
+{
+    if ($this->activePromotion) {
+        $discount = ($this->price * $this->activePromotion->reduction_percent) / 100;
+        return round($this->price - $discount, 2);
+    }
+    return $this->price;
+}
+
+=======
     public function favorites()
     {
         return $this->hasMany(Favorite::class);
@@ -91,6 +112,7 @@ class Product extends Model
         // Sinon, on considère que c'est un chemin du storage
         return asset('storage/' . $this->image);
     }
+>>>>>>> 4279b1eaffc7f671bae687079338ade7e16ba03d
 
     protected static function boot()
     {

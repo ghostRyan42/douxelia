@@ -132,10 +132,10 @@
 
             <!-- Image ou URL de l'image (en fonction du choix) -->
             <div id="image_upload_section" class="mb-4">
-                <label for="image" class="block text-sm font-medium text-gray-600">Image du Produit</label>
+                <label for="images" class="block text-sm font-medium text-gray-600">Images du Produit</label>
                 <input type="file"
                     class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    id="image" name="image" accept="image/*">
+                    id="images" name="images[]" accept="image/*" multiple>
             </div>
 
             <div id="image_url_section" class="mb-4 hidden">

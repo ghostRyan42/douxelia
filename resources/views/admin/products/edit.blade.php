@@ -142,7 +142,7 @@
                 <label for="image" class="block text-sm font-medium text-gray-600">Nouvelle Image</label>
                 <input type="file" id="image" name="image"
                     class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    accept="image/*">
+                    name="images[]" multiple accept="image/*">
             </div>
 
             <!-- Bouton de soumission -->

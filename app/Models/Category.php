@@ -17,6 +17,12 @@ class Category extends Model
         return $this->hasMany(Product::class);
     }
 
+public function images()
+{
+    return $this->hasMany(CategoryImage::class);
+}
+
+
     public function getImageUrlAttribute()
     {
         if (!$this->image) {

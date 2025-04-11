@@ -39,7 +39,7 @@
         
         <div class="mb-6">
             <label for="image" class="block text-lg font-medium text-gray-700">Image</label>
-            <input type="file" name="image" id="image" class="mt-2 block w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <input type="file" name="image" id="image" class="mt-2 block w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" name="images[]" multiple>
         </div>
         
         <div class="flex justify-end space-x-6">
