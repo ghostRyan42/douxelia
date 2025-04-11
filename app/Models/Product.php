@@ -67,6 +67,11 @@ class Product extends Model
         return $this->hasMany(Favorite::class);
     }
 
+    public function details()
+    {
+        return $this->hasOne(ProductDetails::class);
+    }
+
     public function getIsFavoriteAttribute()
     {
         $userId = Auth::id();
@@ -95,4 +100,6 @@ class Product extends Model
             $product->slug = Str::slug($product->name);
         });
     }
+
+    
 }

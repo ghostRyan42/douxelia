@@ -42,6 +42,10 @@ Route::middleware(['auth:web'])->group(function () {
     Route::post('/wishlist/remove', 'App\Http\Controllers\WishlistController@remove')->name('wishlist.remove');
     Route::get('/wishlist/check', 'App\Http\Controllers\WishlistController@check')->name('wishlist.check');
     Route::get('/wishlist/details', 'App\Http\Controllers\WishlistController@index')->name('wishlist.index');
+
+    //commandes
+    Route::get('/order/check-out', [OrderController::class, 'clientOrder'])->name('order.client');
+    Route::post('/order/storeClient', [OrderController::class, 'storeClientOrder'])->name('order.store_client');
 });
 
 Route::middleware(['auth'])->prefix('admin')->group(function () {

@@ -176,7 +176,7 @@ class CartController extends Controller
                 'quantity' => $item->quantity,
                 'total_price' => $item->quantity * $item->product->price,
                 'is_favorite' => $item->product->is_favorite,
-                'image' => $item->product->image,
+                'image' => $item->product->image_url ?? $item->product->image,
             ];
         });
 

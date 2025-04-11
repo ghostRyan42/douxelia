@@ -53,7 +53,7 @@
         </main>
         <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
             <div class="offcanvas-header border-bottom">
-                <h5 class="offcanvas-title" id="cartOffcanvasLabel">Votre Panier</h5>
+                <h5 class="offcanvas-title" id="cartOffcanvasLabel"></h5>
                 <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
             <div class="offcanvas-body p-0">
@@ -70,6 +70,7 @@
         </div>
     </div>
 </body>
+@yield('styles')
 <style>
     html, body, #app{
         height: 100vh;
@@ -98,11 +99,96 @@
 <script src="https://cdn.jsdelivr.net/npm/jquery-nice-select@1.1.0/js/jquery.nice-select.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+@if ($errors->any())
+    <script>
+        window.validationErrors = @json($errors->all());
+    </script>
+@endif
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Vérifier si des messages de session existent
+        const successMessage = "{{ session('success') }}";
+        const errorMessage = "{{ session('error') }}";
+        const warningMessage = "{{ session('warning') }}";
+        const infoMessage = "{{ session('info') }}";
+
+        // Afficher SweetAlert pour le message de succès
+        if (successMessage) {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: successMessage,
+                showConfirmButton: false,
+                timer: 5000
+            });
+        }
+
+        // Afficher SweetAlert pour le message d'erreur
+        if (errorMessage) {
+            setTimeout(() => {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'error',
+                    title: errorMessage,
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+            }, 2000);
+        }
+
+        // Afficher SweetAlert pour le message d'avertissement
+        if (warningMessage) {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'warning',
+                title: warningMessage,
+                showConfirmButton: false,
+                timer: 5000
+            });
+        }
+
+        // Afficher SweetAlert pour le message d'information
+        if (infoMessage) {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'info',
+                title: infoMessage,
+                showConfirmButton: false,
+                timer: 5000
+            });
+        }
+
+        if (typeof window.validationErrors !== 'undefined' && window.validationErrors.length > 0) {
+            let errorList = window.validationErrors.map(err => `• ${err}`).join('<br>');
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Erreur de validation',
+                html: errorList,
+                confirmButtonText: 'OK',
+            });
+        }
+    });
+</script>
 <script>
     const preloaderOptions = {
             fadeOutTime: 500,  // en ms
             minDisplayTime: 800  //  en ms
         };
+        const initialCartContent = `
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Chargement...</span>
+                </div>
+                <p class="mt-2">Chargement de votre panier...</p>
+            </div>
+        `;
         
         
         function hidePreloader() {
@@ -132,6 +218,10 @@
             // if (bouncyLoader) {
             //     bouncyLoader.setAttribute('color', primaryColor);
             // }
+
+            $('#wishlistOffcanvas').on('hidden.bs.offcanvas', function () {
+                $('#cart-content').html(initialCartContent);
+            });
 
             $('.toggle-wishlist-btn').on('click', function(e) {
                 e.preventDefault();
@@ -342,6 +432,8 @@
     }
 
     function loadCartContent() {
+        $('#cartOffcanvasLabel').text('Votre panier');
+        $('#cart-content').html(initialCartContent);
         axios.get("{{ route('cart.index') }}")
             .then(response => {
                 if (response.data) {
@@ -363,6 +455,8 @@
     }
 
     function loadWishContent() {
+        $('#cartOffcanvasLabel').text('Vos favoris');
+        $('#cart-content').html(initialCartContent);
         axios.get("{{ route('wishlist.index') }}")
             .then(response => {
                 if (response.data) {
@@ -370,7 +464,7 @@
                 }
             })
             .catch(error => {
-                console.error('Erreur lors du chargement du panier:', error);
+                // console.error('Erreur lors du chargement du panier:', error);
                 $('#cart-content').html(`
                     <div class="p-4 text-center">
                         <i class="fas fa-exclamation-circle text-danger fa-3x mb-3"></i>
@@ -383,4 +477,5 @@
             });
     }
 </script>
+@yield('scripts')
 </html>

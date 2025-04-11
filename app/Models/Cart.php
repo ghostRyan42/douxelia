@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class Cart extends Model
 {
@@ -20,5 +21,11 @@ class Cart extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
+    public static function clearCartForUser($userId)
+    {
+        self::where('user_id', $userId)->delete();
+    }
+
 }
 

@@ -10,7 +10,7 @@
                     <div class="cart-item-details flex-grow-1">
                         <h6 class="mb-1">{{ $item['product_name'] }}</h6>
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-primary fw-bold">{{ number_format($item['product_price'], 2) }} €</span>
+                            <span class="text-primary fw-bold">{{ number_format($item['product_price'], 2) }} XOF</span>
                             <div class="quantity-control d-flex align-items-center">
                                 <button class="btn btn-sm btn-outline-secondary cart-quantity-btn" 
                                         data-item-id="{{ $item['id'] }}" data-action="decrease">
@@ -24,7 +24,7 @@
                             </div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="text-muted">Total: <span class="fw-bold">{{ number_format($item['total_price'], 2) }} €</span></span>
+                            <span class="text-muted">Total: <span class="fw-bold">{{ number_format($item['total_price'], 2) }} XOF</span></span>
                             <button class="btn btn-sm text-danger cart-remove-item" data-item-id="{{ $item['id'] }}">
                                 <i class="fas fa-trash-alt"></i>
                             </button>
@@ -38,13 +38,12 @@
     <div class="cart-summary p-3 border-top mt-auto">
         <div class="d-flex justify-content-between mb-2">
             <span>Sous-total:</span>
-            <span class="fw-bold">{{ number_format($cartDetails->sum('total_price'), 2) }} €</span>
         </div>
         <div class="d-grid gap-2">
-            <a href="{{ route('cart.index') }}" class="btn btn-primary">
-                <i class="fas fa-shopping-bag me-2"></i>Voir le panier
+            <a href="{{ route('product.byCategory') }}" class="btn btn-primary">
+                <i class="fas fa-shopping-bag me-2"></i>Continuer mes achats
             </a>
-            <a href="{{ route('product.byCategory') }}" class="btn btn-outline-primary">
+            <a href="{{ route('order.client') }}" class="btn btn-outline-primary">
                 <i class="fas fa-credit-card me-2"></i>Commander
             </a>
         </div>

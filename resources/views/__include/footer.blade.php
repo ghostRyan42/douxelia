@@ -76,6 +76,7 @@
     </div>
 </footer>
 
+@section('styles')
 <style>
     /* Custom Footer Styling */
 .footer-area {
@@ -189,4 +190,6 @@
         grid-template-columns: repeat(2, 1fr);
     }
 }
-</style>
+</style> 
+@endsection
+

@@ -11,7 +11,7 @@
                         <div class="wishlist-item-details flex-grow-1">
                             <h6 class="mb-1">{{ $item['product_name'] }}</h6>
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-primary fw-bold">{{ number_format($item['product_price'], 2) }} €</span>
+                                <span class="text-primary fw-bold">{{ number_format($item['product_price'], 2) }} XOF</span>
                                 <button class="btn btn-sm text-danger wishlist-remove" data-product-id="{{ $item['product_id'] }}">
                                     <i class="fas fa-heart-broken"></i>
                                 </button>
@@ -82,9 +82,8 @@
                 $(`.wishlist-item[data-product-id="${productId}"]`).fadeOut(300, function() {
                     $(this).remove();
                     
-                    // Vérifier s'il reste des éléments dans la liste
                     if ($('.wishlist-item').length === 0) {
-                        loadWishlistContent(); // Recharger pour afficher le message "liste vide"
+                        loadWishContent(); 
                     }
                 });
                 
@@ -163,6 +162,28 @@
                 .prop('disabled', false)
                 .html('<i class="fas fa-cart-plus me-1"></i>Ajouter');
         });
+    }
+
+    function loadWishContent() {
+        axios.get("{{ route('wishlist.index') }}")
+            .then(response => {
+                if (response.data) {
+                    $('#cartOffcanvasLabel').text('Vos favoris');
+                    $('#cart-content').html(response.data);
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement du panier:', error);
+                $('#cart-content').html(`
+                    <div class="p-4 text-center">
+                        <i class="fas fa-exclamation-circle text-danger fa-3x mb-3"></i>
+                        <p>Impossible de charger votre panier. Veuillez réessayer.</p>
+                        <button class="btn btn-outline-primary mt-2" onclick="loadCartContent()">
+                            <i class="fas fa-sync-alt me-2"></i>Réessayer
+                        </button>
+                    </div>
+                `);
+            });
     }
     
     // // Fonction pour charger le contenu des favoris dans la sidebar
