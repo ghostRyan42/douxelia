@@ -9,7 +9,7 @@ class Promotion extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['reduction_percent', 'date_start', 'date_end', 'is_active'];
+    protected $fillable = ['reduction_percent', 'date_start', 'date_end', 'is_active','libelle'];
 
     public function products()
     {

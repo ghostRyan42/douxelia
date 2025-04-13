@@ -14,18 +14,15 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ConfigurationController;
 use App\Http\Controllers\CategoryController;
-<<<<<<< HEAD
 use App\Http\Controllers\PromotionController;
 
-=======
 use App\Http\Controllers\AIserviceController;
->>>>>>> 4279b1eaffc7f671bae687079338ade7e16ba03d
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Auth::routes();
+// Auth::routes();
 
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 Route::get('/product/bycategory', [ProductController::class, 'byCategory'])->name('product.byCategory');
@@ -34,8 +31,6 @@ Route::get('admin/login', [AuthController::class, 'showLoginForm'])->name('admin
 Route::post('admin/login', [AuthController::class, 'login'])->name('admin.login');
 Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
-<<<<<<< HEAD
-=======
 Route::middleware(['auth:web'])->group(function () {
     // Panier
     Route::post('/cart/add', 'App\Http\Controllers\CartController@add')->name('cart.add');
@@ -54,7 +49,6 @@ Route::middleware(['auth:web'])->group(function () {
     Route::get('/order/check-out', [OrderController::class, 'clientOrder'])->name('order.client');
     Route::post('/order/storeClient', [OrderController::class, 'storeClientOrder'])->name('order.store_client');
 });
->>>>>>> 4279b1eaffc7f671bae687079338ade7e16ba03d
 
 Route::middleware(['auth'])->prefix('admin')->group(function () {
     // Route::get('/admin/dashboard', [DashboardController::class, 'index']);
@@ -66,17 +60,15 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::resource('transactions', TransactionController::class);
     Route::resource('users', UserController::class);
     Route::resource('reviews', ReviewController::class);
-<<<<<<< HEAD
     Route::resource('promotions', PromotionController::class);
+    
     Route::post('promotions/toggle/{id}', [PromotionController::class, 'toggle'])->name('admin.promotions.toggle');
     Route::get('configurations', [ConfigurationController::class, 'index'])->name('configurations.index');
     Route::post('configurations/update-all', [ConfigurationController::class, 'updateAll'])->name('configurations.updateAll');
     Route::get('/disposition-preview/{disposition}', [ConfigurationController::class, 'getDispositionPreview']);
-=======
     Route::resource('configurations', ConfigurationController::class);
     Route::post('/generateProdDesc', [AIserviceController::class, 'generateProduitDescription'])->name('ai.prod_desc');
     Route::post('/generateCategDesc', [AIserviceController::class, 'generateCategDescription'])->name('ai.categ_desc');
->>>>>>> 4279b1eaffc7f671bae687079338ade7e16ba03d
 
 });
 

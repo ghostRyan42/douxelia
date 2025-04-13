@@ -1,92 +1,131 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="max-w-7xl mx-auto">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
     <!-- Message de succès -->
-    @if(session('success'))
-        <div class="bg-green-100 border-t-4 border-green-500 text-green-700 p-4 mb-6">
-            <p class="font-semibold">{{ session('success') }}</p>
-        </div>
-    @endif
+     
 
     <!-- Section de titre avec bouton d'ajout -->
-    <div class="flex justify-between items-center mb-6 bg-white shadow-sm rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-3">
-            <svg class="w-8 h-8 text-yellow-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 bg-white shadow-sm rounded-lg p-4 sm:p-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2 sm:gap-3">
+            <svg class="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M10 15l-5.878 3.09 1.122-6.545L.488 6.91l6.564-.955L10 .5l2.948 5.455 6.564.955-4.756 4.635 1.122 6.545z"/>
             </svg>
             Liste des Catégories
         </h2>
-        <a href="{{ route('categories.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md text-decoration-none hover:bg-blue-700 transition duration-300">
+        <a href="{{ route('categories.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md text-decoration-none hover:bg-blue-700 transition duration-300 w-full sm:w-auto text-center">
             Ajouter une catégorie
         </a>
     </div>
 
-    <!-- Table des catégories -->
-    <div class="overflow-hidden bg-white sm:rounded-lg border border-gray-200">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @forelse($categories as $category)
-                    <tr>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $category->id }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $category->name }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $category->description ?? 'Aucune description' }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+    <!-- Affichage mobile - Cards -->
+    <div class="block sm:hidden">
+        <div class="space-y-4">
+            @forelse($categories as $category)
+                <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+                    <div class="p-4">
+                        <div class="flex items-center mb-3">
                             @if ($category->image)
-                                <img src="{{ asset('storage/' . $category->image) }}" alt="Image" class="w-12 h-12 rounded-md object-cover">
+                                <img src="{{ $category->image_url }}" alt="Image" class="w-16 h-16 rounded-md object-cover mr-4">
                             @else
-                                <span class="text-gray-400">Pas d'image</span>
+                                <div class="w-16 h-16 bg-gray-100 rounded-md flex items-center justify-center mr-4">
+                                    <span class="text-gray-400 text-xs">Pas d'image</span>
+                                </div>
                             @endif
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <div class="flex items-center gap-4">
-                                <!-- Bouton Voir -->
-                                <a href="{{ route('categories.show', $category->id) }}" class="text-blue-500 hover:text-blue-700">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="22.542" height="13.976">
-                                        <path
-                                            d="M11.271 0C7.354 0 3.615 2.208.456 6.385L0 6.988l.456.6c3.159 4.176 6.9 6.384 10.815 6.384s7.656-2.208 10.814-6.384l.457-.6-.457-.6C18.926 2.208 15.187 0 11.271 0zM2.524 6.988C5.161 3.742 8.151 2.026 11.212 2a4.986 4.986 0 0 0-.654 9.922C7.727 11.682 4.972 10 2.524 6.988zm9.467 4.938a4.986 4.986 0 0 0-.655-9.921c3.058.024 6.046 1.739 8.681 4.983-2.446 3.012-5.198 4.691-8.026 4.938z" />
-                                    </svg>
-                                </a>
-
-                                <!-- Bouton Modifier -->
-                                <a href="{{ route('categories.edit', $category->id) }}" class="text-yellow-500 hover:text-yellow-700">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                                        <path
-                                            d="M20.548 3.452a1.542 1.542 0 0 1 0 2.182l-7.636 7.636-3.273 1.091 1.091-3.273 7.636-7.636a1.542 1.542 0 0 1 2.182 0zM4 21h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-2 0v7H5V6h7a1 1 0 0 0 0-2H4a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1z" />
-                                    </svg>
-                                </a>
-
-                                <!-- Bouton Supprimer -->
-                                <form action="{{ route('categories.destroy', $category->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette catégorie ?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-500 hover:text-red-700">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                                            <path
-                                                d="M5.755 20.283 4 8h16l-1.755 12.283A2 2 0 0 1 16.265 22h-8.53a2 2 0 0 1-1.98-1.717zM21 4h-5V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v1H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2z" />
-                                        </svg>
-                                    </button>
-                                </form>
+                            
+                            <div>
+                                <h5 class="text-lg font-medium text-gray-900 mb-1">{{ $category->name }}</h5>
+                                <p class="text-sm text-gray-500">{{ str($category->description)->limit(100, '...') ?? 'Aucune description' }}</p>
                             </div>
-                        </td>
-                    </tr>
-                @empty
+                        </div>
+                        
+                        <div class="flex justify-end space-x-4 pt-2 border-t border-gray-100">
+                            <!-- Bouton Voir -->
+                            <a href="{{ route('categories.show', $category->id) }}" class="text-blue-500">
+                                <i class="fas fa-eye text-lg text-black"></i>
+                            </a>
+                            
+                            <!-- Bouton Modifier -->
+                            <a href="{{ route('categories.edit', $category->id) }}" class="text-yellow-500">
+                                <i class="fas fa-pencil-alt text-lg text-black"></i>
+                            </a>
+                            
+                            <!-- Bouton Supprimer -->
+                            <form action="{{ route('categories.destroy', $category->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette catégorie ?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-red-500">
+                                    <i class="fas fa-trash text-lg"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="bg-white border border-gray-200 rounded-lg p-6 text-center text-gray-500">
+                    Aucune catégorie trouvée.
+                </div>
+            @endforelse
+        </div>
+    </div>
+
+    <!-- Affichage desktop - Table -->
+    <div class="hidden sm:block overflow-hidden bg-white rounded-lg border border-gray-200">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
                     <tr>
-                        <td colspan="5" class="py-4 px-6 text-center text-gray-500">Aucune catégorie trouvée.</td>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @forelse($categories as $category)
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                @if ($category->image)
+                                    <img src="{{ $category->image_url }}" alt="Image" class="w-12 h-12 rounded-md object-cover">
+                                @else
+                                    <span class="text-gray-400">Pas d'image</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $category->name }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-500">{{ $category->description ?? 'Aucune description' }}</td>
+                            
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                <div class="flex items-center gap-4">
+                                    <!-- Bouton Voir -->
+                                    <a href="{{ route('categories.show', $category->id) }}" class="text-blue-500 hover:text-blue-700">
+                                        <i class="fas fa-eye text-lg text-black"></i>
+                                    </a>
+
+                                    <!-- Bouton Modifier -->
+                                    <a href="{{ route('categories.edit', $category->id) }}" class="text-yellow-500 hover:text-yellow-700">
+                                        <i class="fas fa-pencil-alt text-lg text-black"></i>
+                                    </a>
+
+                                    <!-- Bouton Supprimer -->
+                                    <form action="{{ route('categories.destroy', $category->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette catégorie ?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-red-500 hover:text-red-700">
+                                            <i class="fas fa-trash text-lg"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-4 px-6 text-center text-gray-500">Aucune catégorie trouvée.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <!-- Pagination -->

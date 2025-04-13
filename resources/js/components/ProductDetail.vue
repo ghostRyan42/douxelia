@@ -4,7 +4,7 @@
       <section class="banner-area organic-breadcrumb bg-light mb-4">
         <div class="w-100">
           <div 
-            :style="{backgroundImage: `url(${product?.category?.image || ''})`}"  
+            :style="{backgroundImage: `url(${product?.category?.image_url || ''})`}"  
             class="breadcrumb-banner d-flex flex-wrap align-items-center justify-content-end rounded shadow-sm"
           >
             <div class="col-first text-white p-4">
@@ -28,15 +28,15 @@
             <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
               <div class="carousel-indicators">
                 <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                <button v-for="(img, index) in product?.images" :key="index" type="button" data-bs-target="#productCarousel" :data-bs-slide-to="index + 1" :aria-label="`Slide ${index + 2}`"></button>
+                <button v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image_url)" :key="index" type="button" data-bs-target="#productCarousel" :data-bs-slide-to="index + 1" :aria-label="`Slide ${index + 2}`"></button>
               </div>
               
               <div class="carousel-inner rounded shadow">
                 <div class="carousel-item active">
-                  <img :src="product?.image" class="d-block w-100 product-main-image" :alt="product?.name">
+                  <img :src="product?.image_url" class="d-block w-100 product-main-image" :alt="product?.name">
                 </div>
-                <div v-for="(img, index) in product?.images" :key="index" class="carousel-item">
-                  <img :src="img.image_path" class="d-block w-100 product-main-image" :alt="`${product?.name} - vue ${index + 1}`">
+                <div v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image_url)" :key="index" class="carousel-item">
+                  <img :src="img.image_url" class="d-block w-100 product-main-image" :alt="`${product?.name} - vue ${index + 1}`">
                 </div>
               </div>
               
@@ -53,15 +53,15 @@
             <!-- Thumbnails -->
             <div class="mt-3 d-flex thumbnail-container">
               <div class="thumbnail-item active me-2" @click="setActiveSlide(0)">
-                <img :src="product?.image" class="img-thumbnail" :alt="product?.name">
+                <img :src="product?.image_url" class="img-thumbnail" :alt="product?.name">
               </div>
               <div 
-                v-for="(img, index) in product?.images" 
+                v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image_url)" 
                 :key="index" 
                 class="thumbnail-item me-2" 
                 @click="setActiveSlide(index + 1)"
               >
-                <img :src="img.image_path" class="img-thumbnail" :alt="`${product?.name} - vue ${index + 1}`">
+                <img  :src="img.image_url" class="img-thumbnail" :alt="`${product?.name} - vue ${index + 1}`">
               </div>
             </div>
           </div>
@@ -85,9 +85,9 @@
               </div>
               
               <div class="price-box mb-4">
-                <h2 class="current-price text-primary fw-bold">${{ parseFloat(product?.price).toFixed(2) }}</h2>
-                <div v-if="product?.reduce_price" class="old-price text-decoration-line-through text-muted">
-                  ${{ parseFloat(product?.reduce_price).toFixed(2) }}
+                <h2 class="current-price text-primary fw-bold">{{ parseFloat(product?.reduce_price).toFixed(2) }} fcfa</h2>
+                <div v-if="product.activePromotion && product?.reduce_price" class="old-price text-decoration-line-through text-muted">
+                  {{ parseFloat(product?.price).toFixed(2) }} fcfa
                 </div>
               </div>
               
@@ -445,7 +445,7 @@
                   <h5 class="card-title">{{ item.name }}</h5>
                   <div class="d-flex justify-content-between align-items-center">
                     <div class="price">
-                      <strong class="text-primary">${{ item.price}}</strong>
+                      <strong class="text-primary">{{ item.price}} fcfa</strong>
                     </div>
                   </div>
                 </div>

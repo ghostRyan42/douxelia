@@ -14,6 +14,7 @@
     <link rel="dns-prefetch" href="//fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
 
     <!-- Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -307,6 +308,83 @@
 
     <script src="https://cdn.jsdelivr.net/npm/jquery-nice-select@1.1.0/js/jquery.nice-select.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @yield('scripts')
+    @if ($errors->any())
+        <script>
+            window.validationErrors = @json($errors->all());
+        </script>
+    @endif
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifier si des messages de session existent
+            const successMessage = "{{ session('success') }}";
+            const errorMessage = "{{ session('error') }}";
+            const warningMessage = "{{ session('warning') }}";
+            const infoMessage = "{{ session('info') }}";
+
+            // Afficher SweetAlert pour le message de succès
+            if (successMessage) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: successMessage,
+                    showConfirmButton: false,
+                    timer: 5000
+                });
+            }
+
+            // Afficher SweetAlert pour le message d'erreur
+            if (errorMessage) {
+                setTimeout(() => {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'error',
+                        title: errorMessage,
+                        showConfirmButton: false,
+                        timer: 3000
+                    });
+                }, 2000);
+            }
+
+            // Afficher SweetAlert pour le message d'avertissement
+            if (warningMessage) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'warning',
+                    title: warningMessage,
+                    showConfirmButton: false,
+                    timer: 5000
+                });
+            }
+
+            // Afficher SweetAlert pour le message d'information
+            if (infoMessage) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'info',
+                    title: infoMessage,
+                    showConfirmButton: false,
+                    timer: 5000
+                });
+            }
+
+            if (typeof window.validationErrors !== 'undefined' && window.validationErrors.length > 0) {
+                let errorList = window.validationErrors.map(err => `• ${err}`).join('<br>');
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erreur de validation',
+                    html: errorList,
+                    confirmButtonText: 'OK',
+                });
+            }
+        });
+    </script>
     <script>
         function notifyError(msg){
             var notyf = new Notyf({
@@ -369,7 +447,7 @@
                 sidebar.removeClass('collapsed');
                 mainContent.removeClass('expanded');
                 toggleText.show();
-                updateExpandButton();
+                // updateExpandButton();
             });
 
             // Handle resize events
@@ -384,12 +462,12 @@
                     toggleText.show();
                 }
 
-                updateExpandButton();
+                // updateExpandButton();
             });
 
             // Update collapse/expand buttons on sidebar toggle
             sidebar.on('transitionend', function() {
-                updateExpandButton();
+                // updateExpandButton();
             });
 
             // Close sidebar when clicking outside on mobile
@@ -403,7 +481,7 @@
             });
 
             // Initial update of button states
-            updateExpandButton();
+            // updateExpandButton();
         });
     </script>
 

@@ -133,97 +133,7 @@
         
         <div class="row d-flex justify-content-center g-4">
             <slider-component :products="{{ json_encode($newArrivals) }}" ></slider-component>
-            <!-- <div class="col-lg-3 col-md-6">
-                <div class="card h-100 border-0 shadow-sm product-card">
-                    <img class="card-img-top" src="assets/img/product/p1.jpg" alt="Product">
-                    <div class="card-body">
-                        <h5 class="card-title">addidas New Hammer sole for Sports person</h5>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <span class="fw-bold text-primary">$150.00</span>
-                                <span class="text-muted text-decoration-line-through ms-2">$210.00</span>
-                            </div>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <a href="#" class="btn btn-sm btn-primary"><i class="ti-bag"></i> Add to Bag</a>
-                            <div>
-                                <a href="#" class="btn btn-sm btn-outline-secondary me-1"><i class="lnr lnr-heart"></i></a>
-                                <a href="#" class="btn btn-sm btn-outline-secondary"><i class="lnr lnr-move"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            
-            <div class="col-lg-3 col-md-6">
-                <div class="card h-100 border-0 shadow-sm product-card">
-                    <img class="card-img-top" src="assets/img/product/p2.jpg" alt="Product">
-                    <div class="card-body">
-                        <h5 class="card-title">addidas New Hammer sole for Sports person</h5>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <span class="fw-bold text-primary">$150.00</span>
-                                <span class="text-muted text-decoration-line-through ms-2">$210.00</span>
-                            </div>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <a href="#" class="btn btn-sm btn-primary"><i class="ti-bag"></i> Add to Bag</a>
-                            <div>
-                                <a href="#" class="btn btn-sm btn-outline-secondary me-1"><i class="lnr lnr-heart"></i></a>
-                                <a href="#" class="btn btn-sm btn-outline-secondary"><i class="lnr lnr-move"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            
-            <div class="col-lg-3 col-md-6">
-                <div class="card h-100 border-0 shadow-sm product-card">
-                    <img class="card-img-top" src="assets/img/product/p3.jpg" alt="Product">
-                    <div class="card-body">
-                        <h5 class="card-title">addidas New Hammer sole for Sports person</h5>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <span class="fw-bold text-primary">$150.00</span>
-                                <span class="text-muted text-decoration-line-through ms-2">$210.00</span>
-                            </div>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <a href="#" class="btn btn-sm btn-primary"><i class="ti-bag"></i> Add to Bag</a>
-                            <div>
-                                <a href="#" class="btn btn-sm btn-outline-secondary me-1"><i class="lnr lnr-heart"></i></a>
-                                <a href="#" class="btn btn-sm btn-outline-secondary"><i class="lnr lnr-move"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            
-            <div class="col-lg-3 col-md-6">
-                <div class="card h-100 border-0 shadow-sm product-card">
-                    <img class="card-img-top" src="assets/img/product/p4.jpg" alt="Product">
-                    <div class="card-body">
-                        <h5 class="card-title">addidas New Hammer sole for Sports person</h5>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <span class="fw-bold text-primary">$150.00</span>
-                                <span class="text-muted text-decoration-line-through ms-2">$210.00</span>
-                            </div>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <a href="#" class="btn btn-sm btn-primary"><i class="ti-bag"></i> Add to Bag</a>
-                            <div>
-                                <a href="#" class="btn btn-sm btn-outline-secondary me-1"><i class="lnr lnr-heart"></i></a>
-                                <a href="#" class="btn btn-sm btn-outline-secondary"><i class="lnr lnr-move"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div> -->
+        </div> 
     </div>
 </section>
 
@@ -232,52 +142,54 @@
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-6 mb-4 mb-lg-0">
-                <h2 class="display-5 fw-bold">Exclusive Hot Deal Ends Soon!</h2>
-                <p class="lead">Who are in extremely love with eco friendly system.</p>
+                <h2 class="display-5 fw-bold">Offre Exceptionnelle à Durée Limitée!</h2>
+                <p class="lead">Profitez de cette offre exclusive pour un produit exceptionnel à prix réduit, disponible pour une durée limitée.</p>
                 
-                <div class="row mt-4 mb-4 text-center">
+                <div class="row mt-4 mb-4 text-center countdown-timer" data-end-date="{{ $topDeal->activePromotion->date_end ?? '' }}">
                     <div class="col-3">
                         <div class="p-3 bg-white text-dark rounded">
-                            <h3 class="mb-0 text-primary">150</h3>
-                            <small>Days</small>
+                            <h3 class="mb-0 text-primary" id="days">00</h3>
+                            <small>Jours</small>
                         </div>
                     </div>
                     <div class="col-3">
                         <div class="p-3 bg-white text-dark rounded">
-                            <h3 class="mb-0 text-primary">23</h3>
-                            <small>Hours</small>
+                            <h3 class="mb-0 text-primary" id="hours">00</h3>
+                            <small>Heures</small>
                         </div>
                     </div>
                     <div class="col-3">
                         <div class="p-3 bg-white text-dark rounded">
-                            <h3 class="mb-0 text-primary">47</h3>
-                            <small>Mins</small>
+                            <h3 class="mb-0 text-primary" id="minutes">00</h3>
+                            <small>Minutes</small>
                         </div>
                     </div>
                     <div class="col-3">
                         <div class="p-3 bg-white text-dark rounded">
-                            <h3 class="mb-0 text-primary">59</h3>
-                            <small>Secs</small>
+                            <h3 class="mb-0 text-primary" id="seconds">00</h3>
+                            <small>Secondes</small>
                         </div>
                     </div>
                 </div>
                 
-                <a href="#" class="btn btn-light btn-lg">Shop Now</a>
+                <a href="{{ route('product.detail', $topDeal->slug ) }}" class="btn btn-light btn-lg">Acheter Maintenant</a>
             </div>
             <div class="col-lg-6">
                 <div class="card border-0">
                     <div class="row g-0">
                         <div class="col-md-6">
-                            <img src="assets/img/product/e-p1.png" class="img-fluid rounded-start" alt="Exclusive Product">
+                            <img src="{{$topDeal->image_url }}" class="img-fluid rounded-start" alt="{{ $topDeal->name }}">
                         </div>
                         <div class="col-md-6">
                             <div class="card-body">
-                                <h4 class="card-title">addidas New Hammer sole for Sports person</h4>
+                                <h4 class="card-title">{{ $topDeal->name}}</h4>
                                 <div class="mb-3">
-                                    <span class="fw-bold text-primary">$150.00</span>
-                                    <span class="text-muted text-decoration-line-through ms-2">$210.00</span>
+                                    <span class="fw-bold text-primary">{{ $topDeal->reduce_price }} Fcfa</span>
+                                    @if(isset($topDeal->reduce_price))
+                                    <span class="text-muted text-decoration-line-through ms-2">{{ $topDeal->reduce_price }} Fcfa</span>
+                                    @endif
                                 </div>
-                                <a href="#" class="btn btn-primary">Add to Bag</a>
+                                <a href="{{ route('product.detail', $topDeal->slug ) }}" class="btn btn-primary">Ajouter au Panier</a>
                             </div>
                         </div>
                     </div>
@@ -287,103 +199,58 @@
     </div>
 </section>
 
-<!-- Brand Area -->
-<section class="brand-area py-5">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col text-center">
-                <img class="img-fluid mx-auto px-3 py-2" src="assets/img/brand/1.png" alt="Brand">
-            </div>
-            <div class="col text-center">
-                <img class="img-fluid mx-auto px-3 py-2" src="assets/img/brand/2.png" alt="Brand">
-            </div>
-            <div class="col text-center">
-                <img class="img-fluid mx-auto px-3 py-2" src="assets/img/brand/3.png" alt="Brand">
-            </div>
-            <div class="col text-center">
-                <img class="img-fluid mx-auto px-3 py-2" src="assets/img/brand/4.png" alt="Brand">
-            </div>
-            <div class="col text-center">
-                <img class="img-fluid mx-auto px-3 py-2" src="assets/img/brand/5.png" alt="Brand">
-            </div>
-        </div>
-    </div>
-</section>
 
 <!-- Deals of the Week Area -->
 <section class="related-product-area py-5 bg-light">
     <div class="container">
         <div class="row mb-5">
             <div class="col-lg-6 mx-auto text-center">
-                <h2 class="display-6 fw-bold">Deals of the Week</h2>
-                <p class="lead text-muted">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                <h2 class="display-6 fw-bold">Occasions de la semaine</h2>
+                <p class="lead text-muted">Profitez de nos offres exclusives de la semaine et faites des économies sur vos produits préférés.</p>
             </div>
         </div>
         
         <div class="row">
             <div class="col-lg-9">
-                <div class="row g-4">
-                    <!-- Single Related Product -->
-                    <div class="col-lg-4 col-md-4 col-sm-6">
-                        <div class="card border-0 bg-transparent">
-                            <div class="row g-0 align-items-center">
-                                <div class="col-4">
-                                    <img src="assets/img/r1.jpg" class="img-fluid rounded" alt="Product">
-                                </div>
-                                <div class="col-8">
-                                    <div class="card-body ps-3">
-                                        <h6 class="card-title mb-1">Black lace Heels</h6>
-                                        <div>
-                                            <span class="fw-bold text-primary">$189.00</span>
-                                            <span class="text-muted text-decoration-line-through ms-2">$210.00</span>
-                                        </div>
-                                    </div>
-                                </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            @foreach ($promotedProducts as $item)
+                <div class="bg-white rounded-lg shadow-sm hover:shadow transition-shadow duration-200">
+                    <div class="flex items-center p-2">
+                        <!-- Image du produit (prend 1/3 de l'espace) -->
+                        <div class="w-1/3 flex-shrink-0">
+                            <a href="{{ route('product.detail', $item->slug) }}" class="block">
+                                <img src="{{ $item->image_url }}" 
+                                    class="w-full aspect-square object-cover rounded-md" 
+                                    alt="{{ $item->name }}">
+                            </a>
+                        </div>
+                        
+                        <!-- Informations produit (prend 2/3 de l'espace) -->
+                        <div class="w-2/3 pl-3">
+                            <p class="fs-5 text-gray-800 mb-1"></p>
+                                {{ $item->name }}
+                            </p>
+                            
+                            <div class="flex flex-wrap items-center">
+                                <span class="text-sm font-bold text-primary">{{ number_format($item->reduce_price) }} F</span>
+                                @if($item->reduce_price < $item->price)
+                                    <span class="text-xs text-gray-400 line-through ml-2">{{ number_format($item->price) }} F</span>
+                                @endif
+                            </div>
+                            
+                            <!-- Bouton d'action - visible uniquement sur écrans > sm -->
+                            <div class="hidden sm:block mt-2">
+                                <a href="{{ route('product.detail', $item->slug) }}"
+                                        class="w-full py-1 px-2 btn btn-primary text-white text-xs font-medium rounded-md transition-colors duration-200 flex items-center justify-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i>
+                                    Ajouter
+                                </a>
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- Additional related products here -->
-                    <div class="col-lg-4 col-md-4 col-sm-6">
-                        <div class="card border-0 bg-transparent">
-                            <div class="row g-0 align-items-center">
-                                <div class="col-4">
-                                    <img src="assets/img/r2.jpg" class="img-fluid rounded" alt="Product">
-                                </div>
-                                <div class="col-8">
-                                    <div class="card-body ps-3">
-                                        <h6 class="card-title mb-1">Black lace Heels</h6>
-                                        <div>
-                                            <span class="fw-bold text-primary">$189.00</span>
-                                            <span class="text-muted text-decoration-line-through ms-2">$210.00</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="col-lg-4 col-md-4 col-sm-6">
-                        <div class="card border-0 bg-transparent">
-                            <div class="row g-0 align-items-center">
-                                <div class="col-4">
-                                    <img src="assets/img/r3.jpg" class="img-fluid rounded" alt="Product">
-                                </div>
-                                <div class="col-8">
-                                    <div class="card-body ps-3">
-                                        <h6 class="card-title mb-1">Black lace Heels</h6>
-                                        <div>
-                                            <span class="fw-bold text-primary">$189.00</span>
-                                            <span class="text-muted text-decoration-line-through ms-2">$210.00</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Repeat for more items -->
                 </div>
+            @endforeach
+        </div>
             </div>
             
             <div class="col-lg-3 mt-4 mt-lg-0">
@@ -394,4 +261,48 @@
         </div>
     </div>
 </section>
+@endsection
+
+@section('scripts')
+ <script>
+    $(document).ready(function() {
+        let endDateStr = $('.countdown-timer').data('end-date');
+        let endDate;
+        
+        if (endDateStr && endDateStr.trim() !== '') {
+            endDate = new Date(endDateStr);
+        } else {
+            // Par défaut, 30 jours à partir de maintenant
+            endDate = new Date();
+            endDate.setDate(endDate.getDate() + 30);
+        }
+        
+        // Mise à jour du compte à rebours toutes les secondes
+        const countdownTimer = setInterval(function() {
+            // Date actuelle
+            const now = new Date().getTime();
+            
+            // Calcul du temps restant
+            const timeRemaining = endDate - now;
+            
+            // Calcul des jours, heures, minutes et secondes
+            const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+            
+            // Affichage du compte à rebours
+            $('#days').text(days < 10 ? '0' + days : days);
+            $('#hours').text(hours < 10 ? '0' + hours : hours);
+            $('#minutes').text(minutes < 10 ? '0' + minutes : minutes);
+            $('#seconds').text(seconds < 10 ? '0' + seconds : seconds);
+            
+            // Si le compte à rebours est terminé
+            if (timeRemaining < 0) {
+                clearInterval(countdownTimer);
+                $('.countdown-timer').html('<div class="col-12"><div class="p-3 bg-danger text-white rounded"><h3 class="mb-0">Offre Terminée!</h3></div></div>');
+            }
+        }, 1000);
+    });
+ </script>
 @endsection

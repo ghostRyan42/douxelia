@@ -35,6 +35,7 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
             'description' => 'nullable|string',
+            'image_url'=>'nullable|string',
             'images.*' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Accepter plusieurs images
         ]);
     
@@ -49,18 +50,13 @@ class CategoryController extends Controller
         ]);
     
         // Gestion des images
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $index => $imageFile) {
-                $path = $imageFile->store('categories', 'public');
-                $isMain = $index === 0; // La première image sera l'image principale
-    
-                // Sauvegarde de l'image dans la table category_images
-                CategoryImage::create([
-                    'category_id' => $category->id,
-                    'image_path' => $path,
-                    'is_main' => $isMain,
-                ]);
-            }
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('categories', 'public');
+            $category->image = $path;
+            $category->save();
+        }else if ($request->filled('image_url')) {
+            $category->image = $request->image_url;
+            $category->save();
         }
     
         return redirect()->route('categories.index')->with('success', 'Catégorie créée avec succès.');
@@ -101,26 +97,26 @@ class CategoryController extends Controller
         // Mise à jour du slug
         $slug = Str::slug($request->name);
     
-        // Mise à jour de la catégorie
         $category->update([
             'name' => $request->name,
             'slug' => $slug,
             'description' => $request->description,
         ]);
+
+        if($category->image){
+            $image = $category->image;
+            Storage::disk('public')->delete($image);
+            $category->image = NULL;
+        }
     
         // Gestion des images
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $index => $imageFile) {
-                $path = $imageFile->store('categories', 'public');
-                $isMain = $index === 0; // La première image sera l'image principale
-    
-                // Sauvegarde de l'image dans la table category_images
-                CategoryImage::create([
-                    'category_id' => $category->id,
-                    'image_path' => $path,
-                    'is_main' => $isMain,
-                ]);
-            }
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('categories', 'public');
+            $category->image = $path;
+            $category->save();
+        }else if ($request->filled('image_url')) {
+            $category->image = $request->image_url;
+            $category->save();
         }
     
         return redirect()->route('categories.index')->with('success', 'Catégorie mise à jour avec succès.');
@@ -132,11 +128,9 @@ class CategoryController extends Controller
     {
         $category = Category::findOrFail($id);
     
-        // Supprimer les images associées
-        foreach ($category->images as $image) {
-            Storage::disk('public')->delete($image->image_path);
-            $image->delete();
-        }
+        $image = $category->image;
+        Storage::disk('public')->delete($image);
+        
     
         // Supprimer la catégorie
         $category->delete();

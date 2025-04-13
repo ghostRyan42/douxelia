@@ -46,6 +46,24 @@ class HomeController extends Controller
             ->take(5)
             ->get();
 
-        return view('home',compact('categories','trendingProducts','newArrivals','featuredProducts'));
+        $promotedProducts = Product::where('status', 'active')
+            ->whereHas('activePromotion', function ($query) {
+                $query->where('date_start', '<=', now())
+                      ->where('date_end', '>=', now());
+            })
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $topDeal = Product::where('status', 'active')->where('product_status', Product_status::SALES->value)
+                    ->whereHas('activePromotion', function ($query) {
+                        $query->where('date_start', '<=', now())
+                            ->where('date_end', '>=',  now());
+                    })
+                    ->get()[0] ?? $promotedProducts->last();
+
+        // dd($topDeal, $promotedProducts);
+
+        return view('home',compact('categories','trendingProducts','newArrivals','featuredProducts','promotedProducts','topDeal'));
     }
 }

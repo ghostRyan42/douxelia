@@ -60,11 +60,6 @@ class FortifyServiceProvider extends ServiceProvider
 
             if ($user && Hash::check($request->password, $user->password)) {
                 return $user;
-            }else{
-                $admin = Admin::where('email', $request->email)->first();
-                if($admin && Hash::check($request->password, $admin->password)){
-                    return $admin;
-                }
             }
         });
 

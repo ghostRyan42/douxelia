@@ -352,7 +352,7 @@
 
   const currentBannerImg = computed(() => {
     if (seletedCateg.value && seletedCateg.value.image) {
-      return `url(${seletedCateg.value.image})`
+      return `url(${seletedCateg.value.image_url})`
     }
     return ''
   })
