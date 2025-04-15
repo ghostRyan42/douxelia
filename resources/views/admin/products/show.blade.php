@@ -4,13 +4,14 @@
     <!-- En-tête avec navigation rapide -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 mb-6">
         <div class="bg-white shadow rounded-lg p-4 sm:p-6 flex justify-between items-center">
-            <h1 class="text-2xl font-bold text-gray-800">Détails du produit</h1>
+            <h1 class="text-2xl d-none d-md-block font-bold text-gray-800">Détails du produit</h1>
+            <h4 class="d-inline d-sm-none">Détails du produit</h4>
             <div class="flex space-x-2">
-                <a href="{{ route('products.edit', $product->id) }}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition">
-                    <i class="fas fa-edit mr-1"></i> Modifier
+                <a href="{{ route('products.edit', $product->id) }}" class="px-4 py-2 bg-indigo-600 fs-6 text-white rounded-md hover:bg-indigo-700 transition">
+                    <i class="fas fa-edit mr-1"></i> <span class="d-md-inline d-none">Modifier</span> 
                 </a>
                 <button type="button" onclick="confirmDelete()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">
-                    <i class="fas fa-trash mr-1"></i> Supprimer
+                    <i class="fas fa-trash mr-1"></i> <span class="d-md-inline d-none">Supprimer</span>
                 </button>
             </div>
         </div>
@@ -138,15 +139,15 @@
                                 @if($product->activePromotion)
                                 <div class="flex flex-col">
                                     <div class="flex items-center">
-                                        <span class="text-2xl font-bold text-gray-900">{{ number_format($product->reduce_price, 2, ',', ' ') }} FCFA</span>
+                                        <span class="text-2xl font-bold text-gray-900 text-sm md:text-2xl">{{ number_format($product->reduce_price, 2, ',', ' ') }} FCFA</span>
                                         <span class="ml-2 px-2 py-1 bg-red-100 text-red-800 text-xs font-semibold rounded">
                                             -{{ $product->activePromotion->reduction_percent }}%
                                         </span>
                                     </div>
-                                    <span class="text-gray-500 line-through">{{ number_format($product->price, 2, ',', ' ') }} FCFA</span>
+                                    <span class="text-gray-500 text-sm md:text-2xl line-through">{{ number_format($product->price, 2, ',', ' ') }} FCFA</span>
                                 </div>
                                 @else
-                                <span class="text-2xl font-bold text-gray-900">{{ number_format($product->price, 2, ',', ' ') }} FCFA</span>
+                                <span class="text-2xl font-bold text-sm md:text-2xl text-gray-900">{{ number_format($product->price, 2, ',', ' ') }} FCFA</span>
                                 @endif
                             </div>
                         </div>

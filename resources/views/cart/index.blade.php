@@ -8,7 +8,19 @@
                              class="img-fluid rounded" style="width: 80px; height: 80px; object-fit: cover;">
                     </div>
                     <div class="cart-item-details flex-grow-1">
-                        <h6 class="mb-1">{{ $item['product_name'] }}</h6>
+                        <div class="d-flex flex-column">
+                            <h6 class="mb-1">{{ $item['product_name'] }}</h6>
+                            @if(isset($item['size']) || isset($item['color']))
+                                <div class="d-flex align-items-center">
+                                    @if(isset($item['size']))
+                                        <span class="me-2 text-muted">Taille: {{ $item['size'] }}</span>
+                                    @endif
+                                    @if(isset($item['color']))
+                                       couleur : <span class="d-inline-block rounded" style="width: 16px; height: 16px; background-color: {{ $item['color'] }}; border: 1px solid #ccc;"></span>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="text-primary fw-bold">{{ number_format($item['product_price'], 2) }} XOF</span>
                             <div class="quantity-control d-flex align-items-center">
@@ -37,7 +49,7 @@
     
     <div class="cart-summary p-3 border-top mt-auto">
         <div class="d-flex justify-content-between mb-2">
-            <span>Sous-total:</span>
+            <span>Sous-total: {{ $subtotal }} Fcfa</span>
         </div>
         <div class="d-grid gap-2">
             <a href="{{ route('product.byCategory') }}" class="btn btn-primary">
@@ -60,6 +72,9 @@
 @endif
 
 <script>
+    $(document).ready(function() {
+        initCartEventListeners();
+    });
     function initCartEventListeners() {
         // Gestion de la quantité
         $('.cart-quantity-btn').on('click', function() {

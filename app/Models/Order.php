@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentMethod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Enums\OrderStatus;
@@ -11,11 +12,12 @@ class Order extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'status', 'total_price'
+        'user_id', 'status', 'total_price','payment_method'
     ];
 
     protected $casts = [
         'status' => OrderStatus::class, 
+        'payment_method'=> PaymentMethod::class
     ];
 
     public function user()

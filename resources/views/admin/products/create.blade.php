@@ -94,9 +94,9 @@
 
                         <!-- Product Status (nouveau, promotion, etc.) -->
                         <div class="mb-4">
-                            <label for="product_status" class="block text-sm font-medium text-gray-700 mb-1">Statut commercial</label>
+                            <label for="product_status" class="block text-sm font-medium text-gray-700 mb-1">Statut commercial *</label>
                             <div class="relative">
-                                <select id="product_status" name="product_status"
+                                <select id="product_status" required name="product_status"
                                     class="block w-full px-4 py-2 pr-8 text-gray-700 bg-white border border-gray-300 rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                     <option value="" disabled selected>Choisir un statut</option>
                                     @foreach (App\Enums\Product_status::cases() as $status)

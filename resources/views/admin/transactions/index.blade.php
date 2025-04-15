@@ -13,9 +13,9 @@
     <!-- Section de titre avec bouton d'ajout -->
     <div class="flex justify-between items-center mb-6 bg-white shadow-sm rounded-lg p-6">
         <h2 class="text-2xl font-semibold text-gray-700">Liste des Transactions</h2>
-        <a href="{{ route('transactions.create') }}" class="bg-blue-500 text-decoration-none text-white px-4 py-2 rounded-md hover:bg-blue-600 transition duration-300">
+        <!-- <a href="" class="bg-blue-500 text-decoration-none text-white px-4 py-2 rounded-md hover:bg-blue-600 transition duration-300">
             Créer une nouvelle transaction
-        </a>
+        </a> -->
     </div>
     
     <!-- Table des transactions -->

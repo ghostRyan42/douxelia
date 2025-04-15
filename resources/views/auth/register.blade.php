@@ -30,8 +30,20 @@
                                     <input id="name" type="text" 
                                            class="form-control @error('name') is-invalid @enderror" 
                                            name="name" value="{{ old('name') }}" 
-                                           placeholder="Nom complet" required autocomplete="name" autofocus>
+                                           placeholder="Nom" required autocomplete="name" autofocus>
                                     @error('name')
+                                        <div class="invalid-feedback">
+                                            {{ $message }}
+                                        </div>
+                                    @enderror
+                                </div>
+
+                                <div class="mb-3">
+                                    <input id="first_name" type="text" 
+                                           class="form-control @error('name') is-invalid @enderror" 
+                                           name="last_name" value="{{ old('last_name') }}" 
+                                           placeholder="Prénoms" required autocomplete="last_name" autofocus>
+                                    @error('last_name')
                                         <div class="invalid-feedback">
                                             {{ $message }}
                                         </div>

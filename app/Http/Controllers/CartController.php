@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Cart;
 use App\Models\Product;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class CartController extends Controller
 {
@@ -17,13 +18,17 @@ class CartController extends Controller
         // Valider la requête
         $request->validate([
             'product_id' => 'required|exists:products,id',
-            'quantity' => 'required|integer|min:1'
+            'quantity' => 'required|integer|min:1',
+            'size'=>'nullable|string',
+            'color'=>'nullable|string',
         ]);
 
         try {
             $userId = Auth::id();
             $productId = $request->product_id;
             $quantity = $request->quantity;
+            $size = $request->size;
+            $color = $request->color;
 
             $product = Product::findOrFail($productId);
             
@@ -34,19 +39,37 @@ class CartController extends Controller
                 ], 422);
             }
 
-            $cartItem = Cart::where('user_id', $userId)
-                           ->where('product_id', $productId)
-                           ->first();
+            if($size && $color){
+                $cartItem = Cart::where('user_id', $userId)
+                               ->where('product_id', $productId)
+                               ->where('size', $size)
+                               ->where('color', $color)
+                               ->first();
+            }else if($size){
+                $cartItem = Cart::where('user_id', $userId)
+                               ->where('product_id', $productId)
+                               ->where('size', $size)
+                               ->first();
+            }else if($color){
+                $cartItem = Cart::where('user_id', $userId)
+                               ->where('product_id', $productId)
+                               ->where('color', $color)
+                               ->first();
+            }else{
+                $cartItem = Cart::where('user_id', $userId)
+                               ->where('product_id', $productId)
+                               ->first();
+            }
 
             if ($cartItem) {
                 $cartItem->quantity += $quantity;
                 $cartItem->save();
             } else {
-                Cart::create([
+                Cart::create(array_merge([
                     'user_id' => $userId,
                     'product_id' => $productId,
                     'quantity' => $quantity,
-                ]);
+                ], $size ? ['size' => $size] : [], $color ? ['color' => $color] : []));
             }
 
             $cartCount = Cart::where('user_id', $userId)->sum('quantity');
@@ -167,19 +190,26 @@ class CartController extends Controller
 
         $cartItems = Cart::where('user_id', $userId)->with('product')->get();
 
+        $subtotal= 0;
+        foreach ($cartItems as $item) {
+            $subtotal += $item->quantity * ($item->product->reduce_price ?? $item->product->price);
+        }
+
         $cartDetails = $cartItems->map(function ($item) {
             return [
                 'id' => $item->id,
                 'product_id' => $item->product_id,
                 'product_name' => $item->product->name,
-                'product_price' => $item->product->price,
+                'product_price' => $item->product->reduce_price ?? $item->product->price,
                 'quantity' => $item->quantity,
-                'total_price' => $item->quantity * $item->product->price,
+                'total_price' => $item->quantity * ($item->product->reduce_price ?? $item->product->price),
                 'is_favorite' => $item->product->is_favorite,
                 'image' => $item->product->image_url ?? $item->product->image,
+                'size' => $item->size ?? null,
+                'color' => $item->color ?? null,
             ];
         });
 
-        return view('cart.index', compact('cartDetails'));
+        return view('cart.index', compact('cartDetails', 'subtotal'));
     }
 }

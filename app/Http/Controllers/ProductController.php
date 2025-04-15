@@ -119,16 +119,9 @@ class ProductController extends Controller
                 }
             }
 
-            // Gestion de l'URL si aucune image uploadée
             if ($request->filled('image_url')) {
                 $product->image = $request->image_url;
                 $product->save();
-
-                ProductImage::create([
-                    'product_id' => $product->id,
-                    'image_path' => $request->image_url,
-                    'is_main' => !$request->hasFile('images') // principale uniquement si aucun fichier n’a été uploadé
-                ]);
             }
 
             return redirect()->route('products.index')->with('success', 'Produit ajouté avec succès.');
@@ -250,7 +243,7 @@ class ProductController extends Controller
 
     public function byDetail($slug)
     {
-        $product = Product::with(['reviews','images', 'category', 'orderItems'])->where('slug', $slug)->get();
+        $product = Product::with(['reviews','images', 'category', 'details' ,'orderItems'])->where('slug', $slug)->get();
         $similaire = Product::where('category_id', $product[0]->category_id)->where('id', '!=', $product[0]->id)->get();
         $product[0]->similaires = $similaire;
         return view('product.productDetail', compact('product'));

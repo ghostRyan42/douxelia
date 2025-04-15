@@ -9,7 +9,7 @@ class Config extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['numero', 'label'];
+    protected $fillable = ['numero', 'label', 'description'];
 
     public function getLabelNumero($label)
     {

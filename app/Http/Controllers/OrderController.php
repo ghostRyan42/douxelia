@@ -19,10 +19,47 @@ use Illuminate\Support\Facades\Redirect;
 class OrderController extends Controller
 {
     // Afficher la liste des commandes
-    public function index()
+    public function index(Request $request)
     {
-        $orders = Order::with(['user', 'orderItems', 'payment'])->paginate(10);
-        return view('admin.orders.index', compact('orders'));
+        $query = Order::with(['user', 'orderItems.product', 'payment']);
+        
+        // Filtrage par statut si demandé
+        if ($request->has('status') && !empty($request->status)) {
+            $query->where('status', $request->status);
+        }
+        
+        // Recherche par ID, nom client ou email
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('id', 'like', "%{$search}%")
+                  ->orWhereHas('user', function($qu) use ($search) {
+                      $qu->where('name', 'like', "%{$search}%")
+                         ->orWhere('last_name', 'like', "%{$search}%")
+                         ->orWhere('email', 'like', "%{$search}%");
+                  });
+            });
+        }
+        
+        // Tri des commandes
+        $sort = $request->get('sort', 'created_at');
+        $direction = $request->get('direction', 'desc');
+        $query->orderBy($sort, $direction);
+        
+        // Paginer les résultats
+        $orders = $query->paginate(10)->withQueryString();
+        
+        // Obtenir des statistiques pour le tableau de bord
+        $totalOrders = Order::count();
+        $pendingOrders = Order::where('status', 'pending')->count();
+        $processingOrders = Order::where('status', 'processing')->count();
+        
+        return view('admin.orders.index', compact(
+            'orders', 
+            'totalOrders', 
+            'pendingOrders', 
+            'processingOrders'
+        ));
     }
     public function clientOrder()
     {
@@ -131,7 +168,7 @@ class OrderController extends Controller
     // Afficher les détails d'une commande
     public function show($id)
     {
-        $order = Order::with(['user', 'orderItems.product', 'payment'])->findOrFail($id);
+        $order = Order::with(['user.orders', 'orderItems.product', 'payment'])->findOrFail($id);
         return view('admin.orders.show', compact('order'));
     }
 
@@ -162,7 +199,8 @@ class OrderController extends Controller
     // Modifier une commande existante
     public function edit($id)
     {
-        $order = Order::findOrFail($id);
+        $order = Order::with(['user.orders','orderItems'])->findOrFail($id);
+        // dd($order);
         $users = User::all();
       
         return view('admin.orders.edit', compact('order', 'users'));

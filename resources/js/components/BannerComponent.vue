@@ -100,11 +100,13 @@
   const nextSlide = () => {
     previousSlide.value = currentSlide.value
     currentSlide.value = (currentSlide.value + 1) % props.products.length
+    resetAutoSlide()
   }
 
   const prevSlide = () => {
     previousSlide.value = currentSlide.value
     currentSlide.value = (currentSlide.value - 1 + props.products.length) % props.products.length
+    resetAutoSlide()
   }
 
   const formatPrice = (price) => {
@@ -117,6 +119,11 @@
   const getStatusLabel = (status) => {
     return props.statusMap[status] || status;
   }
+
+  const resetAutoSlide = () => {
+    stopAutoSlide();
+    startAutoSlide();
+  };
 
   const addToCart = (product) => {
     window.location.href = 'product/detail/' + product.slug;

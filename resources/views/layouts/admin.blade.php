@@ -31,10 +31,11 @@
         .sidebar {
             transition: all 0.3s ease-in-out;
             overflow-y: auto;
-            /* Activer le défilement vertical */
             width: 280px;
             color: #023047;
-            /* Sidebar plus large */
+            height: 100%;
+            position: fixed;
+            top: 0;
         }
 
         .sidebar.collapsed {
@@ -48,7 +49,6 @@
         .main-content {
             transition: margin-left 0.3s ease-in-out;
             margin-left: 280px;
-            /* Ajuster la marge pour la sidebar plus large */
         }
 
         .main-content.expanded {
@@ -100,6 +100,12 @@
         @media (max-width: 768px) {
             .sidebar {
                 transform: translateX(-100%);
+                z-index: 1000;
+                height: 100%; 
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 280px; 
             }
 
             .sidebar.visible {
@@ -115,7 +121,7 @@
 
 <body class="bg-gray-100 flex">
     <!-- Sidebar -->
-    <aside id="sidebar" class="sidebar bg-[#023047] text-gray-800 h-screen fixed z-10 shadow-xl">
+    <aside id="sidebar" class="sidebar bg-[#023047] text-gray-800 h-full fixed z-10 shadow-xl">
         <div class="p-4 border-b border-indigo-700 flex items-center justify-between">
             <div class="flex items-center space-x-2">
                 <h3 class="text-xl text-white font-bold toggle-text">Admin Panel</h3>
@@ -282,15 +288,6 @@
 
     </aside>
 
-    <!-- Mobile menu toggle -->
-    <div id="mobile-toggle"
-        class="fixed top-4 left-4 z-20 lg:hidden bg-indigo-800 text-white rounded-full p-2 shadow-lg">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-    </div>
-
     <!-- Bouton d'expansion pour le mode réduit -->
     <div id="expand-btn" class="fixed top-4 left-4 z-20 bg-indigo-800 text-white rounded-full p-2 shadow-lg hidden">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
@@ -300,8 +297,9 @@
     </div>
 
     <!-- Main Content -->
-    <main id="main-content" class="main-content p-6 w-full min-h-screen bg-gray-100">
-        <div class="container mx-auto">
+    <main id="main-content" class="main-content p-0 w-full min-h-screen bg-gray-100">
+        @include('__include.__adminHeader',['notifications' => []])
+        <div class="container px-6 mt-1 mx-auto">
             @yield('content')
         </div>
     </main>
@@ -416,10 +414,13 @@
             function initSidebar() {
                 if (isMobile()) {
                     sidebar.removeClass('visible');
+                    sidebar.addClass('z-1000'); // z-index plus élevé que le header
                     mainContent.css('margin-left', '0');
                     expandBtn.hide();
+                    sidebar.css('height', '100vh'); // Forcer la hauteur à 100% de la fenêtre
                 } else {
                     sidebar.addClass('visible');
+                    sidebar.removeClass('z-1000');
                 }
             }
 
@@ -429,6 +430,12 @@
             // Toggle for mobile menu
             mobileToggle.click(function() {
                 sidebar.toggleClass('visible');
+                const icon = mobileToggle.find('i');
+                if (sidebar.hasClass('visible')) {
+                    icon.removeClass('fas fa-bars').addClass('fas fa-times'); // Icon for close (X)
+                } else {
+                    icon.removeClass('fas fa-times').addClass('fas fa-bars'); // Icon for menu (hamburger)
+                }
             });
 
             // Toggle collapse for desktop
@@ -476,7 +483,18 @@
                     !$(event.target).closest('#sidebar').length &&
                     !$(event.target).closest('#mobile-toggle').length &&
                     sidebar.hasClass('visible')) {
-                    sidebar.removeClass('visible');
+                        sidebar.removeClass('visible');
+                        const icon = mobileToggle.find('i');
+                        icon.removeClass('fas fa-times').addClass('fas fa-bars'); // Icon for close (X)
+                       
+                }
+            });
+
+            $(window).scroll(function() {
+                if ($(this).scrollTop() > 50) {
+                    $('header').addClass('sticky top-0 z-30 animate__animated animate__fadeInDown');
+                } else {
+                    $('header').removeClass('sticky top-0 z-30 animate__animated animate__fadeInDown');
                 }
             });
 

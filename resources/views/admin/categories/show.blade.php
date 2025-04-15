@@ -26,7 +26,7 @@
             <strong class="text-gray-600 text-lg">Image actuelle:</strong>
             <div class="mt-2">
                 @if ($category->image)
-                    <img src="{{ asset('storage/' . $category->image) }}" alt="Image" class="w-24 h-24 object-cover rounded-lg border">
+                    <img src="{{ $category->image_url }}" alt="Image" class="w-24 h-24 object-cover rounded-lg border">
                 @else
                     <p class="text-gray-500">Pas d'image</p>
                 @endif

@@ -114,6 +114,43 @@
               </div>
               
               <div class="product-actions">
+                <div class="product-options mb-4">
+                  <!-- Sélection des tailles -->
+                  <div v-if="product.details && product.details.sizes" class="size-selection mb-3">
+                    <label class="d-block mb-2 fw-bold">Taille:</label>
+                    <div class="btn-group size-options">
+                      <button 
+                        v-for="(size, index) in JSON.parse(product.details.sizes)" 
+                        :key="index" 
+                        type="button" 
+                        class="btn btn-outline-secondary me-2 mb-2" 
+                        :class="{ 'active': selectedSize === size }"
+                        @click="selectedSize = size"
+                      >
+                        {{ size }}
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Sélection des couleurs -->
+                  <div v-if="product.details && product.details.colors" class="color-selection mb-3">
+                    <label class="d-block mb-2 fw-bold">Couleur:</label>
+                    <div class="color-options d-flex flex-wrap">
+                      <button 
+                        v-for="(color, index) in JSON.parse(product.details.colors)" 
+                        :key="index" 
+                        type="button" 
+                        class="color-option me-2 mb-2 rounded-circle"
+                        :style="{ backgroundColor: color }"
+                        :class="{ 'active': selectedColor === color }"
+                        @click="selectedColor = color"
+                        :title="color"
+                      >
+                        <i v-if="selectedColor === color" class="fas fa-check text-white"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
                 <div class="quantity-wrapper d-flex align-items-center mb-4">
                   <label for="quantity" class="me-3">Quantité:</label>
                   <div class="input-group quantity-input-group" style="width: 150px;">
@@ -212,7 +249,7 @@
               <div class="row">
                 <div class="col-md-12">
                   <h4 class="mb-3">À propos de ce produit</h4>
-                  <p>{{ product?.description }}</p>
+                  <p>{{ product?.details?.about || (product?.description ? product.description.slice(0, 200) + '...' : 'Description non disponible') }}</p>
                   
                   <!-- Extended description (dummy text if none provided) -->
                   <!-- <p v-if="!extendedDescription">
@@ -248,17 +285,38 @@
                           <th scope="row" class="bg-light">Catégorie</th>
                           <td>{{ product?.category?.name }}</td>
                         </tr>
-                        <!-- <tr>
-                          <th scope="row" class="bg-light">Contenance</th>
-                          <td>100ml</td>
-                        </tr> -->
-                        <tr>
-                          <th scope="row" class="bg-light">Type</th>
-                          <td>Eau de Parfum</td>
+                        <tr v-if="product.details && product.details.sizes">
+                          <th scope="row" class="bg-light">Tailles disponibles</th>
+                          <td>
+                          <div class="d-flex flex-wrap gap-2">
+                            <span 
+                            v-for="(size, index) in JSON.parse(product.details.sizes)" 
+                            :key="index" 
+                            class="badge bg-secondary text-white px-3 py-2"
+                            >
+                            {{ size }}
+                            </span>
+                          </div>
+                          </td>
+                        </tr>
+                        <tr v-if="product.details && product.details.colors">
+                          <th scope="row" class="bg-light">Couleurs disponibles</th>
+                          <td>
+                          <div class="d-flex flex-wrap gap-2">
+                            <span 
+                            v-for="(color, index) in JSON.parse(product.details.colors)" 
+                            :key="index" 
+                            class="badge px-3 py-2" 
+                            :style="{ backgroundColor: color }"
+                            >
+                            {{ color }}
+                            </span>
+                          </div>
+                          </td>
                         </tr>
                         <tr>
                           <th scope="row" class="bg-light">Notes</th>
-                          <td>{{ product?.description }}</td>
+                          <td>{{ product?.details?.about ?? (product?.description ? product.description.slice(0, 200) + '...' : 'Description non disponible') }}</td>
                         </tr>
                         <!-- <tr>
                           <th scope="row" class="bg-light">Durée</th>
@@ -431,13 +489,13 @@
         <!-- Related Products Section -->
         <div v-if="product.similaires.length > 0" class="related-products mb-5">
           <h3 class="section-title mb-4">Produits similaires</h3>
-          <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+          <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 " style="overflow-x: auto;">
             <!-- Placeholder related products -->
             <div v-for="(item,n) in product.similaires" :key="n" class="col">
               <div class="card h-100 product-card shadow-sm">
                 <img 
                   @click="gotoDetail(item.slug)"
-                  :src="item.image" 
+                  :src="item.image_url" 
                   alt="Produit similaire" 
                   class="card-img-top cursor-pointer object-fit-fill"
                 >
@@ -492,6 +550,8 @@
   const reviewComment = ref('')
   const extendedDescription = ref(null)
   let carouselInstance = null;
+  const selectedSize = ref('')
+  const selectedColor = ref('')
   
   // Methods
   function setActiveSlide(index) {
@@ -514,7 +574,11 @@
   
   function addToCart(product ,e) {
     if (props.isLoggedIn) {
-      window.addToCart(product.id, quantity.value, e.currentTarget )
+      const productOptions = {
+        size: selectedSize.value,
+        color: selectedColor.value
+      }
+      window.addToCart(product.id, quantity.value, e.currentTarget ,productOptions )
     } else {
       requireLogin()
     }
@@ -593,18 +657,74 @@
     if (carouselElement) {
       carouselInstance = new bootstrap.Carousel(carouselElement);
     }
+    if(props.product.details && props.product.details.sizes.length > 0) {
+      selectedSize.value = JSON.parse(props.product.details.sizes)[0]
+    }
+    if(props.product.details && props.product.details.colors.length > 0) {
+      selectedColor.value = JSON.parse(props.product.details.colors)[0]
+    }
   })
   
   // Watch for product changes
   watch(() => props.product, (newProduct) => {
     if (newProduct) {
-      quantity.value = 1
+      quantity.value = 1,
+      selectedSize.value = ''
+      selectedColor.value = ''
     }
   }, { deep: true })
   </script>
   
   <style scoped>
   /* Banner Area Styles */
+
+  /* Styles pour les options de produit */
+.size-options .btn {
+  min-width: 45px;
+  height: 45px;
+  padding: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.size-options .btn.active {
+  background-color: var(--bs-primary);
+  color: white;
+  border-color: var(--bs-primary);
+}
+
+.color-option {
+  width: 40px;
+  height: 40px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.color-option:hover {
+  transform: scale(1.1);
+}
+
+.color-option.active {
+  border: 2px solid var(--bs-primary);
+  box-shadow: 0 0 0 2px rgba(var(--bs-primary-rgb), 0.3);
+}
+
+.color-option i {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.color-option.active i {
+  opacity: 1;
+}
   .breadcrumb-banner {
     background-size: cover;
     background-position: center;

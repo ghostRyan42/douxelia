@@ -202,7 +202,7 @@
           </div>
 
           <!-- Product Grid -->
-          <div class=" main-product px-2 py-2" style="overflow-y: auto; width:fit-content; overflow-x:hidden;">
+          <div class=" main-product px-2 py-2" style="overflow-y: auto; width:100%; overflow-x:hidden;">
             <transition-group 
               name="product-list"
               tag="div"
@@ -518,6 +518,7 @@
 .main-product{
   max-height: 100vh;
   overflow-y: auto;
+  
 }
 
 .product-list-enter-active,

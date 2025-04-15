@@ -30,6 +30,7 @@ Route::get('/product/detail/{slug}', [ProductController::class, 'byDetail'])->na
 Route::get('admin/login', [AuthController::class, 'showLoginForm'])->name('admin.login.form');
 Route::post('admin/login', [AuthController::class, 'login'])->name('admin.login');
 Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
+Route::post('/search', [AuthController::class, 'login'])->name('search');
 
 Route::middleware(['auth:web'])->group(function () {
     // Panier
@@ -50,14 +51,14 @@ Route::middleware(['auth:web'])->group(function () {
     Route::post('/order/storeClient', [OrderController::class, 'storeClientOrder'])->name('order.store_client');
 });
 
-Route::middleware(['auth'])->prefix('admin')->group(function () {
+Route::middleware(['auth','admin'])->prefix('admin')->group(function () {
     // Route::get('/admin/dashboard', [DashboardController::class, 'index']);
     
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);
     Route::resource('orders', OrderController::class);
     Route::resource('payments', PaymentController::class);
-    Route::resource('transactions', TransactionController::class);
+    Route::resource('transactions', TransactionController::class)->except(['create']);
     Route::resource('users', UserController::class);
     Route::resource('reviews', ReviewController::class);
     Route::resource('promotions', PromotionController::class);

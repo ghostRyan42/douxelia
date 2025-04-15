@@ -143,7 +143,7 @@
         <div class="row align-items-center">
             <div class="col-lg-6 mb-4 mb-lg-0">
                 <h2 class="display-5 fw-bold">Offre Exceptionnelle à Durée Limitée!</h2>
-                <p class="lead">Profitez de cette offre exclusive pour un produit exceptionnel à prix réduit, disponible pour une durée limitée.</p>
+                <p class="lead">{{ $config->getLabelNumero('deal_of_week') }}<p>
                 
                 <div class="row mt-4 mb-4 text-center countdown-timer" data-end-date="{{ $topDeal->activePromotion->date_end ?? '' }}">
                     <div class="col-3">
@@ -206,7 +206,7 @@
         <div class="row mb-5">
             <div class="col-lg-6 mx-auto text-center">
                 <h2 class="display-6 fw-bold">Occasions de la semaine</h2>
-                <p class="lead text-muted">Profitez de nos offres exclusives de la semaine et faites des économies sur vos produits préférés.</p>
+                <p class="lead text-muted">{{ $config->getLabelNumero('deal_of_week')  }}</p>
             </div>
         </div>
         

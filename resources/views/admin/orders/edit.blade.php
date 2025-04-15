@@ -19,9 +19,11 @@
             <label for="status" class="block text-sm font-medium text-gray-600">Statut</label>
             <div class="relative">
                 <select name="status" class="block w-full px-4 py-2 pr-8 text-gray-700 bg-white border border-gray-300 rounded-md appearance-none focus:outline-none focus:border-blue-500">
-                    <option value="pending" @if($order->status == 'pending') selected @endif class="py-2">En attente</option>
-                    <option value="completed" @if($order->status == 'completed') selected @endif class="py-2">Complétée</option>
-                    <option value="canceled" @if($order->status == 'canceled') selected @endif class="py-2">Annulée</option>
+                    @foreach(\App\Enums\OrderStatus::cases() as $status)
+                        <option value="{{ $status->value }}" @if($order->status == $status->value) selected @endif class="py-2">
+                            {{ $status->label() }}
+                        </option>
+                    @endforeach
                 </select>
                 <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
                     <svg class="w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -34,7 +36,7 @@
         <!-- Total -->
         <div class="mb-4">
             <label for="total_price" class="block text-sm font-medium text-gray-600">Total</label>
-            <input type="number" name="total_price" value="{{ $order->total_price }}" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+            <input type="number" readonly name="total_price" value="{{ $order->total_price }}" class="w-full px-4 py-2 border bg-gray-100 cursor-not-allowed rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
         </div>
 
         <!-- Boutons -->

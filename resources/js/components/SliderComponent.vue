@@ -63,6 +63,17 @@ export default {
         this.$nextTick(() => {
             this.applyBackgroundImages();
             this.initSlider();
+            const cardLabels = document.querySelectorAll('.card');
+
+            cardLabels.forEach(label => {
+                label.addEventListener('mouseenter', () => {
+                    const inputId = label.getAttribute('for');
+                    const input = document.getElementById(inputId);
+                    if (input) {
+                        input.checked = true;
+                    }
+                });
+            });
         });
     },
     methods: {
@@ -223,6 +234,7 @@ export default {
     width: 80px;
     border-radius: .75rem;
     background-size: 600px 100%;
+    background-position: center; /* Centrer l'image */
     cursor: pointer;
     overflow: hidden;
     border-radius: 2rem;
@@ -232,11 +244,12 @@ export default {
     transition: .6s cubic-bezier(.28,-0.03,0,.99);
     box-shadow: 0px 10px 30px -5px rgba(0,0,0,0.8);
     background-repeat: no-repeat;
+    transition: all .3s ease;
 }
 
 input:checked + label {
     width: 600px;
-    background-size: 600px 100%; /* Applique 100% 100% uniquement à la carte active */
+    background-size: 600px 100%; 
 }
 
 .card > .row {

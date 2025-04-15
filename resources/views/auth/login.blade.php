@@ -12,7 +12,7 @@
                             <img src="{{ asset('assets/img/douxelia_login.jpg') }}" alt="Background Image" class="position-absolute w-100 h-100" style="object-fit: cover; opacity: 0.5; top: 0; left: 0;">
                             <div class="text-center text-white p-4 position-relative z-index-1">
                                 <h2 class="mb-4 fw-bold">Nouveau sur notre site ?</h2>
-                                <p class="mb-4">Des avancées sont réalisées chaque jour dans la science et la technologie, et en voici un bon exemple</p>
+                                <p class="mb-4">{{ $config->getLabelNumero('connexion_msg') }}</p>
                                 <a href="{{ route('register') }}" class="btn btn-primary btn-lg px-4 py-2 fw-bold">CRÉER UN COMPTE</a>
                             </div>
                         </div>

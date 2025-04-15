@@ -283,19 +283,31 @@
      * @param {HTMLElement} button - Élément bouton qui a déclenché l'action
      * @param {Function} callback - Fonction de rappel optionnelle à exécuter après succès
      */
-    function addToCart(productId, quantity = 1, button, callback = null) { 
+    function addToCart(productId, quantity = 1, button, prodOptions = null ,callback = null) { 
         const originalContent = $(button).html();
         const originalWidth = $(button).width();
         
         $(button).prop('disabled', true)
                  .css('min-width', originalWidth + 'px') // Maintenir la largeur pour éviter le rétrécissement
                  .html('<i class="fas fa-spinner fa-spin"></i> Ajout en cours...');
+
+        let data = {};
+        if(prodOptions){
+            data = {
+                product_id: productId,
+                quantity: quantity,
+                size: prodOptions.size,
+                color: prodOptions.color,
+            }
+        }else{
+            data = {
+                product_id: productId,
+                quantity: quantity
+            }
+        }
         
         // Requête AJAX pour ajouter au panier
-        axios.post('{{ route("cart.add") }}', {
-            product_id: productId,
-            quantity: quantity
-        })
+        axios.post('{{ route("cart.add") }}', data)
         .then(response => {
             // Notification de succès
             window.$emitter.emit('cart:updated', response.data.cart_count)

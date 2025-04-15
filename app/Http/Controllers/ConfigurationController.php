@@ -18,11 +18,8 @@ class ConfigurationController extends Controller
     public function updateAll(Request $request)
     {
         foreach ($request->configurations as $label => $numero) {
-           if (is_numeric($numero)) {
-                Config::updateOrCreate(
-                    ['label' => $label],
-                    ['numero' => (int) $numero]  
-                );
+            if (!empty($numero)) {
+                Config::where('label', $label)->update(['numero' => $numero]);
             } else {
                
                 return redirect()->route('configurations.index')->with('error', 'La valeur de numero n\'est pas valide.');
