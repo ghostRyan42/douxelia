@@ -37,7 +37,7 @@
                            :src="product.image_url || product.image" 
                            :alt="product.name"></a>
                     </div>
-                    <div class="owl-nav ">
+                    <div class="owl-nav d-none d-md-flex">
                       <div class="owl-prev text-white p-2 px-3 rounded-circle" @click="prevSlide" style="background-color: gray; opacity: 1;">
                         <i class="fas fa-arrow-left"></i>
                       </div>

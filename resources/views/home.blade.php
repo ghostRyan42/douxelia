@@ -132,7 +132,13 @@
         </div>
         
         <div class="row d-flex justify-content-center g-4">
-            <slider-component :products="{{ json_encode($newArrivals) }}" ></slider-component>
+            @if ($config->getLabelNumero("lastest_prods")=="1")
+                <slider-component :products="{{ json_encode($newArrivals) }}" ></slider-component>
+            @elseif($config->getLabelNumero("lastest_prods")=="2")
+                <responsive-slider-component :products="{{ json_encode($newArrivals) }}"></responsive-slider-component>
+            @else
+                <slider-component :products="{{ json_encode($newArrivals) }}" ></slider-component>
+            @endif
         </div> 
     </div>
 </section>
@@ -161,13 +167,15 @@
                     <div class="col-3">
                         <div class="p-3 bg-white text-dark rounded">
                             <h3 class="mb-0 text-primary" id="minutes">00</h3>
-                            <small>Minutes</small>
+                            <small class="d-none d-sm-inline">Minutes</small>
+                            <small class="d-inline d-sm-none">Mins</small>
                         </div>
                     </div>
                     <div class="col-3">
                         <div class="p-3 bg-white text-dark rounded">
                             <h3 class="mb-0 text-primary" id="seconds">00</h3>
-                            <small>Secondes</small>
+                            <small class="d-none d-sm-inline">Secondes</small>
+                            <small class="d-inline d-sm-none">Secs</small>
                         </div>
                     </div>
                 </div>
@@ -186,7 +194,7 @@
                                 <div class="mb-3">
                                     <span class="fw-bold text-primary">{{ $topDeal->reduce_price }} Fcfa</span>
                                     @if(isset($topDeal->reduce_price))
-                                    <span class="text-muted text-decoration-line-through ms-2">{{ $topDeal->reduce_price }} Fcfa</span>
+                                    <span class="text-muted text-decoration-line-through ms-2">{{ $topDeal->price }} Fcfa</span>
                                     @endif
                                 </div>
                                 <a href="{{ route('product.detail', $topDeal->slug ) }}" class="btn btn-primary">Ajouter au Panier</a>

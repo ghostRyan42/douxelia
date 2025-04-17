@@ -96,10 +96,10 @@
                                                                         <option value="1" {{ $config->numero == '1' ? 'selected' : '' }}>
                                                                             slider défilant
                                                                         </option>
-                                                                        {{--<option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>
-                                                                            Grille à 4 colonnes
+                                                                        <option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>
+                                                                            Grille défilante
                                                                         </option>
-                                                                        <option value="3" {{ $config->numero == '3' ? 'selected' : '' }}>
+                                                                        {{--<option value="3" {{ $config->numero == '3' ? 'selected' : '' }}>
                                                                             Liste horizontale
                                                                         </option>--}}
                                                                     {{--@elseif($config->label == 'product_details')
@@ -390,23 +390,153 @@ document.addEventListener("DOMContentLoaded", function() {
         
         // Temporisation pour simuler le chargement
         setTimeout(() => {
-            // Pour les options numériques, on charge une vidéo
-            previewContent.innerHTML = `
-                <div class="d-flex justify-content-center align-items-center p-0 position-relative preview-wrapper">
-                    <video class="w-100 h-100" autoplay loop muted>
-                        <source src="/assets/config/video/${configLabel}_${selectedValue}.mp4" type="video/mp4">
-                        Votre navigateur ne supporte pas la lecture vidéo.
-                    </video>
+            // Structure avec onglets responsive
+            previewContent.innerHTML = configLabel == "preloader" 
+            ? 
+            `
+            <div class="d-flex justify-content-center align-items-center p-0 position-relative preview-wrapper">
+                <video class="w-100 h-100" autoplay loop muted>
+                    <source src="/assets/config/video/${configLabel}_${selectedValue}.mp4" type="video/mp4">
+                    Votre navigateur ne supporte pas la lecture vidéo.
+                </video>
+            </div>
+            `
+            : `
+                <div class="preview-responsive">
+                    <!-- Navigation par onglets pour responsive -->
+                    <ul class="nav nav-pills nav-fill mb-3 bg-light p-2" id="responsive-tabs-${configLabel}" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" 
+                                    id="desktop-tab-${configLabel}" 
+                                    data-bs-toggle="tab" 
+                                    data-bs-target="#desktop-${configLabel}" 
+                                    type="button" role="tab" 
+                                    aria-selected="true">
+                                <i class="bi bi-display me-2"></i>Desktop
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" 
+                                    id="tablet-tab-${configLabel}" 
+                                    data-bs-toggle="tab" 
+                                    data-bs-target="#tablet-${configLabel}" 
+                                    type="button" role="tab" 
+                                    aria-selected="false">
+                                <i class="bi bi-tablet me-2"></i>Tablette
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" 
+                                    id="mobile-tab-${configLabel}" 
+                                    data-bs-toggle="tab" 
+                                    data-bs-target="#mobile-${configLabel}" 
+                                    type="button" role="tab" 
+                                    aria-selected="false">
+                                <i class="bi bi-phone me-2"></i>Mobile
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <!-- Contenu des onglets -->
+                    <div class="tab-content" id="responsive-content-${configLabel}" style="max-height:400px;">
+                        <!-- Vue Desktop -->
+                        <div class="tab-pane fade show active preview-device" 
+                            id="desktop-${configLabel}" 
+                            role="tabpanel">
+                            <div class="device-frame desktop-frame">
+                                <video class="w-100 h-100" autoplay loop muted style="width:100%; heigh:100%; object-fit:fill;">
+                                    <source src="/assets/config/video/${configLabel}_${selectedValue}_desktop.mp4" type="video/mp4">
+                                    Votre navigateur ne supporte pas la lecture vidéo.
+                                </video>
+                            </div>
+                        </div>
+                        
+                        <!-- Vue Tablette -->
+                        <div class="tab-pane fade preview-device" 
+                            id="tablet-${configLabel}" 
+                            role="tabpanel">
+                            <div class="device-frame tablet-frame">
+                                <video class="w-100 h-100" autoplay loop muted style="width:100%; heigh:100%; object-fit:fill;">
+                                    <source src="/assets/config/video/${configLabel}_${selectedValue}_tablet.mp4" type="video/mp4">
+                                    Votre navigateur ne supporte pas la lecture vidéo.
+                                </video>
+                            </div>
+                        </div>
+                        
+                        <!-- Vue Mobile -->
+                        <div class="tab-pane fade preview-device" 
+                            id="mobile-${configLabel}" 
+                            role="tabpanel">
+                            <div class="device-frame mobile-frame">
+                                <video class="w-100 h-100" autoplay loop muted style="width:100%; heigh:100%; object-fit:fill;">
+                                    <source src="/assets/config/video/${configLabel}_${selectedValue}_mobile.mp4" type="video/mp4">
+                                    Votre navigateur ne supporte pas la lecture vidéo.
+                                </video>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             `;
             
             // Gestion des erreurs de chargement vidéo
-            const video = previewContent.querySelector('video');
-            video.addEventListener('error', function() {
-                // Fallback en cas d'erreur
-                previewContent.innerHTML = getFallbackPreview(configLabel, selectedValue, selectedText);
+            const videos = previewContent.querySelectorAll('video');
+            videos.forEach(video => {
+                video.addEventListener('error', function() {
+                    const tabPane = this.closest('.tab-pane');
+                    const deviceType = tabPane.id.split('-')[0]; // desktop, tablet ou mobile
+                    
+                    // Fallback en cas d'erreur pour chaque appareil
+                    tabPane.querySelector('.device-frame').innerHTML = getDeviceFallbackPreview(configLabel, selectedValue, selectedText, deviceType);
+                });
             });
         }, 500);
+    }
+
+    // Nouvelle fonction pour les fallbacks spécifiques aux appareils
+    function getDeviceFallbackPreview(configLabel, value, text, deviceType) {
+        let icon = '';
+        
+        // Sélection d'icône en fonction du label
+        switch(configLabel) {
+            case 'first_banner':
+                icon = 'image-fill';
+                break;
+            case 'lastest_prods':
+                icon = 'grid-3x3-gap-fill';
+                break;
+            case 'preloader':
+                icon = 'hourglass-split';
+                break;
+            default:
+                icon = 'card-text';
+        }
+        
+        let deviceIcon = 'display';
+        let deviceName = 'Desktop';
+        
+        switch(deviceType) {
+            case 'tablet':
+                deviceIcon = 'tablet';
+                deviceName = 'Tablette';
+                break;
+            case 'mobile':
+                deviceIcon = 'phone';
+                deviceName = 'Mobile';
+                break;
+        }
+        
+        return `
+            <div class="d-flex justify-content-center align-items-center bg-secondary p-4 text-white h-100">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-${icon}" style="font-size: 2rem;"></i>
+                        <i class="bi bi-${deviceIcon}" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <h4 class="mb-2">${text}</h4>
+                    <p class="mb-0">${configLabel} - Option ${value} - Vue ${deviceName}</p>
+                </div>
+            </div>
+        `;
     }
     
     // Fonction pour mettre à jour l'aperçu textuel
@@ -586,6 +716,10 @@ document.addEventListener("DOMContentLoaded", function() {
         object-fit: cover;
         height: 100%;
         width: 100%;
+    }
+
+    .preview-responsive video {
+        object-fit: cover; /* ou contain selon vos besoins */
     }
 
     /* Animation pour le chargement */
