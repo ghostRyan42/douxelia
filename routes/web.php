@@ -1,0 +1,79 @@
+<?php
+
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ConfigurationController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\PromotionController;
+
+use App\Http\Controllers\AIserviceController;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+// Auth::routes();
+
+Route::get('/home', [HomeController::class, 'index'])->name('home');
+Route::get('/product/bycategory', [ProductController::class, 'byCategory'])->name('product.byCategory');
+Route::get('/product/detail/{slug}', [ProductController::class, 'byDetail'])->name('product.detail');
+Route::get('admin/login', [AuthController::class, 'showLoginForm'])->name('admin.login.form');
+Route::post('admin/login', [AuthController::class, 'login'])->name('admin.login');
+Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
+Route::post('/search', [AuthController::class, 'login'])->name('search');
+
+Route::middleware(['auth:web'])->group(function () {
+    // Panier
+    Route::post('/cart/add', 'App\Http\Controllers\CartController@add')->name('cart.add');
+    Route::post('/cart/remove', 'App\Http\Controllers\CartController@remove')->name('cart.remove');
+    Route::post('/cart/update-quantity', 'App\Http\Controllers\CartController@updateQuantity')->name('cart.update-quantity');
+    Route::get('/cart/count', 'App\Http\Controllers\CartController@count')->name('cart.count');
+    Route::get('/cart/details', 'App\Http\Controllers\CartController@index')->name('cart.index');
+    
+    // Favoris
+    Route::post('/wishlist/add', 'App\Http\Controllers\WishlistController@add')->name('wishlist.add');
+    Route::post('/wishlist/remove', 'App\Http\Controllers\WishlistController@remove')->name('wishlist.remove');
+    Route::get('/wishlist/check', 'App\Http\Controllers\WishlistController@check')->name('wishlist.check');
+    Route::get('/wishlist/details', 'App\Http\Controllers\WishlistController@index')->name('wishlist.index');
+
+    //commandes
+    Route::get('/order/check-out', [OrderController::class, 'clientOrder'])->name('order.client');
+    Route::post('/order/storeClient', [OrderController::class, 'storeClientOrder'])->name('order.store_client');
+});
+
+Route::middleware(['auth','admin'])->prefix('admin')->group(function () {
+    // Route::get('/admin/dashboard', [DashboardController::class, 'index']);
+    
+    Route::resource('categories', CategoryController::class);
+    Route::resource('products', ProductController::class);
+    Route::resource('orders', OrderController::class);
+    Route::resource('payments', PaymentController::class);
+    Route::resource('transactions', TransactionController::class)->except(['create']);
+    Route::resource('users', UserController::class);
+    Route::resource('reviews', ReviewController::class);
+    Route::resource('promotions', PromotionController::class);
+    
+    Route::post('promotions/toggle/{id}', [PromotionController::class, 'toggle'])->name('admin.promotions.toggle');
+    Route::get('configurations', [ConfigurationController::class, 'index'])->name('configurations.index');
+    Route::post('configurations/update-all', [ConfigurationController::class, 'updateAll'])->name('configurations.updateAll');
+    Route::get('/disposition-preview/{disposition}', [ConfigurationController::class, 'getDispositionPreview']);
+    Route::resource('configurations', ConfigurationController::class);
+    Route::post('/generateProdDesc', [AIserviceController::class, 'generateProduitDescription'])->name('ai.prod_desc');
+    Route::post('/generateCategDesc', [AIserviceController::class, 'generateCategDescription'])->name('ai.categ_desc');
+
+});
+
+Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+
+
+

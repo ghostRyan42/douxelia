@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Promotion extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['reduction_percent', 'date_start', 'date_end', 'is_active','libelle'];
+
+    public function products()
+    {
+        return $this->hasMany(Product::class, 'promo_id');
+    }
+}
