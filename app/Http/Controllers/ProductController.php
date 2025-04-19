@@ -218,7 +218,10 @@ class ProductController extends Controller
             }
         }
 
-
+        if ($request->filled('image_url')) {
+            $product->image = $request->image_url;
+            $product->save();
+        }
     
         return redirect()->route('products.index')->with('success', 'Produit mis à jour avec succès.');
     }
@@ -243,10 +246,78 @@ class ProductController extends Controller
 
     public function byDetail($slug)
     {
-        $product = Product::with(['reviews','images', 'category', 'details' ,'orderItems'])->where('slug', $slug)->get();
+        $product = Product::with(['reviews.user','images', 'category', 'details' ,'orderItems'])->where('slug', $slug)->get();
         $similaire = Product::where('category_id', $product[0]->category_id)->where('id', '!=', $product[0]->id)->get();
         $product[0]->similaires = $similaire;
         return view('product.productDetail', compact('product'));
+    }
+
+    public function globalSearch(Request $request)
+    {
+        $query = $request->get('q');
+
+        if (!$query || strlen($query) < 2) {
+            return response()->json([
+                'message' => '2 caractères minimums requis pour une recherche ',
+            ], 400);
+        }
+
+        // Recherche dans les produits
+        $products = Product::join('product_details', 'products.id', '=', 'product_details.product_id')
+                ->where('products.name', 'like', "%{$query}%")
+                ->orWhere('products.description', 'like', "%{$query}%")
+                ->orWhere('product_details.about', 'like', "%{$query}%")
+                ->select('products.*') 
+                ->get();
+
+        // Recherche dans les catégories
+        $categories = Category::where('name', 'like', "%{$query}%")
+                    ->orWhere('description', 'like', "%{$query}%")
+                    ->get();
+
+        // Recherche dans les avis (reviews)
+        $reviews = Review::where('comment', 'like', "%{$query}%")
+                ->with('user', 'products') // si tu veux enrichir
+                ->get();
+
+        return response()->json([
+            'products' => $products,
+            'categories' => $categories,
+            'reviews' => $reviews,
+        ]);
+    }
+
+    public function integralSearch(Request $request)
+    {
+        $query = $request->get('q');
+
+        if (!$query || strlen($query) < 2) {
+            return response()->json([
+                'message' => '2 caractères minimums requis pour une recherche ',
+            ], 400);
+        }
+
+        // Recherche dans les produits
+        $products = Product::join('product_details', 'products.id', '=', 'product_details.product_id')
+                ->where('products.name', 'like', "%{$query}%")
+                ->orWhere('products.description', 'like', "%{$query}%")
+                ->orWhere('product_details.about', 'like', "%{$query}%")
+                ->select('products.*') 
+                ->get();
+
+        // Recherche dans les catégories
+        $categories = Category::where('name', 'like', "%{$query}%")
+                    ->orWhere('description', 'like', "%{$query}%")
+                    ->get();
+
+        // Recherche dans les avis (reviews)
+        $comments = Review::where('comment', 'like', "%{$query}%")
+                ->with('user', 'products') // si tu veux enrichir
+                ->get();
+
+        $totalResults = count($products) + count($comments) + count($categories);
+        $searchQuery = $query;
+        return view('product.search', compact('products','categories' , 'comments','searchQuery','totalResults'));
     }
 }
 

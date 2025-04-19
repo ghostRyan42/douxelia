@@ -3,7 +3,7 @@
 @section('content')
 <div class="bg-gray-50 max-w-7xl mx-auto p-4 sm:p-6">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
-        <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Bienvenue de nouveau, {{ Auth::user()->name }}!</h1>
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Bienvenue de nouveau, {{ Auth::user()->name ?? '' }}!</h1>
     </div>
     
     <p class="text-gray-600 mb-6">Voici ce qui se passe dans votre boutique aujourd'hui.</p>

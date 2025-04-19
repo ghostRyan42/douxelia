@@ -224,8 +224,8 @@
                   <h5 class="card-title">{{ product.name }}</h5>
                   <div class="d-flex justify-content-between align-items-center">
                     <div class="price">
-                      <strong class="text-primary">Fcfa {{ parseFloat(product.reduce_price || product.price).toFixed(2) }}</strong>
-                      <small v-if="product.reduce_price" class="text-muted text-decoration-line-through ms-2">
+                      <strong class="text-primary">Fcfa {{ parseFloat(product.reduce_price).toFixed(2) }}</strong>
+                      <small v-if="product.activePromotion" class="text-muted text-decoration-line-through ms-2">
                         Fcfa{{ parseFloat(product.price).toFixed(2) }}
                       </small>
                     </div>

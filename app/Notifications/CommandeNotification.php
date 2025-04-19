@@ -2,53 +2,68 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Notifications\Messages\MailMessage;
 
 class CommandeNotification extends Notification
 {
-    use Queueable;
+    protected $commande;
+    protected $type;
 
-    /**
-     * Create a new notification instance.
-     */
-    public function __construct()
+    public function __construct($commande, $type)
     {
-        //
+        $this->commande = $commande;
+        $this->type = $type; // 'validation_commande' ou 'commande_effectuee'
     }
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via(object $notifiable): array
+    public function via($notifiable)
     {
-        return ['mail'];
+        return ['database'/*, 'mail'*/];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     */
-    public function toMail(object $notifiable): MailMessage
+    public function toMail($notifiable)
     {
-        return (new MailMessage)
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
+        switch ($this->type) {
+            case 'validation_commande':
+                return (new MailMessage)
+                    ->subject("Votre commande a été validée")
+                    ->line("Votre commande #{$this->commande->id} a été validée avec succès.")
+                    ->action('Voir la commande', url("/commandes/{$this->commande->id}"));
+            case 'commande_effectuee':
+                return (new MailMessage)
+                    ->subject("Nouvelle commande effectuée")
+                    ->line("Une nouvelle commande #{$this->commande->id} vient d'être passée.")
+                    ->action('Voir la commande', url("/admin/order/{$this->commande->id}"));
+            default:
+                return (new MailMessage)->line("Notification commande.");
+        }
     }
 
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
-    public function toArray(object $notifiable): array
+    public function toDatabase($notifiable)
     {
-        return [
-            //
-        ];
+        switch ($this->type) {
+            case 'validation_commande':
+                return [
+                    'commande_id' => $this->commande->id,
+                    'message' => "Votre commande #{$this->commande->id} a été validée.",
+                    'url' => url("/commandes/{$this->commande->id}"),
+                    'type' => $this->type
+                ];
+            case 'commande_effectuee':
+                return [
+                    'commande_id' => $this->commande->id,
+                    'message' => "Nouvelle commande #{$this->commande->id} effectuée.",
+                    'url' => url("/admin/orders/{$this->commande->id}"),
+                    'type' => $this->type,
+                    'titre' => "Commande"
+                ];
+            default:
+                return [
+                    'commande_id' => $this->commande->id,
+                    'message' => "Mise à jour de la commande #{$this->commande->id}.",
+                    'url' => url("/commandes/{$this->commande->id}"),
+                    'type' => 'autre'
+                ];
+        }
     }
 }

@@ -6,7 +6,8 @@ use App\Models\Review;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth; 
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class ReviewController extends Controller
 {
@@ -36,21 +37,37 @@ class ReviewController extends Controller
 
         // Validation des données envoyées
         $request->validate([
-            'user_id' => 'required|exists:users,id',
             'product_id' => 'required|exists:products,id',
             'rating' => 'required|numeric|min:1|max:5',
             'comment' => 'nullable|string|max:1000',
         ]);
 
-        // Créer un nouvel avis
-        Review::create([
-            'user_id' => $request->user_id,
-            'product_id' => $request->product_id,
-            'rating' => $request->rating,
-            'comment' => $request->comment,
-        ]);
+        $oldReview = Review::where('product_id',$request->product_id)
+                    ->where('user_id',$user->id)->first();
 
-        return redirect()->route('reviews.index')->with('success', 'Avis ajouté avec succès.');
+        if($oldReview){
+            $oldReview->rating= $request->rating;
+            $oldReview->comment = $request->comment ?? $oldReview->comment;
+            $oldReview->save();
+        }else{
+            Review::create([
+                'user_id' => $user->id,
+                'product_id' => $request->product_id,
+                'rating' => $request->rating,
+                'comment' => $request->comment,
+            ]);
+        }
+
+        $product = Product::find($request->product_id);
+        return response()->json([
+            'success' => true,
+            'message' => 'Avis ajouté avec succès.',
+            'product' => [
+            'id' => $product->id,
+            'name' => $product->name,
+            'slug' => $product->slug,
+            ],
+        ]);
     }
 
     // Afficher un avis spécifique

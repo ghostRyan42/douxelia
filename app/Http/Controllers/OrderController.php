@@ -11,9 +11,11 @@ use App\Models\User;
 use App\Http\Requests\OrderRequest;
 use App\Models\Cart;
 use App\Models\UserDetails;
+use App\Notifications\CommandeNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
 
 class OrderController extends Controller
@@ -154,6 +156,9 @@ class OrderController extends Controller
             $order->total_price = $request->total_amount ?? $totalPrice;
             $order->save();
 
+            $admins = User::where('is_admin', true)->get();
+            Notification::send($admins, new CommandeNotification($order, 'commande_effectuee'));
+
             Cart::clearCartForUser($userId);
             DB::commit();
 
@@ -166,9 +171,17 @@ class OrderController extends Controller
 
 
     // Afficher les détails d'une commande
-    public function show($id)
+    public function show(Request $request,$id)
     {
         $order = Order::with(['user.orders', 'orderItems.product', 'payment'])->findOrFail($id);
+
+        if ($request->has('notifId')) {
+            $notifId = $request->notifId;
+            $notification = Auth::user()->unreadNotifications->where('id', $notifId)->first();
+            if ($notification) {
+                $notification->markAsRead();
+            }
+        }
         return view('admin.orders.show', compact('order'));
     }
 

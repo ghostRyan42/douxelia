@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
@@ -30,7 +31,8 @@ Route::get('/product/detail/{slug}', [ProductController::class, 'byDetail'])->na
 Route::get('admin/login', [AuthController::class, 'showLoginForm'])->name('admin.login.form');
 Route::post('admin/login', [AuthController::class, 'login'])->name('admin.login');
 Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
-Route::post('/search', [AuthController::class, 'login'])->name('search');
+Route::get('/search', [ProductController::class, 'globalSearch'])->name('search');
+Route::get('/search/integral', [ProductController::class, 'integralSearch'])->name('integralsearch');
 
 Route::middleware(['auth:web'])->group(function () {
     // Panier
@@ -49,10 +51,16 @@ Route::middleware(['auth:web'])->group(function () {
     //commandes
     Route::get('/order/check-out', [OrderController::class, 'clientOrder'])->name('order.client');
     Route::post('/order/storeClient', [OrderController::class, 'storeClientOrder'])->name('order.store_client');
+
+    //commentaires
+    Route::post('/rewiews/rate-product', [ReviewController::class, 'store'])->name('reviews.rating');
 });
 
-Route::middleware(['auth','admin'])->prefix('admin')->group(function () {
-    // Route::get('/admin/dashboard', [DashboardController::class, 'index']);
+Route::middleware(['auth'])->group(function () {
+});
+
+Route::middleware(['admin'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);
@@ -71,9 +79,16 @@ Route::middleware(['auth','admin'])->prefix('admin')->group(function () {
     Route::post('/generateProdDesc', [AIserviceController::class, 'generateProduitDescription'])->name('ai.prod_desc');
     Route::post('/generateCategDesc', [AIserviceController::class, 'generateCategDescription'])->name('ai.categ_desc');
 
+    //notifications
+    Route::get('/notifications/get-all', [NotificationController::class, 'index'])->name('notifications.getall');
+    Route::post('/notifications/markAsRead/{id}', [NotificationController::class, 'markAsRead'])->name('notifications.markasread');
+    Route::post('/notifications/markAllAsRead', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-asread');
+    Route::delete('/notifications/delete/{id}', [NotificationController::class, 'deleteNotification'])->name('notifications.delete');
+    Route::delete('/notifications/delete-all', [NotificationController::class, 'deleteAllNotifications'])->name('notifications.deleteAll');
+
 });
 
-Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+// Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
 
 

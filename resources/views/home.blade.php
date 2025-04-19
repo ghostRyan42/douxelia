@@ -144,6 +144,7 @@
 </section>
 
 <!-- Exclusive Deal Area -->
+@if (!empty($topDeal))
 <section class="exclusive-deal-area py-5 bg-primary text-white">
     <div class="container">
         <div class="row align-items-center">
@@ -182,93 +183,142 @@
                 
                 <a href="{{ route('product.detail', $topDeal->slug ) }}" class="btn btn-light btn-lg">Acheter Maintenant</a>
             </div>
-            <div class="col-lg-6">
-                <div class="card border-0">
-                    <div class="row g-0">
-                        <div class="col-md-6">
-                            <img src="{{$topDeal->image_url }}" class="img-fluid rounded-start" alt="{{ $topDeal->name }}">
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card-body">
-                                <h4 class="card-title">{{ $topDeal->name}}</h4>
-                                <div class="mb-3">
-                                    <span class="fw-bold text-primary">{{ $topDeal->reduce_price }} Fcfa</span>
-                                    @if(isset($topDeal->reduce_price))
-                                    <span class="text-muted text-decoration-line-through ms-2">{{ $topDeal->price }} Fcfa</span>
-                                    @endif
+                <div class="col-lg-6">
+                    <div class="card border-0">
+                        <div class="row g-0">
+                            <div class="col-md-6">
+                                <img src="{{$topDeal->image_url }}" class="img-fluid rounded-start" alt="{{ $topDeal->name }}">
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card-body">
+                                    <h4 class="card-title">{{ $topDeal->name}}</h4>
+                                    <div class="mb-3">
+                                        <span class="fw-bold text-primary">{{ $topDeal->reduce_price }} Fcfa</span>
+                                        @if(isset($topDeal->reduce_price))
+                                        <span class="text-muted text-decoration-line-through ms-2">{{ $topDeal->price }} Fcfa</span>
+                                        @endif
+                                    </div>
+                                    <a href="{{ isset($topDeal) ? route('product.detail', $topDeal->slug ) : '' }}" class="btn btn-primary">Ajouter au Panier</a>
                                 </div>
-                                <a href="{{ route('product.detail', $topDeal->slug ) }}" class="btn btn-primary">Ajouter au Panier</a>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
         </div>
     </div>
 </section>
-
+@endif
 
 <!-- Deals of the Week Area -->
-<section class="related-product-area py-5 bg-light">
-    <div class="container">
-        <div class="row mb-5">
-            <div class="col-lg-6 mx-auto text-center">
-                <h2 class="display-6 fw-bold">Occasions de la semaine</h2>
-                <p class="lead text-muted">{{ $config->getLabelNumero('deal_of_week')  }}</p>
+ @if (count($promotedProducts)>0)
+    <section class="related-product-area py-5 bg-white">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-6 mx-auto text-center">
+                    <h2 class="display-6 fw-bold">Occasions de la semaine</h2>
+                    <p class="lead text-muted">{{ $config->getLabelNumero('deal_of_week')  }}</p>
+                </div>
             </div>
-        </div>
-        
-        <div class="row">
-            <div class="col-lg-9">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            @foreach ($promotedProducts as $item)
-                <div class="bg-white rounded-lg shadow-sm hover:shadow transition-shadow duration-200">
-                    <div class="flex items-center p-2">
-                        <!-- Image du produit (prend 1/3 de l'espace) -->
-                        <div class="w-1/3 flex-shrink-0">
-                            <a href="{{ route('product.detail', $item->slug) }}" class="block">
-                                <img src="{{ $item->image_url }}" 
-                                    class="w-full aspect-square object-cover rounded-md" 
-                                    alt="{{ $item->name }}">
-                            </a>
-                        </div>
-                        
-                        <!-- Informations produit (prend 2/3 de l'espace) -->
-                        <div class="w-2/3 pl-3">
-                            <p class="fs-5 text-gray-800 mb-1"></p>
-                                {{ $item->name }}
-                            </p>
-                            
-                            <div class="flex flex-wrap items-center">
-                                <span class="text-sm font-bold text-primary">{{ number_format($item->reduce_price) }} F</span>
-                                @if($item->reduce_price < $item->price)
-                                    <span class="text-xs text-gray-400 line-through ml-2">{{ number_format($item->price) }} F</span>
-                                @endif
+            
+            <div class="row">
+                <div class="col-lg-9">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                @foreach ($promotedProducts as $item)
+                    <div class="bg-white rounded-lg shadow-sm hover:shadow transition-shadow duration-200">
+                        <div class="flex items-center p-2">
+                            <!-- Image du produit (prend 1/3 de l'espace) -->
+                            <div class="w-1/3 flex-shrink-0">
+                                <a href="{{ route('product.detail', $item->slug) }}" class="block">
+                                    <img src="{{ $item->image_url }}" 
+                                        class="w-full aspect-square object-cover rounded-md" 
+                                        alt="{{ $item->name }}">
+                                </a>
                             </div>
                             
-                            <!-- Bouton d'action - visible uniquement sur écrans > sm -->
-                            <div class="hidden sm:block mt-2">
-                                <a href="{{ route('product.detail', $item->slug) }}"
-                                        class="w-full py-1 px-2 btn btn-primary text-white text-xs font-medium rounded-md transition-colors duration-200 flex items-center justify-center">
-                                    <i class="fas fa-shopping-cart mr-1"></i>
-                                    Ajouter
-                                </a>
+                            <!-- Informations produit (prend 2/3 de l'espace) -->
+                            <div class="w-2/3 pl-3">
+                                <p class="fs-5 text-gray-800 mb-1"></p>
+                                    {{ $item->name }}
+                                </p>
+                                
+                                <div class="flex flex-wrap items-center">
+                                    <span class="text-sm font-bold text-primary">{{ number_format($item->reduce_price) }} F</span>
+                                    @if($item->reduce_price < $item->price)
+                                        <span class="text-xs text-gray-400 line-through ml-2">{{ number_format($item->price) }} F</span>
+                                    @endif
+                                </div>
+                                
+                                <!-- Bouton d'action - visible uniquement sur écrans > sm -->
+                                <div class="hidden sm:block mt-2">
+                                    <a href="{{ route('product.detail', $item->slug) }}"
+                                            class="w-full py-1 px-2 btn btn-primary text-white text-xs font-medium rounded-md transition-colors duration-200 flex items-center justify-center">
+                                        <i class="fas fa-shopping-cart mr-1"></i>
+                                        Ajouter
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
+                @endforeach
+            </div>
                 </div>
-            @endforeach
+                
+                <div class="col-lg-3 mt-4 mt-lg-0">
+                    <div class="card border-0 shadow">
+                        <img class="img-fluid rounded" src="assets/img/category/c5.jpg" alt="Banner">
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
+@else
+    <section class="related-product-area py-5 bg-white">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-lg-6 mx-auto text-center">
+                    <h2 class="display-6 fw-bold">Occasions de la semaine</h2>
+                    <p class="lead text-muted">{{ $config->getLabelNumero('deal_of_week') }}</p>
+                </div>
             </div>
             
-            <div class="col-lg-3 mt-4 mt-lg-0">
-                <div class="card border-0 shadow">
-                    <img class="img-fluid rounded" src="assets/img/category/c5.jpg" alt="Banner">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="bg-white rounded-lg shadow p-5 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-tags fa-3x text-primary opacity-75"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Pas de promotions en ce moment</h3>
+                        <p class="text-muted mb-4">Nos meilleures offres sont temporairement indisponibles. Revenez bientôt pour découvrir nos nouvelles promotions exceptionnelles!</p>
+                        
+                        <!-- Option pour être notifié -->
+                        <div class="mt-4 pt-3 border-top">
+                            <p class="small mb-3">Soyez informé(e) en premier des prochaines promotions</p>
+                            <form class="row g-2 justify-content-center" action="*" method="POST">
+                                @csrf
+                                <div class="col-md-7">
+                                    <input type="email" class="form-control" placeholder="Votre email" required>
+                                </div>
+                                <div class="col-md-auto">
+                                    <button type="submit" class="btn btn-primary w-100">M'alerter</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 mt-4 mt-lg-0">
+                    <div class="card border-0 shadow h-100">
+                        <div class="card-body d-flex flex-column justify-content-center">
+                            <h4 class="mb-3">Explorez nos catégories</h4>
+                            <p class="text-muted mb-4">Découvrez notre sélection de produits à prix réguliers</p>
+                            <a href="{{ route('product.byCategory') }}" class="btn btn-outline-primary">Voir les catégories</a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+@endif
 @endsection
 
 @section('scripts')
