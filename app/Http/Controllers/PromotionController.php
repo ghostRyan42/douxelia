@@ -93,8 +93,11 @@ class PromotionController extends Controller
 
     public function show($id)
     {
-        $promotion = Promotion::findOrFail($id);
-        return view('admin.promotions.show', compact('promotion'));
+        // Récupérer la promotion avec ses produits associés
+    $promotion = Promotion::with('products')->findOrFail($id);
+
+    // Retourner la vue avec la promotion et ses produits
+    return view('admin.promotions.show', compact('promotion'));
     }
 
     public function destroy($id)

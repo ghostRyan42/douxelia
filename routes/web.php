@@ -8,7 +8,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\OrderController;
-use App\Http\Controllers\PaymentController;
+// use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReviewController;
@@ -57,13 +57,14 @@ Route::middleware(['auth','admin'])->prefix('admin')->group(function () {
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);
     Route::resource('orders', OrderController::class);
-    Route::resource('payments', PaymentController::class);
+    // Route::resource('payments', PaymentController::class);
     Route::resource('transactions', TransactionController::class)->except(['create']);
     Route::resource('users', UserController::class);
     Route::resource('reviews', ReviewController::class);
     Route::resource('promotions', PromotionController::class);
     
     Route::post('promotions/toggle/{id}', [PromotionController::class, 'toggle'])->name('admin.promotions.toggle');
+    Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggleStatus');
     Route::get('configurations', [ConfigurationController::class, 'index'])->name('configurations.index');
     Route::post('configurations/update-all', [ConfigurationController::class, 'updateAll'])->name('configurations.updateAll');
     Route::get('/disposition-preview/{disposition}', [ConfigurationController::class, 'getDispositionPreview']);

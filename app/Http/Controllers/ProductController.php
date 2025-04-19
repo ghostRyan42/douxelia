@@ -17,10 +17,42 @@ use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::with(['category', 'reviews', 'images', 'statuses', 'activePromotion'])->paginate(10);
-        return view('admin.products.index', compact('products'));
+        $query = Product::with(['category', 'reviews', 'images', 'statuses', 'activePromotion']);
+
+         // 🔎 Filtres
+    if ($request->filled('category')) {
+        $query->where('category_id', $request->category);
+    }
+
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    if ($request->filled('product_status')) {
+        $query->where('product_status', $request->product_status);
+    }
+
+    if ($request->filled('min_price')) {
+        $query->where('price', '>=', $request->min_price);
+    }
+
+    if ($request->filled('max_price')) {
+        $query->where('price', '<=', $request->max_price);
+    }
+
+    if ($request->filled('search')) {
+        $search = $request->input('search');
+        $query->where(function($q) use ($search) {
+            $q->where('name', 'like', "%$search%");
+        });
+    }
+
+    $products = $query->paginate(10)->appends($request->all());
+    $categories = Category::all();
+
+    return view('admin.products.index', compact('products', 'categories'));
     }    
 
     public function create()

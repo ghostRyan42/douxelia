@@ -196,7 +196,7 @@
                     <span class="toggle-text text-base">Commandes</span>
                 </a>
 
-                <a href="{{ route('payments.index') }}"
+                {{-- <a href="{{ route('payments.index') }}"
                     class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
              {{ request()->routeIs('payments.index') ? 'bg-indigo-700' : '' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
@@ -206,7 +206,7 @@
                         <path d="M7 15h0M2 9.5h20" />
                     </svg>
                     <span class="toggle-text ms-3 text-base">Paiements</span>
-                </a>
+                </a> --}}
 
                 <a href="{{ route('transactions.index') }}"
                     class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200

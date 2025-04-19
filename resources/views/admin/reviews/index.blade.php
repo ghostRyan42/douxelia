@@ -21,7 +21,7 @@
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Utilisateur</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Note</th>
@@ -33,19 +33,30 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @foreach ($reviews as $review)
                     <tr>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $review->id }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $review->product->name }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-bold uppercase">
+                                {{ strtoupper(substr($review->user->name, 0, 1)) }}{{ strtoupper(substr($review->user->last_name, 0, 1)) }}
+                            </div>
+                        </td>                       
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            <div class="flex items-center gap-3">
+                                <img src="{{ asset($review->product->image_url) }}" alt="{{ $review->product->name }}" class="w-10 h-10 object-cover rounded" />
+                                <span>{{ $review->product->name }}</span>
+                            </div>
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $review->user->name }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $review->rating }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $review->comment }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $review->created_at->format('m-d-Y') }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ $review->created_at ? $review->created_at->format('d-m-Y') : 'Non défini' }}
+                        </td>
+                                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             <div class="flex items-center gap-4">
-                                <!-- Bouton Voir -->
+                                {{-- <!-- Bouton Voir -->
                                 <a href="{{ route('reviews.show', $review->id) }}" class="text-blue-500 hover:text-blue-700">
                                     <i class="fas fa-eye text-lg text-black"></i>
 
-                                </a>
+                                </a> --}}
                                 
                                 <!-- Bouton Supprimer -->
                                 <form action="{{ route('reviews.destroy', $review->id) }}" method="POST" onsubmit="return confirm('Voulez-vous vraiment supprimer cet avis ?');">
