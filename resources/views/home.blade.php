@@ -132,7 +132,6 @@
         </div>
         
         <div class="row d-flex justify-content-center g-4">
-<<<<<<< HEAD
             @if ($config->getLabelNumero("lastest_prods")=="1")
                 <slider-component :products="{{ json_encode($newArrivals) }}" ></slider-component>
             @elseif($config->getLabelNumero("lastest_prods")=="2")
@@ -140,18 +139,12 @@
             @else
                 <slider-component :products="{{ json_encode($newArrivals) }}" ></slider-component>
             @endif
-=======
-            <slider-component :products="{{ json_encode($newArrivals) }}" ></slider-component>
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
         </div> 
     </div>
 </section>
 
 <!-- Exclusive Deal Area -->
-<<<<<<< HEAD
 @if (!empty($topDeal))
-=======
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 <section class="exclusive-deal-area py-5 bg-primary text-white">
     <div class="container">
         <div class="row align-items-center">
@@ -175,30 +168,21 @@
                     <div class="col-3">
                         <div class="p-3 bg-white text-dark rounded">
                             <h3 class="mb-0 text-primary" id="minutes">00</h3>
-<<<<<<< HEAD
                             <small class="d-none d-sm-inline">Minutes</small>
                             <small class="d-inline d-sm-none">Mins</small>
-=======
-                            <small>Minutes</small>
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                         </div>
                     </div>
                     <div class="col-3">
                         <div class="p-3 bg-white text-dark rounded">
                             <h3 class="mb-0 text-primary" id="seconds">00</h3>
-<<<<<<< HEAD
                             <small class="d-none d-sm-inline">Secondes</small>
                             <small class="d-inline d-sm-none">Secs</small>
-=======
-                            <small>Secondes</small>
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                         </div>
                     </div>
                 </div>
                 
                 <a href="{{ route('product.detail', $topDeal->slug ) }}" class="btn btn-light btn-lg">Acheter Maintenant</a>
             </div>
-<<<<<<< HEAD
                 <div class="col-lg-6">
                     <div class="card border-0">
                         <div class="row g-0">
@@ -216,29 +200,10 @@
                                     </div>
                                     <a href="{{ isset($topDeal) ? route('product.detail', $topDeal->slug ) : '' }}" class="btn btn-primary">Ajouter au Panier</a>
                                 </div>
-=======
-            <div class="col-lg-6">
-                <div class="card border-0">
-                    <div class="row g-0">
-                        <div class="col-md-6">
-                            <img src="{{$topDeal->image_url }}" class="img-fluid rounded-start" alt="{{ $topDeal->name }}">
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card-body">
-                                <h4 class="card-title">{{ $topDeal->name}}</h4>
-                                <div class="mb-3">
-                                    <span class="fw-bold text-primary">{{ $topDeal->reduce_price }} Fcfa</span>
-                                    @if(isset($topDeal->reduce_price))
-                                    <span class="text-muted text-decoration-line-through ms-2">{{ $topDeal->reduce_price }} Fcfa</span>
-                                    @endif
-                                </div>
-                                <a href="{{ route('product.detail', $topDeal->slug ) }}" class="btn btn-primary">Ajouter au Panier</a>
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                             </div>
                         </div>
                     </div>
                 </div>
-<<<<<<< HEAD
         </div>
     </div>
 </section>
@@ -354,75 +319,6 @@
         </div>
     </section>
 @endif
-=======
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<!-- Deals of the Week Area -->
-<section class="related-product-area py-5 bg-light">
-    <div class="container">
-        <div class="row mb-5">
-            <div class="col-lg-6 mx-auto text-center">
-                <h2 class="display-6 fw-bold">Occasions de la semaine</h2>
-                <p class="lead text-muted">{{ $config->getLabelNumero('deal_of_week')  }}</p>
-            </div>
-        </div>
-        
-        <div class="row">
-            <div class="col-lg-9">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            @foreach ($promotedProducts as $item)
-                <div class="bg-white rounded-lg shadow-sm hover:shadow transition-shadow duration-200">
-                    <div class="flex items-center p-2">
-                        <!-- Image du produit (prend 1/3 de l'espace) -->
-                        <div class="w-1/3 flex-shrink-0">
-                            <a href="{{ route('product.detail', $item->slug) }}" class="block">
-                                <img src="{{ $item->image_url }}" 
-                                    class="w-full aspect-square object-cover rounded-md" 
-                                    alt="{{ $item->name }}">
-                            </a>
-                        </div>
-                        
-                        <!-- Informations produit (prend 2/3 de l'espace) -->
-                        <div class="w-2/3 pl-3">
-                            <p class="fs-5 text-gray-800 mb-1"></p>
-                                {{ $item->name }}
-                            </p>
-                            
-                            <div class="flex flex-wrap items-center">
-                                <span class="text-sm font-bold text-primary">{{ number_format($item->reduce_price) }} F</span>
-                                @if($item->reduce_price < $item->price)
-                                    <span class="text-xs text-gray-400 line-through ml-2">{{ number_format($item->price) }} F</span>
-                                @endif
-                            </div>
-                            
-                            <!-- Bouton d'action - visible uniquement sur écrans > sm -->
-                            <div class="hidden sm:block mt-2">
-                                <a href="{{ route('product.detail', $item->slug) }}"
-                                        class="w-full py-1 px-2 btn btn-primary text-white text-xs font-medium rounded-md transition-colors duration-200 flex items-center justify-center">
-                                    <i class="fas fa-shopping-cart mr-1"></i>
-                                    Ajouter
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-            </div>
-            
-            <div class="col-lg-3 mt-4 mt-lg-0">
-                <div class="card border-0 shadow">
-                    <img class="img-fluid rounded" src="assets/img/category/c5.jpg" alt="Banner">
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 @endsection
 
 @section('scripts')

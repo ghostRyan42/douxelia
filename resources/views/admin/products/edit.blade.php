@@ -7,19 +7,6 @@
             <span class="border-b-2 border-blue-500 pb-2">Modifier un Produit</span>
         </h2>
 
-<<<<<<< HEAD
-=======
-        @if ($errors->any())
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-6">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
         <form action="{{ route('products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
@@ -115,11 +102,7 @@
                                     <option value="" disabled>Choisir un statut</option>
                                     @foreach (App\Enums\Product_status::cases() as $status)
                                         <option value="{{ $status->value }}"
-<<<<<<< HEAD
                                             {{ $product->product_status->value === $status->value ? 'selected' : '' }}>
-=======
-                                            {{ old('product_status', $product->product_status) == $status->value ? 'selected' : '' }}>
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                                             {{ $status->label() }}
                                         </option>
                                     @endforeach

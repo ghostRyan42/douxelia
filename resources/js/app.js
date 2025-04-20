@@ -39,10 +39,7 @@ import HeaderComponent2 from './components/headerComponent2.vue';
 import ProductCatalogue from './components/productCatalogue.vue';
 import NotiFireComponent from './components/CartNotificationBadge.vue';
 import ProductDetail from './components/ProductDetail.vue';
-<<<<<<< HEAD
 import ResponsiveSliderComponent from './components/ResponsiveSliderComponent.vue';
-=======
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 
 app.component('example-component', ExampleComponent);
 app.component('header-component',HeaderComponent);

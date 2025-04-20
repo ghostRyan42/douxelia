@@ -8,16 +8,8 @@
 
         <div class="w-full max-w-7xl bg-white rounded-lg p-8">
             <!-- Détails de la transaction -->
-<<<<<<< HEAD
-            <div class="flex justify-between gap-6 text-lg">
-                <div class="flex items-center space-x-3">
-                    <strong class="text-gray-600 w-40">Utilisateur:</strong>
-                    <span class="text-gray-900 font-medium">{{ $transaction->payment->user }}</span>
-                </div>
-=======
             <div class="flex flex-col justify-between gap-6 text-lg">
     
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                 <div class="flex items-center space-x-3">
                     <strong class="text-gray-600 w-40">Montant:</strong>
                     <span class="text-gray-900 font-medium">{{ number_format($transaction->amount, 0, ',', ' ') }} €</span>

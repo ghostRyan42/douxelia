@@ -113,11 +113,7 @@
                             <h4 class="mb-3 text-secondary">Détails de livraison</h4>
                             <div class="mb-3">
                                 <label for="orderNotes" class="form-label fw-bold">Notes de commande</label>
-<<<<<<< HEAD
                                 <textarea class="form-control" name="order_notes" id="orderNotes" rows="3" placeholder="Notes concernant votre commande, ex. instructions spéciales pour la livraison">{{ $user->details->order_notes ?? "" }}</textarea>
-=======
-                                <textarea class="form-control" name="order_notes" id="orderNotes" rows="3" placeholder="Notes concernant votre commande, ex. instructions spéciales pour la livraison">{{ $user->details->order_notes }}</textarea>
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                             </div>
                         </div>
                     </div>

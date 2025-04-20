@@ -21,11 +21,7 @@
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-<<<<<<< HEAD
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-=======
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produit</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Utilisateur</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Note</th>
@@ -37,22 +33,6 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @foreach ($reviews as $review)
                     <tr>
-<<<<<<< HEAD
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $review->id }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $review->product->name }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $review->user->name }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $review->rating }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $review->comment }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $review->created_at->format('m-d-Y') }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <div class="flex items-center gap-4">
-                                <!-- Bouton Voir -->
-                                <a href="{{ route('reviews.show', $review->id) }}" class="text-blue-500 hover:text-blue-700">
-                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12m0 0a3 3 0 11-6 0 3 3 0 016 0zm-9 0a9 9 0 0118 0m-9 9a9 9 0 01-9-9"></path>
-                                    </svg>
-                                </a>
-=======
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-bold uppercase">
                                 {{ strtoupper(substr($review->user->name, 0, 1)) }}{{ strtoupper(substr($review->user->last_name, 0, 1)) }}
@@ -77,21 +57,14 @@
                                     <i class="fas fa-eye text-lg text-black"></i>
 
                                 </a> --}}
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                                 
                                 <!-- Bouton Supprimer -->
                                 <form action="{{ route('reviews.destroy', $review->id) }}" method="POST" onsubmit="return confirm('Voulez-vous vraiment supprimer cet avis ?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-500 hover:text-red-700">
-<<<<<<< HEAD
-                                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                        </svg>
-=======
                                         <i class="fas fa-trash text-lg"></i>
 
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                                     </button>
                                 </form>
                             </div>

@@ -42,26 +42,14 @@
                         <td class="px-6 py-4 whitespace-nowrap flex items-center gap-3 text-sm font-medium">
                             <!-- Bouton Voir -->
                             <a href="{{ route('transactions.show', $transaction->id) }}" class="text-blue-500 hover:text-blue-700">
-<<<<<<< HEAD
-                                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12m0 0a3 3 0 11-6 0 3 3 0 016 0zm-9 0a9 9 0 0118 0m-9 9a9 9 0 01-9-9"></path>
-                                </svg>
-=======
                                 <i class="fas fa-eye text-lg text-black"></i>
 
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                             </a>
 
                             <!-- Bouton Modifier -->
                             <a href="{{ route('transactions.edit', $transaction->id) }}" class="text-yellow-500 hover:text-yellow-700">
-<<<<<<< HEAD
-                                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 3l4 4m0 0l-2 9H5l-2-9 4-4h10z"></path>
-                                </svg>
-=======
                                 <i class="fas fa-pencil-alt text-lg text-black"></i>
 
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                             </a>
 
                             <!-- Bouton Supprimer -->
@@ -69,14 +57,8 @@
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-red-500 hover:text-red-700">
-<<<<<<< HEAD
-                                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                    </svg>
-=======
                                     <i class="fas fa-trash text-lg"></i>
 
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                                 </button>
                             </form>
                         </td>

@@ -92,8 +92,6 @@
             </div>
         </div>
 
-<<<<<<< HEAD
-=======
         {{-- Filtres --}}
         <form method="GET" action="{{ route('products.index') }}" class="mb-8 bg-white p-6 rounded-2xl border border-gray-100">
             <!-- Titre -->
@@ -206,7 +204,6 @@
         </form>
         
 
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
         <!-- Affichage desktop - Table -->
         <div class="hidden sm:block overflow-hidden bg-white rounded-lg border border-gray-200">
             <div class="overflow-x-auto">
@@ -240,20 +237,12 @@
                                     <div class="flex items-center gap-4">
                                         <!-- Bouton Voir -->
                                         <a href="{{ route('products.show', $product->id) }}" class="text-blue-500 hover:text-blue-700" title="Voir détails">
-<<<<<<< HEAD
-                                            <i class="fas fa-eye text-lg"></i>
-=======
                                             <i class="fas fa-eye text-lg text-black"></i>
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                                         </a>
 
                                         <!-- Bouton Modifier -->
                                         <a href="{{ route('products.edit', $product->id) }}" class="text-yellow-500 hover:text-yellow-700">
-<<<<<<< HEAD
-                                            <i class="fas fa-pencil-alt text-lg"></i>
-=======
                                             <i  class="fas fa-pencil-alt text-lg text-black "></i>
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                                         </a>
 
                                         <!-- Bouton Supprimer -->
