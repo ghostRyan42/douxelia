@@ -28,14 +28,22 @@
             <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
               <div class="carousel-indicators">
                 <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+<<<<<<< HEAD
                 <button v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image)" :key="index" type="button" data-bs-target="#productCarousel" :data-bs-slide-to="index + 1" :aria-label="`Slide ${index + 2}`"></button>
+=======
+                <button v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image_url)" :key="index" type="button" data-bs-target="#productCarousel" :data-bs-slide-to="index + 1" :aria-label="`Slide ${index + 2}`"></button>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
               </div>
               
               <div class="carousel-inner rounded shadow">
                 <div class="carousel-item active">
                   <img :src="product?.image_url" class="d-block w-100 product-main-image" :alt="product?.name">
                 </div>
+<<<<<<< HEAD
                 <div v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image)" :key="index" class="carousel-item">
+=======
+                <div v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image_url)" :key="index" class="carousel-item">
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                   <img :src="img.image_url" class="d-block w-100 product-main-image" :alt="`${product?.name} - vue ${index + 1}`">
                 </div>
               </div>
@@ -74,8 +82,16 @@
                 <span class="text-muted">Référence: {{ product?.code }}</span>
                 <div class="d-flex align-items-center mt-2">
                   <div class="product-rating">
+<<<<<<< HEAD
                     <i v-for="i in product.rating" class="fas fa-star"></i>
                     <i v-for="i in 5-product.rating" class="far fa-star"></i>
+=======
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="far fa-star"></i>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                   </div>
                   <span class="ms-2 text-muted">({{ product?.reviews?.length || 0 }} avis)</span>
                 </div>
@@ -179,12 +195,18 @@
                   <button :data-product-id="product.id" :class="{'btn btn-outline-secondary btn-lg toggle-wishlist-btn':true,'in-wishlist':product.is_favorite}">
                     <i :class="product.is_favorite ? 'fas fa-heart' : 'far fa-heart'"></i>
                   </button>
+<<<<<<< HEAD
                     <button 
                       @click="activateReviewsTab" 
                       class="btn btn-outline-secondary btn-lg"
                     >
                       <i class="fas fa-star"></i> Noter
                     </button>
+=======
+                  <button @click="shareProduct" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-share-alt"></i>
+                  </button>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                 </div>
               </div>
             </div>
@@ -249,7 +271,11 @@
               <div class="row">
                 <div class="col-md-12">
                   <h4 class="mb-3">À propos de ce produit</h4>
+<<<<<<< HEAD
                   <p>{{ product?.details?.about || (product?.description.length > 200 ? product.description.slice(0, 200) + '...' : product.description) }}</p>
+=======
+                  <p>{{ product?.details?.about || (product?.description ? product.description.slice(0, 200) + '...' : 'Description non disponible') }}</p>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                   
                   <!-- Extended description (dummy text if none provided) -->
                   <!-- <p v-if="!extendedDescription">
@@ -342,11 +368,22 @@
                   <div class="reviews-summary p-3 border rounded bg-light">
                     <h4 class="mb-3">Note moyenne</h4>
                     <div class="d-flex align-items-center mb-3">
+<<<<<<< HEAD
                       <div class="display-4 me-3 fw-bold">{{product.rating}}</div>
                       <div>
                         <div class="product-rating fs-4 mb-2">
                           <i v-for="i in product.rating" class="fas fa-star"></i>
                           <i v-for="i in 5-product.rating" class="far fa-star"></i>
+=======
+                      <div class="display-4 me-3 fw-bold">4.0</div>
+                      <div>
+                        <div class="product-rating fs-4 mb-2">
+                          <i class="fas fa-star"></i>
+                          <i class="fas fa-star"></i>
+                          <i class="fas fa-star"></i>
+                          <i class="fas fa-star"></i>
+                          <i class="far fa-star"></i>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                         </div>
                         <span>Basé sur {{ product?.reviews?.length || 0 }} avis</span>
                       </div>
@@ -354,12 +391,49 @@
                     
                     <!-- Rating breakdown -->
                     <div class="ratings-breakdown">
+<<<<<<< HEAD
                       <div v-for="(percentage, star) in product.review_stats" :key="star" class="d-flex align-items-center mb-2">
                       <span class="me-2">{{ star.replace('_star', '') }} <i class="fas fa-star"></i></span>
                       <div class="progress flex-grow-1" style="height: 8px;">
                         <div class="progress-bar bg-primary" role="progressbar" :style="{ width: `${percentage}%` }"></div>
                       </div>
                       <span class="ms-2">{{ percentage }}%</span>
+=======
+                      <div class="d-flex align-items-center mb-2">
+                        <span class="me-2">5 <i class="fas fa-star"></i></span>
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                          <div class="progress-bar bg-primary" role="progressbar" style="width: 60%"></div>
+                        </div>
+                        <span class="ms-2">60%</span>
+                      </div>
+                      <div class="d-flex align-items-center mb-2">
+                        <span class="me-2">4 <i class="fas fa-star"></i></span>
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                          <div class="progress-bar bg-primary" role="progressbar" style="width: 25%"></div>
+                        </div>
+                        <span class="ms-2">25%</span>
+                      </div>
+                      <div class="d-flex align-items-center mb-2">
+                        <span class="me-2">3 <i class="fas fa-star"></i></span>
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                          <div class="progress-bar bg-primary" role="progressbar" style="width: 10%"></div>
+                        </div>
+                        <span class="ms-2">10%</span>
+                      </div>
+                      <div class="d-flex align-items-center mb-2">
+                        <span class="me-2">2 <i class="fas fa-star"></i></span>
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                          <div class="progress-bar bg-primary" role="progressbar" style="width: 5%"></div>
+                        </div>
+                        <span class="ms-2">5%</span>
+                      </div>
+                      <div class="d-flex align-items-center">
+                        <span class="me-2">1 <i class="fas fa-star"></i></span>
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                          <div class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <span class="ms-2">0%</span>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                       </div>
                     </div>
                   </div>
@@ -386,6 +460,7 @@
                       <div class="d-flex justify-content-between mb-2">
                         <div class="d-flex align-items-center">
                           <div class="avatar me-3">
+<<<<<<< HEAD
                             <div 
                               class="avatar-initials px-3 py-3 rounded-circle d-flex text-dark bg-light align-items-center justify-content-center" 
                               v-if="!review.user?.avatar"
@@ -401,6 +476,12 @@
                           </div>
                           <div>
                             <h5 class="mb-0">{{ review.user?.fullname || 'Utilisateur' }}</h5>
+=======
+                            <img src="/api/placeholder/50/50" class="rounded-circle" alt="Avatar">
+                          </div>
+                          <div>
+                            <h5 class="mb-0">{{ review.user_name || 'Utilisateur' }}</h5>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                             <div class="product-rating">
                               <template v-for="n in 5" :key="n">
                                 <i :class="n <= review.rating ? 'fas fa-star' : 'far fa-star'"></i>
@@ -417,9 +498,13 @@
                   <!-- Write Review Form -->
                   <div class="write-review mt-4 p-3 border rounded">
                     <h4 class="mb-3">Écrire un avis</h4>
+<<<<<<< HEAD
                     <form @submit.prevent="submitReview" id="form" >
                       <input type="hidden" name="rating" id="rating">
                       <input type="hidden" name="product_id" :value="product.id">
+=======
+                    <form @submit.prevent="submitReview">
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                       <div class="mb-3">
                         <label>Votre note:</label>
                         <div class="rating-selector d-flex align-items-center">
@@ -444,6 +529,7 @@
                           v-model="reviewComment"
                           rows="3" 
                           placeholder="Partagez votre expérience avec ce produit..."
+<<<<<<< HEAD
                           name="comment"
                         ></textarea>
                       </div>
@@ -456,6 +542,18 @@
                         <span v-if="isloading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                         Soumettre l'avis
                         </button>
+=======
+                        ></textarea>
+                      </div>
+                      
+                      <button 
+                        type="submit" 
+                        class="btn btn-primary"
+                        :disabled="!isLoggedIn || reviewRating === 0"
+                      >
+                        Soumettre l'avis
+                      </button>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                       
                       <div v-if="!isLoggedIn" class="alert alert-warning mt-3">
                         <i class="fas fa-info-circle me-2"></i>
@@ -473,6 +571,7 @@
         <!-- Related Products Section -->
         <div v-if="product.similaires.length > 0" class="related-products mb-5">
           <h3 class="section-title mb-4">Produits similaires</h3>
+<<<<<<< HEAD
           <div class="products-scroll-container">
             <div class="products-row">
               <div v-for="(item,n) in product.similaires" :key="n" class="product-col">
@@ -500,6 +599,34 @@
                         <i :class=" {'me-1':true, 'fas fa-heart': item.is_favorite , 'far fa-heart' : !item.is_favorite} "></i><span class="d-lg-inline d-md-none d-sm-inline">Favoris</span>
                       </button>
                     </div>
+=======
+          <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 " style="overflow-x: auto;">
+            <!-- Placeholder related products -->
+            <div v-for="(item,n) in product.similaires" :key="n" class="col">
+              <div class="card h-100 product-card shadow-sm">
+                <img 
+                  @click="gotoDetail(item.slug)"
+                  :src="item.image_url" 
+                  alt="Produit similaire" 
+                  class="card-img-top cursor-pointer object-fit-fill"
+                >
+                <div class="card-body">
+                  <h5 class="card-title">{{ item.name }}</h5>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div class="price">
+                      <strong class="text-primary">{{ item.price}} fcfa</strong>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                  <div class="d-flex justify-content-between">
+                    <a href="javascript:;" @click="gotoDetail(item.slug)" class="btn btn-sm btn-outline-primary">
+                      <i class="fas fa-shopping-bag me-1"></i><span class="d-lg-inline d-md-none d-sm-inline">Ajouter au panier</span>
+                    </a>
+                    <button :data-product-id="item.id" :class="{'btn btn-sm btn-outline-secondary toggle-wishlist-btn':true,'in-wishlist':item.is_favorite}">
+                      <i :class=" {'me-1':true, 'fas fa-heart': item.is_favorite , 'far fa-heart' : !item.is_favorite} "></i><span class="d-lg-inline d-md-none d-sm-inline">Favoris</span>
+                    </button>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                   </div>
                 </div>
               </div>
@@ -537,7 +664,10 @@
   let carouselInstance = null;
   const selectedSize = ref('')
   const selectedColor = ref('')
+<<<<<<< HEAD
   const isloading = ref(false);
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
   
   // Methods
   function setActiveSlide(index) {
@@ -587,6 +717,7 @@
     }
   }
   
+<<<<<<< HEAD
   function getRandomColor() {
       // Génère une couleur aléatoire en format HEX
       const letters = '0123456789ABCDEF';
@@ -599,6 +730,14 @@
   
   function submitReview() {
     isloading.value = true;
+=======
+  function shareProduct() {
+    // Implement share functionality
+    console.log(`Sharing product: ${props.product?.name}`)
+  }
+  
+  function submitReview() {
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     if (!props.isLoggedIn) {
       requireLogin()
       return
@@ -607,6 +746,7 @@
     if (reviewRating.value === 0) {
       return
     }
+<<<<<<< HEAD
 
     
     axios.post('/rewiews/rate-product', {
@@ -647,6 +787,19 @@
   function activateReviewsTab(){
     $('#reviews-tab').click();
   }
+=======
+    
+    console.log('Submitting review:', {
+      product_id: props.product?.id,
+      rating: reviewRating.value,
+      comment: reviewComment.value
+    })
+    
+    // Reset form
+    reviewRating.value = 0
+    reviewComment.value = ''
+  }
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
   
   function getRatingText() {
     const ratingTexts = [
@@ -696,6 +849,7 @@
   }, { deep: true })
   </script>
   
+<<<<<<< HEAD
   <style scoped>.products-scroll-container {
   width: 100%;
   overflow-x: auto;
@@ -745,6 +899,12 @@
     width: 250px; /* Taille moyenne sur tablette */
   }
 }
+=======
+  <style scoped>
+  /* Banner Area Styles */
+
+  /* Styles pour les options de produit */
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 .size-options .btn {
   min-width: 45px;
   height: 45px;

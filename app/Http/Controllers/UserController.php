@@ -153,5 +153,23 @@ class UserController extends Controller
         // Redirection avec message de succès
         return redirect()->route('users.index')->with('success', 'Utilisateur supprimé avec succès.');
     }
+<<<<<<< HEAD
+=======
+
+    public function toggleStatus($id)
+{
+    $user = User::where('id', $id)->where('is_admin', false)->first();
+
+    if (!$user) {
+        return redirect()->route('users.index')->with('error', 'Utilisateur non trouvé.');
+    }
+
+    $user->is_active = !$user->is_active;
+    $user->save();
+
+    return redirect()->route('users.index')->with('success', 'Statut de l\'utilisateur mis à jour.');
+}
+
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 }
 

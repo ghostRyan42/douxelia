@@ -92,6 +92,121 @@
             </div>
         </div>
 
+<<<<<<< HEAD
+=======
+        {{-- Filtres --}}
+        <form method="GET" action="{{ route('products.index') }}" class="mb-8 bg-white p-6 rounded-2xl border border-gray-100">
+            <!-- Titre -->
+            <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
+                <div class="bg-indigo-100 p-2 rounded-lg mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-xl font-semibold text-gray-800">Recherche avancée</h2>
+            </div>
+        
+            <!-- Champ de recherche large -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Recherche</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <input 
+                        type="text" 
+                        name="search" 
+                        value="{{ request('search') }}" 
+                        placeholder="Rechercher un produit..." 
+                        class="w-full pl-10 pr-4 py-2 rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition duration-150"
+                    />
+                </div>
+            </div>
+        
+            <!-- Champs supplémentaires sous forme de grille -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Catégorie -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
+                    <select name="category" class="w-full py-2 pl-3 pr-10 rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:ring-indigo-200">
+                        <option value="">-- Catégorie --</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                                {{ $category->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+        
+                <!-- Statut -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Statut</label>
+                    <select name="status" class="w-full py-2 pl-3 pr-10 rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:ring-indigo-200">
+                        <option value="">-- Statut --</option>
+                        <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Actif</option>
+                        <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactif</option>
+                    </select>
+                </div>
+        
+                <!-- Statut produit -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Statut produit</label>
+                    <select name="product_status" class="w-full py-2 pl-3 pr-10 rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:ring-indigo-200">
+                        <option value="">-- Statut produit --</option>
+                        @foreach (\App\Enums\Product_status::cases() as $status)
+                            <option value="{{ $status->value }}" {{ request('product_status') == $status->value ? 'selected' : '' }}>
+                                {{ ucfirst($status->value) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+        
+                <!-- Prix min -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Prix min</label>
+                    <input 
+                        type="number" 
+                        name="min_price" 
+                        placeholder="0" 
+                        value="{{ request('min_price') }}" 
+                        class="w-full pl-3 pr-4 py-2 rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:ring-indigo-200"
+                    />
+                </div>
+        
+                <!-- Prix max -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Prix max</label>
+                    <input 
+                        type="number" 
+                        name="max_price" 
+                        placeholder="9999" 
+                        value="{{ request('max_price') }}" 
+                        class="w-full pl-3 pr-4 py-2 rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:ring-indigo-200"
+                    />
+                </div>
+            </div>
+        
+            <!-- Boutons -->
+            <div class="flex flex-col md:flex-row gap-3 mt-6">
+                <button type="submit" class="w-full bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-200 font-medium flex justify-center items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                    Filtrer
+                </button>
+                <a href="{{ route('products.index') }}" class="w-full bg-gray-100 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-200 transition duration-200 font-medium flex justify-center items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Réinitialiser
+                </a>
+            </div>
+        </form>
+        
+
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
         <!-- Affichage desktop - Table -->
         <div class="hidden sm:block overflow-hidden bg-white rounded-lg border border-gray-200">
             <div class="overflow-x-auto">
@@ -125,12 +240,20 @@
                                     <div class="flex items-center gap-4">
                                         <!-- Bouton Voir -->
                                         <a href="{{ route('products.show', $product->id) }}" class="text-blue-500 hover:text-blue-700" title="Voir détails">
+<<<<<<< HEAD
                                             <i class="fas fa-eye text-lg"></i>
+=======
+                                            <i class="fas fa-eye text-lg text-black"></i>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                                         </a>
 
                                         <!-- Bouton Modifier -->
                                         <a href="{{ route('products.edit', $product->id) }}" class="text-yellow-500 hover:text-yellow-700">
+<<<<<<< HEAD
                                             <i class="fas fa-pencil-alt text-lg"></i>
+=======
+                                            <i  class="fas fa-pencil-alt text-lg text-black "></i>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                                         </a>
 
                                         <!-- Bouton Supprimer -->

@@ -96,10 +96,17 @@
                                                                         <option value="1" {{ $config->numero == '1' ? 'selected' : '' }}>
                                                                             slider défilant
                                                                         </option>
+<<<<<<< HEAD
                                                                         <option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>
                                                                             Grille défilante
                                                                         </option>
                                                                         {{--<option value="3" {{ $config->numero == '3' ? 'selected' : '' }}>
+=======
+                                                                        {{--<option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>
+                                                                            Grille à 4 colonnes
+                                                                        </option>
+                                                                        <option value="3" {{ $config->numero == '3' ? 'selected' : '' }}>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                                                                             Liste horizontale
                                                                         </option>--}}
                                                                     {{--@elseif($config->label == 'product_details')
@@ -390,6 +397,7 @@ document.addEventListener("DOMContentLoaded", function() {
         
         // Temporisation pour simuler le chargement
         setTimeout(() => {
+<<<<<<< HEAD
             // Structure avec onglets responsive
             previewContent.innerHTML = configLabel == "preloader" 
             ? 
@@ -475,10 +483,20 @@ document.addEventListener("DOMContentLoaded", function() {
                             </div>
                         </div>
                     </div>
+=======
+            // Pour les options numériques, on charge une vidéo
+            previewContent.innerHTML = `
+                <div class="d-flex justify-content-center align-items-center p-0 position-relative preview-wrapper">
+                    <video class="w-100 h-100" autoplay loop muted>
+                        <source src="/assets/config/video/${configLabel}_${selectedValue}.mp4" type="video/mp4">
+                        Votre navigateur ne supporte pas la lecture vidéo.
+                    </video>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                 </div>
             `;
             
             // Gestion des erreurs de chargement vidéo
+<<<<<<< HEAD
             const videos = previewContent.querySelectorAll('video');
             videos.forEach(video => {
                 video.addEventListener('error', function() {
@@ -538,6 +556,15 @@ document.addEventListener("DOMContentLoaded", function() {
             </div>
         `;
     }
+=======
+            const video = previewContent.querySelector('video');
+            video.addEventListener('error', function() {
+                // Fallback en cas d'erreur
+                previewContent.innerHTML = getFallbackPreview(configLabel, selectedValue, selectedText);
+            });
+        }, 500);
+    }
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     
     // Fonction pour mettre à jour l'aperçu textuel
     function updateTextPreview(container) {
@@ -718,10 +745,13 @@ document.addEventListener("DOMContentLoaded", function() {
         width: 100%;
     }
 
+<<<<<<< HEAD
     .preview-responsive video {
         object-fit: cover; /* ou contain selon vos besoins */
     }
 
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     /* Animation pour le chargement */
     @keyframes fadeIn {
         from { opacity: 0; }

@@ -17,10 +17,49 @@ use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
+<<<<<<< HEAD
     public function index()
     {
         $products = Product::with(['category', 'reviews', 'images', 'statuses', 'activePromotion'])->paginate(10);
         return view('admin.products.index', compact('products'));
+=======
+    public function index(Request $request)
+    {
+        $query = Product::with(['category', 'reviews', 'images', 'statuses', 'activePromotion']);
+
+         // 🔎 Filtres
+    if ($request->filled('category')) {
+        $query->where('category_id', $request->category);
+    }
+
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    if ($request->filled('product_status')) {
+        $query->where('product_status', $request->product_status);
+    }
+
+    if ($request->filled('min_price')) {
+        $query->where('price', '>=', $request->min_price);
+    }
+
+    if ($request->filled('max_price')) {
+        $query->where('price', '<=', $request->max_price);
+    }
+
+    if ($request->filled('search')) {
+        $search = $request->input('search');
+        $query->where(function($q) use ($search) {
+            $q->where('name', 'like', "%$search%");
+        });
+    }
+
+    $products = $query->paginate(10)->appends($request->all());
+    $categories = Category::all();
+
+    return view('admin.products.index', compact('products', 'categories'));
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     }    
 
     public function create()
@@ -218,10 +257,14 @@ class ProductController extends Controller
             }
         }
 
+<<<<<<< HEAD
         if ($request->filled('image_url')) {
             $product->image = $request->image_url;
             $product->save();
         }
+=======
+
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     
         return redirect()->route('products.index')->with('success', 'Produit mis à jour avec succès.');
     }
@@ -246,11 +289,16 @@ class ProductController extends Controller
 
     public function byDetail($slug)
     {
+<<<<<<< HEAD
         $product = Product::with(['reviews.user','images', 'category', 'details' ,'orderItems'])->where('slug', $slug)->get();
+=======
+        $product = Product::with(['reviews','images', 'category', 'details' ,'orderItems'])->where('slug', $slug)->get();
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
         $similaire = Product::where('category_id', $product[0]->category_id)->where('id', '!=', $product[0]->id)->get();
         $product[0]->similaires = $similaire;
         return view('product.productDetail', compact('product'));
     }
+<<<<<<< HEAD
 
     public function globalSearch(Request $request)
     {
@@ -319,6 +367,8 @@ class ProductController extends Controller
         $searchQuery = $query;
         return view('product.search', compact('products','categories' , 'comments','searchQuery','totalResults'));
     }
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 }
 
 

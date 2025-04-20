@@ -7,6 +7,7 @@
           <span class="meaculpa-text text-black">Douxelia</span>
         </a>
       </div>
+<<<<<<< HEAD
       
       <!-- Search component (visible on desktop) -->
       <div class="hidden lg:flex lg:flex-1 lg:justify-center px-4">
@@ -205,6 +206,8 @@
         </div>
       </div>
 
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
       <div class="flex lg:hidden">
         <button type="button" class="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700" @click="toggleMobileMenu">
           <span class="sr-only">Open main menu</span>
@@ -303,6 +306,7 @@
             <XMarkIcon class="size-6" aria-hidden="true" />
           </button>
         </div>
+<<<<<<< HEAD
         
         <!-- Mobile search component -->
         <div class="mt-6">
@@ -459,6 +463,8 @@
           </transition>
         </div>
         
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
         <div class="mt-6 flow-root">
           <div class="-my-6 divide-y divide-gray-500/10">
             <div class="space-y-2 py-6">
@@ -498,7 +504,11 @@
             </div>
             <div class="py-6 flex items-center justify-between">
               <!-- Cart in mobile menu with animation -->
+<<<<<<< HEAD
               <div v-if="isLogedIn" class="cart-container-mobile" @click="closeMobileMenu">
+=======
+              <div v-if="isLogedIn" class="cart-container-mobile"  @click="closeMobileMenu">
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                 <CartNotificationBadge :count="cartItemsCount" color="#ff6b00" />
               </div>
               
@@ -572,6 +582,7 @@ header {
   opacity: 0;
 }
 
+<<<<<<< HEAD
 .line-clamp-1 {
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -579,6 +590,8 @@ header {
   overflow: hidden;
 }
 
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 @keyframes slideInRight {
   from {
     transform: translateX(30px);
@@ -629,6 +642,7 @@ header {
 .bg-primary-dark {
   background-color: #e65f00;
 }
+<<<<<<< HEAD
 
 .text-primary {
   color: #ff6b00;
@@ -649,6 +663,12 @@ header {
 
 <script setup>
 import { onMounted, ref, onUnmounted, watch } from 'vue'
+=======
+</style>
+
+<script setup>
+import { onMounted, ref , onUnmounted } from 'vue'
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 import {
   Dialog,
   DialogPanel,
@@ -669,7 +689,10 @@ import {
   ShoppingCartIcon,
   XMarkIcon,
   HeartIcon,
+<<<<<<< HEAD
   MagnifyingGlassIcon,
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 } from '@heroicons/vue/24/outline'
 import { ChevronDownIcon, PhoneIcon, PlayCircleIcon } from '@heroicons/vue/20/solid'
 import axios from 'axios'
@@ -683,6 +706,7 @@ const products = [
 ]
 const callsToAction = []
 
+<<<<<<< HEAD
 // Search related refs and functions
 const searchQuery = ref('')
 const showPreview = ref(false)
@@ -756,6 +780,8 @@ const handleBlur = (e) => {
   }, 200)
 }
 
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 const logout = () => {
   axios.post('/logout').then(() => {
     window.location.reload()
@@ -806,7 +832,10 @@ const toggleMobileMenu = () => {
 const closeMobileMenu = () => {
   mobileMenuOpen.value = false
   document.body.style.overflow = '' // Restaure le défilement
+<<<<<<< HEAD
   showMobilePreview.value = false
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 }
 
 onMounted(() => {
@@ -821,6 +850,7 @@ onMounted(() => {
       closeMobileMenu()
     }
   })
+<<<<<<< HEAD
   
   // Click outside to close search preview
   document.addEventListener('click', (e) => {
@@ -829,13 +859,18 @@ onMounted(() => {
       showPreview.value = false
     }
   })
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 })
 
 // Nettoyage des écouteurs d'événements
 onUnmounted(() => {
   window.removeEventListener('resize', closeMobileMenu)
   window.$emitter?.off('cart:updated')
+<<<<<<< HEAD
   document.removeEventListener('click', () => {})
   clearTimeout(searchTimeout.value)
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 })
 </script>

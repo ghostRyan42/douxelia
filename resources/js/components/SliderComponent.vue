@@ -22,10 +22,19 @@
         <div class="slides-container">
             <template v-for="(product, index) in products" :key="index">
                 <div @click="goToSlide()" class="slide" :id="'slide' + (index + 1)">
+<<<<<<< HEAD
                     <div class="slide-number-top">{{ index + 1 }}</div>
                     <div @click="seeMore(product)" class="slide-info-compact">
                         <h3>{{ product.name }}</h3>
                         <p>{{ product.description.length >= 50 ? product.description.substring(0, 50) + '...' : product.description }}</p>
+=======
+                    <div class="slide-content">
+                        <div class="slide-number">{{ index + 1 }}</div>
+                        <div @click="seeMore(product)" class="slide-info">
+                            <h3>{{ product.name }}</h3>
+                            <p>{{ product.description }}</p>
+                        </div>
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                     </div>
                 </div>
             </template>
@@ -347,11 +356,27 @@ input:checked + label .description {
 #slide3.image-error { background-color: #2ecc71; }
 #slide4.image-error { background-color: #9b59b6; }
 
+<<<<<<< HEAD
 /* Nouveau style pour le numéro en haut */
 .slide-number-top {
     position: absolute;
     top: 15px;
     left: 15px;
+=======
+.slide-content {
+    width: 90%;
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 10px;
+    padding: 15px;
+    color: white;
+    margin-bottom: 50px;
+    backdrop-filter: blur(3px);
+}
+
+.slide-number {
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     width: 40px;
     height: 40px;
     border-radius: 50%;
@@ -361,6 +386,7 @@ input:checked + label .description {
     align-items: center;
     justify-content: center;
     font-weight: bold;
+<<<<<<< HEAD
     font-size: 18px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.2);
 }
@@ -392,6 +418,25 @@ input:checked + label .description {
     font-size: 12px;
     opacity: 0.9;
     line-height: 1.3;
+=======
+    margin-right: 15px;
+    font-size: 18px;
+}
+
+.slide-info {
+    flex: 1;
+}
+
+.slide-info h3 {
+    margin: 0 0 5px 0;
+    font-size: 18px;
+}
+
+.slide-info p {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.9;
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 }
 
 .navigation {
@@ -444,6 +489,7 @@ input:checked + label .description {
 .indicator.active {
     background: white;
 }
+<<<<<<< HEAD
 
 /* Ajouts spécifiques pour tablette */
 @media (min-width: 768px) and (max-width: 991px) {
@@ -499,4 +545,6 @@ input:checked + label .description {
     display: none !important;
   }
 }
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 </style>

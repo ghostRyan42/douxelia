@@ -39,10 +39,13 @@ class HomeController extends Controller
             ->latest()
             ->take(4)
             ->get();
+<<<<<<< HEAD
 
         foreach ($newArrivals as $product) {
             $product->active_promotion = !empty($product->activePromotion());
         }
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
         
         $featuredProducts = Product::where('status', 'active')
             ->where('product_status', Product_status::FEATURED->value)
@@ -59,7 +62,10 @@ class HomeController extends Controller
             ->take(5)
             ->get();
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
         $topDeal = Product::where('status', 'active')->where('product_status', Product_status::SALES->value)
                     ->whereHas('activePromotion', function ($query) {
                         $query->where('date_start', '<=', now())
