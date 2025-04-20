@@ -7,11 +7,7 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    /**
-     * Affiche tous les utilisateurs non administrateurs.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    
     public function index()
     {
         // Récupère tous les utilisateurs non administrateurs avec pagination
@@ -21,11 +17,7 @@ class UserController extends Controller
         return view('admin.users.index', compact('users'));
     }
 
-    /**
-     * Affiche le formulaire de création d'un utilisateur.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    
     public function create()
     {
         return view('admin.users.create');
@@ -35,7 +27,7 @@ class UserController extends Controller
      * Stocke un nouvel utilisateur.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+
      */
     public function store(Request $request)
     {
@@ -60,7 +52,6 @@ class UserController extends Controller
      * Affiche les détails d'un utilisateur.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function show($id)
     {
@@ -80,7 +71,6 @@ class UserController extends Controller
      * Affiche le formulaire d'édition d'un utilisateur.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function edit($id)
     {
@@ -100,7 +90,6 @@ class UserController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
-     * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
     {
@@ -131,12 +120,7 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('success', 'Utilisateur mis à jour avec succès.');
     }
 
-    /**
-     * Supprime un utilisateur.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    
     public function destroy($id)
     {
         // Recherche l'utilisateur
@@ -153,8 +137,6 @@ class UserController extends Controller
         // Redirection avec message de succès
         return redirect()->route('users.index')->with('success', 'Utilisateur supprimé avec succès.');
     }
-<<<<<<< HEAD
-=======
 
     public function toggleStatus($id)
 {
@@ -170,6 +152,5 @@ class UserController extends Controller
     return redirect()->route('users.index')->with('success', 'Statut de l\'utilisateur mis à jour.');
 }
 
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 }
 

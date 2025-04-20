@@ -21,10 +21,7 @@ class User extends Authenticatable
         'email',
         'password',
         'is_admin', 
-<<<<<<< HEAD
-=======
         'is_active',
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     ];
 
     /**
@@ -37,13 +34,10 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-<<<<<<< HEAD
     protected $appends = [
         'fullname'
     ];
 
-=======
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     /**
      * Obtenir les attributs qui doivent être castés.
      *
@@ -84,7 +78,6 @@ class User extends Authenticatable
     {
         return $this->hasMany(Order::class);
     }
-<<<<<<< HEAD
     public function getfullnameAttribute()
     {
         if($this->last_name){
@@ -92,8 +85,6 @@ class User extends Authenticatable
         }
         return $this->name;
     }
-=======
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 
 }
 

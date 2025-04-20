@@ -50,10 +50,7 @@ app.component('header-component-2',HeaderComponent2);
 app.component('banner-component',BannerComposant);
 app.component('banner-component-2',BannerComponent);
 app.component('slider-component',SliderComponent);
-<<<<<<< HEAD
 app.component('responsive-slider-component',ResponsiveSliderComponent);
-=======
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 app.component('product-catalogue',ProductCatalogue);
 app.component('cart-notification',NotiFireComponent);
 app.component('product-single',ProductDetail);

@@ -29,13 +29,9 @@ class Product extends Model
     protected $appends = [
         'is_favorite',
         'image_url',
-<<<<<<< HEAD
         'reduce_price',
         'rating',
         'review_stats'
-=======
-        'reduce_price'
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     ];
     
 
@@ -49,7 +45,6 @@ class Product extends Model
         return $this->hasMany(Review::class);
     }
 
-<<<<<<< HEAD
     public function getRatingAttribute()
     {
         $reviews = $this->reviews;
@@ -80,8 +75,6 @@ class Product extends Model
         return $stats;
     }
 
-=======
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     public function images()
     {
         return $this->hasMany(ProductImage::class);
@@ -110,13 +103,9 @@ class Product extends Model
     public function activePromotion()
     {
         return $this->belongsTo(Promotion::class, 'promo_id')
-<<<<<<< HEAD
         ->where('is_active', true)
         ->where('date_start', '<=', now())
         ->where('date_end', '>=', now());
-=======
-        ->where('is_active', true);
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     }
 
     public function getReducePriceAttribute()

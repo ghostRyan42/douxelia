@@ -95,7 +95,6 @@
             color: #023047;
         }
 
-<<<<<<< HEAD
         /* sidebar of canvas styles */
 
         /* Styles pour la sidebar off-canvas */
@@ -284,8 +283,6 @@
                 font-size: 0.8rem;
             }
             }
-=======
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 
 
         @media (max-width: 768px) {
@@ -387,11 +384,7 @@
                     <span class="toggle-text text-base">Commandes</span>
                 </a>
 
-<<<<<<< HEAD
-                <a href="{{ route('payments.index') }}"
-=======
                 {{-- <a href="{{ route('payments.index') }}"
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                     class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
              {{ request()->routeIs('payments.index') ? 'bg-indigo-700' : '' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
@@ -401,11 +394,7 @@
                         <path d="M7 15h0M2 9.5h20" />
                     </svg>
                     <span class="toggle-text ms-3 text-base">Paiements</span>
-<<<<<<< HEAD
-                </a>
-=======
                 </a> --}}
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
 
                 <a href="{{ route('transactions.index') }}"
                     class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
@@ -503,7 +492,6 @@
         </div>
     </main>
 
-<<<<<<< HEAD
     <div class="offcanvas offcanvas-end" tabindex="-1" id="dynamicSidebar" aria-labelledby="dynamicSidebarLabel">
         <div class="offcanvas-header bg-light border-bottom">
             <h5 class="offcanvas-title" id="dynamicSidebarLabel">Chargement...</h5>
@@ -521,8 +509,6 @@
         </div>
     </div>
 
-=======
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
     <script src="https://cdn.jsdelivr.net/npm/jquery-nice-select@1.1.0/js/jquery.nice-select.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -603,7 +589,6 @@
         });
     </script>
     <script>
-<<<<<<< HEAD
       // notifications.js - Script pour la gestion des notifications
 
       /**
@@ -872,8 +857,6 @@
             });
         }
 
-=======
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
         function notifyError(msg){
             var notyf = new Notyf({
                 duration: 3000,

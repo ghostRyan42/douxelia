@@ -59,10 +59,6 @@
             </div>
             <div class="offcanvas-body p-0">
                 <div id="cart-content" class="h-100 d-flex flex-column">
-<<<<<<< HEAD
-=======
-                <!-- Le contenu du panier sera chargé ici via AJAX -->
->>>>>>> f153ae7f4c389cd3e0c072f9be83dc271a7cd9b1
                 <div class="text-center py-5">
                     <div class="spinner-border text-primary" role="status">
                     <span class="visually-hidden">Chargement...</span>
