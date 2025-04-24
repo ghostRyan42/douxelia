@@ -145,10 +145,12 @@
                                     {{ $order->orderItems->count() }}
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-sm">
-                                    <span
-                                        class="px-2.5 py-1 text-xs font-semibold rounded-full {{ $order->status->getColor() }}">
-                                        {{ $order->status }}
-                                    </span>
+                                    @if (isset($order) && $order->status)
+                                        <span
+                                            class="px-2.5 py-1 text-xs font-semibold rounded-full {{ $order->status->getColor() }}">
+                                            {{ $order->status->label() }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">
                                     {{ isset($order->payment_method) ? $order->payment_method->label() : 'Non renseigné' }}
