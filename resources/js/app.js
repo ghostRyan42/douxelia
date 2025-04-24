@@ -39,6 +39,7 @@ import HeaderComponent2 from './components/headerComponent2.vue';
 import ProductCatalogue from './components/productCatalogue.vue';
 import NotiFireComponent from './components/CartNotificationBadge.vue';
 import ProductDetail from './components/ProductDetail.vue';
+import ResponsiveSliderComponent from './components/ResponsiveSliderComponent.vue';
 
 app.component('example-component', ExampleComponent);
 app.component('header-component',HeaderComponent);
@@ -46,6 +47,7 @@ app.component('header-component-2',HeaderComponent2);
 app.component('banner-component',BannerComposant);
 app.component('banner-component-2',BannerComponent);
 app.component('slider-component',SliderComponent);
+app.component('responsive-slider-component',ResponsiveSliderComponent);
 app.component('product-catalogue',ProductCatalogue);
 app.component('cart-notification',NotiFireComponent);
 app.component('product-single',ProductDetail);

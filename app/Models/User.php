@@ -34,6 +34,10 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected $appends = [
+        'fullname'
+    ];
+
     /**
      * Obtenir les attributs qui doivent être castés.
      *
@@ -73,6 +77,13 @@ class User extends Authenticatable
     public function orders()
     {
         return $this->hasMany(Order::class);
+    }
+    public function getfullnameAttribute()
+    {
+        if($this->last_name){
+            return $this->name .' '. $this->last_name;
+        }
+        return $this->name;
     }
 
 }

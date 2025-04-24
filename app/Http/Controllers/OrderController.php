@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -11,9 +12,11 @@ use App\Models\User;
 use App\Http\Requests\OrderRequest;
 use App\Models\Cart;
 use App\Models\UserDetails;
+use App\Notifications\CommandeNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
 
 class OrderController extends Controller
@@ -89,6 +92,71 @@ class OrderController extends Controller
         return view('order.index', compact('cartDetails', 'subtotal', 'user'));
     }
 
+    public function ordersDetails(Request $request)
+    {
+        $user = Auth::user();
+        
+        $ordersQuery = Order::with(['orderItems.product'])
+            ->where('user_id', $user->id);
+        
+        if ($request->has('status') && $request->status != 'all') {
+            try {
+                $status = OrderStatus::from($request->status);
+                $ordersQuery->where('status', $status);
+            } catch (\ValueError $e) {
+                // Ignorer les valeurs de statut invalides
+            }
+        }
+        
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $ordersQuery->where(function($query) use ($search) {
+                $query->where('id', 'like', "%{$search}%")
+                      ->orWhereHas('orderItems.product', function($q) use ($search) {
+                          $q->where('name', 'like', "%{$search}%");
+                      });
+            });
+        }
+        
+        // Tri par date
+        if ($request->has('date_sort') && !empty($request->date_sort)) {
+            $direction = $request->date_sort === 'recent' ? 'desc' : 'asc';
+            $ordersQuery->orderBy('created_at', $direction);
+        } else {
+            // Par défaut, tri par date décroissante (plus récentes d'abord)
+            $ordersQuery->orderBy('created_at', 'desc');
+        }
+        
+        // Tri par prix
+        if ($request->has('price_sort') && !empty($request->price_sort)) {
+            $direction = $request->price_sort === 'high' ? 'desc' : 'asc';
+            $ordersQuery->orderBy('total_price', $direction);
+        }
+        
+        // Pagination des résultats
+        $orders = $ordersQuery->paginate(10);
+        
+        // Pour les onglets de statut, préparer des compteurs
+        $statusCounts = [
+            'all' => Order::where('user_id', $user->id)->count(),
+            'pending' => Order::where('user_id', $user->id)->where('status', OrderStatus::PENDING)->count(),
+            'processing' => Order::where('user_id', $user->id)->where('status', OrderStatus::PROCESSING)->count(),
+            'shipped' => Order::where('user_id', $user->id)->where('status', OrderStatus::SHIPPED)->count(),
+            'delivered' => Order::where('user_id', $user->id)->where('status', OrderStatus::DELIVERED)->count(),
+            'cancelled' => Order::where('user_id', $user->id)->where('status', OrderStatus::CANCELED)->count(),
+        ];
+
+        if ($request->has('notifId')) {
+            $notifId = $request->notifId;
+            $notification = Auth::user()->unreadNotifications->where('id', $notifId)->first();
+            if ($notification) {
+                $notification->markAsRead();
+            }
+        }
+        
+        return view('order.userOrders', compact('orders', 'statusCounts'));
+    }
+
     public function storeClientOrder(Request $request)
     {
         // dd($request->all());
@@ -154,10 +222,13 @@ class OrderController extends Controller
             $order->total_price = $request->total_amount ?? $totalPrice;
             $order->save();
 
+            $admins = User::where('is_admin', true)->get();
+            Notification::send($admins, new CommandeNotification($order, 'commande_effectuee'));
+
             Cart::clearCartForUser($userId);
             DB::commit();
 
-            return redirect()->route('home')->with('success', 'Commande enrégistrée avec succès.');
+            return redirect()->route('order.client')->with('success', 'Commande enrégistrée avec succès.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Une erreur est survenue lors de la création de la commande ');
@@ -166,9 +237,17 @@ class OrderController extends Controller
 
 
     // Afficher les détails d'une commande
-    public function show($id)
+    public function show(Request $request,$id)
     {
         $order = Order::with(['user.orders', 'orderItems.product', 'payment'])->findOrFail($id);
+
+        if ($request->has('notifId')) {
+            $notifId = $request->notifId;
+            $notification = Auth::user()->unreadNotifications->where('id', $notifId)->first();
+            if ($notification) {
+                $notification->markAsRead();
+            }
+        }
         return view('admin.orders.show', compact('order'));
     }
 
@@ -210,14 +289,18 @@ class OrderController extends Controller
     // Mettre à jour une commande existante
     public function update(Request $request, $id)
     {
-        $order = Order::findOrFail($id);
+        $order = Order::with('user')->findOrFail($id);
 
         $validated = $request->validate([
-            'status' => 'required|in:pending,completed,canceled',
-            'total_price' => 'required|numeric',
+            'status' => 'required|string',
         ]);
 
         $order->update($validated);
+        if($request->status==OrderStatus::PROCESSING->value){
+            $order->user->notify( new CommandeNotification($order,'validation_commande'));
+        }else{
+            $order->user->notify( new CommandeNotification($order, 'new_commande'));
+        }
 
         return redirect()->route('orders.show', $order->id)->with('success', 'Commande mise à jour avec succès.');
     }
@@ -229,5 +312,20 @@ class OrderController extends Controller
         $order->delete();
 
         return redirect()->route('orders.index')->with('success', 'Commande supprimée avec succès.');
+    }
+
+    public function cancelledOrder(Request $request, $id)
+    {
+        $request->validate([
+            'cancelled_reason'=>'string'
+        ]);
+
+        $order = Order::findOrFail($id);
+        $order->status=OrderStatus::from('canceled')->value;
+        if($request->has('cancelled_reason')){
+            $order->cancelled_reason = $request->cancelled_reason;
+        }
+        $order->save();
+        return redirect()->route('order.liste')->with('success', 'Commande annulée avec succès.');
     }
 }

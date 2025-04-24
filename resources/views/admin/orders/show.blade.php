@@ -7,8 +7,8 @@
         <div>
             <h2 class="text-xl sm:text-2xl font-bold text-gray-800 flex items-center">
                 Commande #{{ $order->id }}
-                <span class="ml-3 px-3 py-1 text-xs font-semibold rounded-full {{ $order->status->getColor() }}">
-                    {{ $order->status }}
+                <span class="ml-3 px-3 py-1 text-xs font-semibold rounded-full bg-{{ $order->status->getColor() }}-200">
+                    {{ $order->status->label() }}
                 </span>
             </h2>
             <p class="text-sm text-gray-500 mt-1">Créée le {{ $order->created_at->format('d/m/Y à H:i') }}</p>
@@ -88,8 +88,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                         <div>
-                            <p class="text-xs text-gray-500">Client depuis</p>
-                            <p class="text-gray-800">{{ $order->user->created_at->format('d/m/Y') }}</p>
+                            <p class="text-xs text-gray-500">Client depuis le</p>
+                            <p class="text-gray-800">{{\Carbon\Carbon::parse($order->user->created_at)->locale('fr')->isoFormat('LL à HH:mm') }}</p>
                         </div>
                     </div>
 
@@ -122,15 +122,15 @@
                     <!-- Date de commande -->
                     <div class="p-3 bg-gray-50 rounded-lg">
                         <p class="text-xs text-gray-500">Date de commande</p>
-                        <p class="text-gray-800 font-medium">{{ $order->created_at->format('d/m/Y H:i') }}</p>
+                        <p class="text-gray-800 font-medium">{{ \Carbon\Carbon::parse($order->created_at)->locale('fr')->isoFormat('LL à HH:mm') }}</p>
                     </div>
 
                     <!-- Statut -->
                     <div class="p-3 bg-gray-50 rounded-lg">
                         <p class="text-xs text-gray-500">Statut</p>
                         <p class="mt-1">
-                            <span class="px-2.5 py-1 text-xs font-semibold rounded-full {{ $order->status->getColor() }}">
-                                {{ $order->status }}
+                            <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-{{ $order->status->getColor() }}-200">
+                                {{ $order->status->label() }}
                             </span>
                         </p>
                     </div>

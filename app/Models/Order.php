@@ -12,7 +12,7 @@ class Order extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'status', 'total_price','payment_method'
+        'user_id', 'status', 'total_price','payment_method','cancelled_reason'
     ];
 
     protected $casts = [

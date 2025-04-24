@@ -28,14 +28,14 @@
             <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
               <div class="carousel-indicators">
                 <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                <button v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image_url)" :key="index" type="button" data-bs-target="#productCarousel" :data-bs-slide-to="index + 1" :aria-label="`Slide ${index + 2}`"></button>
+                <button v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image)" :key="index" type="button" data-bs-target="#productCarousel" :data-bs-slide-to="index + 1" :aria-label="`Slide ${index + 2}`"></button>
               </div>
               
               <div class="carousel-inner rounded shadow">
                 <div class="carousel-item active">
                   <img :src="product?.image_url" class="d-block w-100 product-main-image" :alt="product?.name">
                 </div>
-                <div v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image_url)" :key="index" class="carousel-item">
+                <div v-for="(img, index) in product?.images.filter(item=> item.image_url != product.image)" :key="index" class="carousel-item">
                   <img :src="img.image_url" class="d-block w-100 product-main-image" :alt="`${product?.name} - vue ${index + 1}`">
                 </div>
               </div>
@@ -74,11 +74,8 @@
                 <span class="text-muted">Référence: {{ product?.code }}</span>
                 <div class="d-flex align-items-center mt-2">
                   <div class="product-rating">
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="far fa-star"></i>
+                    <i v-for="i in product.rating" class="fas fa-star"></i>
+                    <i v-for="i in 5-product.rating" class="far fa-star"></i>
                   </div>
                   <span class="ms-2 text-muted">({{ product?.reviews?.length || 0 }} avis)</span>
                 </div>
@@ -182,9 +179,12 @@
                   <button :data-product-id="product.id" :class="{'btn btn-outline-secondary btn-lg toggle-wishlist-btn':true,'in-wishlist':product.is_favorite}">
                     <i :class="product.is_favorite ? 'fas fa-heart' : 'far fa-heart'"></i>
                   </button>
-                  <button @click="shareProduct" class="btn btn-outline-secondary btn-lg">
-                    <i class="fas fa-share-alt"></i>
-                  </button>
+                    <button 
+                      @click="activateReviewsTab" 
+                      class="btn btn-outline-secondary btn-lg"
+                    >
+                      <i class="fas fa-star"></i> Noter
+                    </button>
                 </div>
               </div>
             </div>
@@ -249,7 +249,7 @@
               <div class="row">
                 <div class="col-md-12">
                   <h4 class="mb-3">À propos de ce produit</h4>
-                  <p>{{ product?.details?.about || (product?.description ? product.description.slice(0, 200) + '...' : 'Description non disponible') }}</p>
+                  <p>{{ product?.details?.about || (product?.description.length > 200 ? product.description.slice(0, 200) + '...' : product.description) }}</p>
                   
                   <!-- Extended description (dummy text if none provided) -->
                   <!-- <p v-if="!extendedDescription">
@@ -342,14 +342,11 @@
                   <div class="reviews-summary p-3 border rounded bg-light">
                     <h4 class="mb-3">Note moyenne</h4>
                     <div class="d-flex align-items-center mb-3">
-                      <div class="display-4 me-3 fw-bold">4.0</div>
+                      <div class="display-4 me-3 fw-bold">{{product.rating}}</div>
                       <div>
                         <div class="product-rating fs-4 mb-2">
-                          <i class="fas fa-star"></i>
-                          <i class="fas fa-star"></i>
-                          <i class="fas fa-star"></i>
-                          <i class="fas fa-star"></i>
-                          <i class="far fa-star"></i>
+                          <i v-for="i in product.rating" class="fas fa-star"></i>
+                          <i v-for="i in 5-product.rating" class="far fa-star"></i>
                         </div>
                         <span>Basé sur {{ product?.reviews?.length || 0 }} avis</span>
                       </div>
@@ -357,40 +354,12 @@
                     
                     <!-- Rating breakdown -->
                     <div class="ratings-breakdown">
-                      <div class="d-flex align-items-center mb-2">
-                        <span class="me-2">5 <i class="fas fa-star"></i></span>
-                        <div class="progress flex-grow-1" style="height: 8px;">
-                          <div class="progress-bar bg-primary" role="progressbar" style="width: 60%"></div>
-                        </div>
-                        <span class="ms-2">60%</span>
+                      <div v-for="(percentage, star) in product.review_stats" :key="star" class="d-flex align-items-center mb-2">
+                      <span class="me-2">{{ star.replace('_star', '') }} <i class="fas fa-star"></i></span>
+                      <div class="progress flex-grow-1" style="height: 8px;">
+                        <div class="progress-bar bg-primary" role="progressbar" :style="{ width: `${percentage}%` }"></div>
                       </div>
-                      <div class="d-flex align-items-center mb-2">
-                        <span class="me-2">4 <i class="fas fa-star"></i></span>
-                        <div class="progress flex-grow-1" style="height: 8px;">
-                          <div class="progress-bar bg-primary" role="progressbar" style="width: 25%"></div>
-                        </div>
-                        <span class="ms-2">25%</span>
-                      </div>
-                      <div class="d-flex align-items-center mb-2">
-                        <span class="me-2">3 <i class="fas fa-star"></i></span>
-                        <div class="progress flex-grow-1" style="height: 8px;">
-                          <div class="progress-bar bg-primary" role="progressbar" style="width: 10%"></div>
-                        </div>
-                        <span class="ms-2">10%</span>
-                      </div>
-                      <div class="d-flex align-items-center mb-2">
-                        <span class="me-2">2 <i class="fas fa-star"></i></span>
-                        <div class="progress flex-grow-1" style="height: 8px;">
-                          <div class="progress-bar bg-primary" role="progressbar" style="width: 5%"></div>
-                        </div>
-                        <span class="ms-2">5%</span>
-                      </div>
-                      <div class="d-flex align-items-center">
-                        <span class="me-2">1 <i class="fas fa-star"></i></span>
-                        <div class="progress flex-grow-1" style="height: 8px;">
-                          <div class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div>
-                        </div>
-                        <span class="ms-2">0%</span>
+                      <span class="ms-2">{{ percentage }}%</span>
                       </div>
                     </div>
                   </div>
@@ -417,10 +386,21 @@
                       <div class="d-flex justify-content-between mb-2">
                         <div class="d-flex align-items-center">
                           <div class="avatar me-3">
-                            <img src="/api/placeholder/50/50" class="rounded-circle" alt="Avatar">
+                            <div 
+                              class="avatar-initials px-3 py-3 rounded-circle d-flex text-dark bg-light align-items-center justify-content-center" 
+                              v-if="!review.user?.avatar"
+                            >
+                                {{ (review.user?.fullname || 'Utilisateur').split(' ').map(n => n[0]).join('').toUpperCase() }}
+                            </div>
+                            <img 
+                              v-else 
+                              :src="review.user.avatar" 
+                              class="rounded-circle" 
+                              alt="Avatar"
+                            >
                           </div>
                           <div>
-                            <h5 class="mb-0">{{ review.user_name || 'Utilisateur' }}</h5>
+                            <h5 class="mb-0">{{ review.user?.fullname || 'Utilisateur' }}</h5>
                             <div class="product-rating">
                               <template v-for="n in 5" :key="n">
                                 <i :class="n <= review.rating ? 'fas fa-star' : 'far fa-star'"></i>
@@ -437,7 +417,9 @@
                   <!-- Write Review Form -->
                   <div class="write-review mt-4 p-3 border rounded">
                     <h4 class="mb-3">Écrire un avis</h4>
-                    <form @submit.prevent="submitReview">
+                    <form @submit.prevent="submitReview" id="form" >
+                      <input type="hidden" name="rating" id="rating">
+                      <input type="hidden" name="product_id" :value="product.id">
                       <div class="mb-3">
                         <label>Votre note:</label>
                         <div class="rating-selector d-flex align-items-center">
@@ -462,16 +444,18 @@
                           v-model="reviewComment"
                           rows="3" 
                           placeholder="Partagez votre expérience avec ce produit..."
+                          name="comment"
                         ></textarea>
                       </div>
                       
-                      <button 
+                        <button 
                         type="submit" 
-                        class="btn btn-primary"
-                        :disabled="!isLoggedIn || reviewRating === 0"
-                      >
+                        class="btn btn-primary d-flex align-items-center"
+                        :disabled="!isLoggedIn || reviewRating === 0 || isloading"
+                        >
+                        <span v-if="isloading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                         Soumettre l'avis
-                      </button>
+                        </button>
                       
                       <div v-if="!isLoggedIn" class="alert alert-warning mt-3">
                         <i class="fas fa-info-circle me-2"></i>
@@ -489,32 +473,33 @@
         <!-- Related Products Section -->
         <div v-if="product.similaires.length > 0" class="related-products mb-5">
           <h3 class="section-title mb-4">Produits similaires</h3>
-          <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 " style="overflow-x: auto;">
-            <!-- Placeholder related products -->
-            <div v-for="(item,n) in product.similaires" :key="n" class="col">
-              <div class="card h-100 product-card shadow-sm">
-                <img 
-                  @click="gotoDetail(item.slug)"
-                  :src="item.image_url" 
-                  alt="Produit similaire" 
-                  class="card-img-top cursor-pointer object-fit-fill"
-                >
-                <div class="card-body">
-                  <h5 class="card-title">{{ item.name }}</h5>
-                  <div class="d-flex justify-content-between align-items-center">
-                    <div class="price">
-                      <strong class="text-primary">{{ item.price}} fcfa</strong>
+          <div class="products-scroll-container">
+            <div class="products-row">
+              <div v-for="(item,n) in product.similaires" :key="n" class="product-col">
+                <div class="card h-100 product-card shadow-sm">
+                  <img
+                    @click="gotoDetail(item.slug)"
+                    :src="item.image_url"
+                    alt="Produit similaire"
+                    class="card-img-top cursor-pointer object-fit-fill"
+                  >
+                  <div class="card-body">
+                    <h5 class="card-title">{{ item.name }}</h5>
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div class="price">
+                        <strong class="text-primary">{{ item.price}} fcfa</strong>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div class="card-footer bg-transparent">
-                  <div class="d-flex justify-content-between">
-                    <a href="javascript:;" @click="gotoDetail(item.slug)" class="btn btn-sm btn-outline-primary">
-                      <i class="fas fa-shopping-bag me-1"></i><span class="d-lg-inline d-md-none d-sm-inline">Ajouter au panier</span>
-                    </a>
-                    <button :data-product-id="item.id" :class="{'btn btn-sm btn-outline-secondary toggle-wishlist-btn':true,'in-wishlist':item.is_favorite}">
-                      <i :class=" {'me-1':true, 'fas fa-heart': item.is_favorite , 'far fa-heart' : !item.is_favorite} "></i><span class="d-lg-inline d-md-none d-sm-inline">Favoris</span>
-                    </button>
+                  <div class="card-footer bg-transparent">
+                    <div class="d-flex justify-content-between">
+                      <a href="javascript:;" @click="gotoDetail(item.slug)" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-shopping-bag me-1"></i><span class="d-lg-inline d-md-none d-sm-inline">Ajouter au panier</span>
+                      </a>
+                      <button :data-product-id="item.id" :class="{'btn btn-sm btn-outline-secondary toggle-wishlist-btn':true,'in-wishlist':item.is_favorite}">
+                        <i :class=" {'me-1':true, 'fas fa-heart': item.is_favorite , 'far fa-heart' : !item.is_favorite} "></i><span class="d-lg-inline d-md-none d-sm-inline">Favoris</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -552,6 +537,7 @@
   let carouselInstance = null;
   const selectedSize = ref('')
   const selectedColor = ref('')
+  const isloading = ref(false);
   
   // Methods
   function setActiveSlide(index) {
@@ -601,12 +587,18 @@
     }
   }
   
-  function shareProduct() {
-    // Implement share functionality
-    console.log(`Sharing product: ${props.product?.name}`)
+  function getRandomColor() {
+      // Génère une couleur aléatoire en format HEX
+      const letters = '0123456789ABCDEF';
+      let color = '#';
+      for (let i = 0; i < 6; i++) {
+          color += letters[Math.floor(Math.random() * 16)];
+      }
+      return color;
   }
   
   function submitReview() {
+    isloading.value = true;
     if (!props.isLoggedIn) {
       requireLogin()
       return
@@ -615,16 +607,45 @@
     if (reviewRating.value === 0) {
       return
     }
+
     
-    console.log('Submitting review:', {
-      product_id: props.product?.id,
+    axios.post('/rewiews/rate-product', {
       rating: reviewRating.value,
-      comment: reviewComment.value
+      comment: reviewComment.value,
+      product_id: props.product.id
     })
-    
+    .then(response => {
+      if (response.data.success) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Avis soumis',
+          text: 'Votre avis a été soumis avec succès.',
+          timer: 1000,
+          showConfirmButton: false
+        }).then(() => {
+        window.location.reload();
+      });
+      } 
+    })
+    .catch(error => {
+      console.error('Error submitting review:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Erreur',
+        text: 'Une erreur est survenue lors de la soumission de votre avis. Veuillez réessayer.',
+        timer: 3000,
+        showConfirmButton: false
+      }).then(() => {
+        window.location.reload();
+      });
+    });
     // Reset form
+    isloading.value=false
     reviewRating.value = 0
     reviewComment.value = ''
+  }
+  function activateReviewsTab(){
+    $('#reviews-tab').click();
   }
   
   function getRatingText() {
@@ -675,10 +696,55 @@
   }, { deep: true })
   </script>
   
-  <style scoped>
-  /* Banner Area Styles */
+  <style scoped>.products-scroll-container {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; /* Pour un défilement fluide sur iOS */
+  scrollbar-width: thin; /* Pour Firefox */
+  padding-bottom: 10px; /* Espace pour la scrollbar */
+}
 
-  /* Styles pour les options de produit */
+/* Masquer la scrollbar sur Chrome/Safari tout en gardant la fonctionnalité */
+.products-scroll-container::-webkit-scrollbar {
+  height: 6px;
+}
+
+.products-scroll-container::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.products-scroll-container::-webkit-scrollbar-track {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Rangée de produits */
+.products-row {
+  display: flex;
+  flex-wrap: nowrap; /* Empêche le retour à la ligne */
+  gap: 1rem; /* Espace entre les produits */
+  padding: 4px; /* Espace pour éviter que le shadow soit coupé */
+}
+
+/* Colonnes de produits */
+.product-col {
+  flex: 0 0 auto; /* Ne pas grandir, ne pas rétrécir, taille automatique */
+  width: 280px; /* Largeur fixe pour chaque produit */
+}
+
+/* Adaptations responsives */
+@media (max-width: 576px) {
+  .product-col {
+    width: 80%; /* Plus petit sur mobile */
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  .product-col {
+    width: 250px; /* Taille moyenne sur tablette */
+  }
+}
 .size-options .btn {
   min-width: 45px;
   height: 45px;

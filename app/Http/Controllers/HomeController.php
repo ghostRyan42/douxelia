@@ -39,6 +39,10 @@ class HomeController extends Controller
             ->latest()
             ->take(4)
             ->get();
+
+        foreach ($newArrivals as $product) {
+            $product->active_promotion = !empty($product->activePromotion());
+        }
         
         $featuredProducts = Product::where('status', 'active')
             ->where('product_status', Product_status::FEATURED->value)
