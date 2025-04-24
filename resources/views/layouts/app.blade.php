@@ -44,7 +44,7 @@
     @endif
     <div id="app">
         @if(Auth::check())
-            <header-component-2 :is-loged-in="{{ json_encode(true) }}"></header-component-2>
+            <header-component-2 :notifications="{{ json_encode(Auth::user()->unreadNotifications) }}" :is-loged-in="{{ json_encode(true) }}"></header-component-2>
         @else
             <header-component-2></header-component-2>
         @endif
@@ -177,7 +177,7 @@
     });
 </script>
 <script>
-    const preloaderOptions = {
+        const preloaderOptions = {
             fadeOutTime: 500,  // en ms
             minDisplayTime: 800  //  en ms
         };
@@ -200,6 +200,88 @@
                 }, preloaderOptions.fadeOutTime);
             }
         }
+
+        function handleNotificationClick(e, id, url) {
+        if (e.target.closest('.mark-as-read')) {
+          e.stopPropagation();
+          return;
+        }
+        
+        const notificationElement = document.querySelector(`.notification-item[data-id="${id}"]`);
+        if (notificationElement && notificationElement.classList.contains('unread')) {
+          markNotificationAsRead(id);
+        }
+        
+        if (url && url !== '#') {
+          window.location.href = url;
+        }
+      }
+      
+
+      /**
+       * Marquer une notification comme lue
+       * @param {string|number} id - ID de la notification
+       */
+      function markNotificationAsRead(id) {
+        let url = "{{ route('notifications.markasread',[':id']) }}";
+        url = url.replace(':id', id);
+        axios.post(url)
+          .then(response => {
+            updateNotificationUI(id);
+          })
+          .catch(error => {
+            console.error('Erreur lors du marquage de la notification comme lue:', error);
+            notifyError('Erreur lors du marquage de la notification comme lue');
+          });
+      }
+
+      /**
+       * Marquer toutes les notifications comme lues
+       */
+      function markAllNotificationsAsRead() {
+        axios.post("{{ route('notifications.mark-all-asread') }}")
+            .then(response => {
+            window.location.reload();
+            })
+            .catch(error => {
+            console.error('Erreur lors du marquage de toutes les notifications comme lues:', error);
+            notifyError('Erreur lors du marquage de toutes les notifications comme lues');
+            });
+      }
+
+      function loadNotifications() {
+        $('#cartOffcanvasLabel').text('Mes Notifications');
+        $('#cart-content').html(initialCartContent);
+        axios.get("{{ route('notifications.getall') }}")
+            .then(response => {
+                if (response.data) {
+                    $('#cart-content').html(response.data);
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du chargement du panier:', error);
+                $('#cart-content').html(`
+                    <div class="p-4 text-center">
+                        <i class="fas fa-exclamation-circle text-danger fa-3x mb-3"></i>
+                        <p>Impossible de charger votre panier. Veuillez réessayer.</p>
+                        <button class="btn btn-outline-primary mt-2" onclick="loadCartContent()">
+                            <i class="fas fa-sync-alt me-2"></i>Réessayer
+                        </button>
+                    </div>
+                `);
+            });
+        }
+
+        function notifyError(msg) {
+            Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'error',
+            title: msg,
+            showConfirmButton: false,
+            timer: 3000
+            });
+        }
         
         // Attendre que la page soit complètement chargée
         window.addEventListener('load', function() {
@@ -212,16 +294,29 @@
         document.addEventListener('DOMContentLoaded', function() {
 
             $('select').niceSelect();
-            
-            // Appliquer la couleur au loader
-            // const bouncyLoader = document.getElementById('bouncy-loader');
-            // if (bouncyLoader) {
-            //     bouncyLoader.setAttribute('color', primaryColor);
-            // }
 
             $('#wishlistOffcanvas').on('hidden.bs.offcanvas', function () {
                 $('#cart-content').html(initialCartContent);
             });
+
+            $(document).on('click','.notification-item', function(e){
+                if($(this).hasClass('unread')){
+                    const id =$(this).data('id')
+                    markNotificationAsRead(id)
+                }
+            })
+
+            $(document).on('click','.mark-all-notifs-as-read', function(e){
+                alert('ok')
+                markAllNotificationsAsRead()
+            })
+
+            $(document).on('click','#voirNotifs', function(e){
+                e.preventDefault()
+                const cartOffcanvas = new bootstrap.Offcanvas($('#cartOffcanvas').width('600px'));
+                cartOffcanvas.show();
+                loadNotifications()
+            })
 
             $('.toggle-wishlist-btn').on('click', function(e) {
                 e.preventDefault();
@@ -251,6 +346,75 @@
                 cartOffcanvas.show();
             });
         });
+
+        function updateNotificationUI(id) {
+        const notificationItems = document.querySelectorAll(`.notification-item[data-id="${id}"]`);
+        notificationItems.forEach(item => {
+          // Supprimer la classe unread
+          item.classList.remove('unread', 'bg-light');
+          
+          // Supprimer le point de notification
+          const dot = item.querySelector('.position-absolute');
+          if (dot) dot.remove();
+          
+          // Mettre à jour l'icône
+          const icon = item.querySelector('.notification-icon');
+          if (icon) {
+            icon.classList.remove('bg-primary', 'text-white');
+            icon.classList.add('bg-light', 'text-secondary');
+          }
+          
+          // Mettre à jour le titre
+          const title = item.querySelector('.notification-title');
+          if (title) title.classList.remove('fw-bold');
+          
+          // Supprimer le bouton "Marquer comme lu"
+          const button = item.querySelector('.mark-as-read');
+          if (button) button.remove();
+        });
+        
+        // Mettre à jour les compteurs
+        const unreadCountElement = document.querySelector('.unread-count');
+        const readCountElement = document.querySelector('.read-count');
+        
+        if (unreadCountElement && readCountElement) {
+          const unreadCount = parseInt(unreadCountElement.textContent) - 1;
+          const readCount = parseInt(readCountElement.textContent) + 1;
+          
+          unreadCountElement.textContent = unreadCount;
+          readCountElement.textContent = readCount;
+          
+          // Si la liste des non lus est maintenant vide, afficher un message
+          if (unreadCount === 0) {
+            const unreadList = document.querySelector('.unread-list');
+            if (unreadList) {
+              unreadList.innerHTML = `
+                <div class="text-center p-4 text-muted">
+                  <i class="fas fa-check-circle mb-2"></i>
+                  <p class="mb-0">Aucune notification non lue</p>
+                </div>
+              `;
+            }
+          }
+        }
+        
+        // Déplacer la notification vers la liste des lus si nécessaire
+        const unreadTab = document.getElementById('unread-tab');
+        const readTab = document.getElementById('read-tab');
+        
+        // Si on est dans l'onglet des non lus, masquer cette notification
+        if (unreadTab && unreadTab.classList.contains('active')) {
+          const unreadItem = document.querySelector(`.unread-list .notification-item[data-id="${id}"]`);
+          if (unreadItem) {
+            // Effet de transition avant de supprimer
+            unreadItem.style.transition = 'opacity 0.3s';
+            unreadItem.style.opacity = '0';
+            setTimeout(() => {
+              unreadItem.remove();
+            }, 300);
+          }
+        }
+      }
 
         function requireLogin() {
             Swal.fire({

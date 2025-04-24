@@ -79,7 +79,7 @@
                 <div class="md:col-span-2">
                     <div class="relative flex items-center">
                         <div class="flex items-center h-5">
-                            <input type="checkbox" name="is_active" id="is_active" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded" {{ old('is_active', $promotion->is_active) ? 'checked' : '' }}>
+                            <input type="checkbox" value="1" name="is_active" id="is_active" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded" {{ old('is_active', $promotion->is_active) ? 'checked' : '' }}>
                         </div>
                         <div class="ml-3  text-sm">
                             <label for="is_active" class="fs-5 text-gray-700">Activer la promotion</label>
@@ -105,6 +105,99 @@
                 </div>
             </div>
 
+            <!-- Nouvelle section: Gestion des produits liés à la promotion -->
+            <div class="mt-8 pt-6 border-t border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-purple-500" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M11 17a1 1 0 001.447.894l4-2A1 1 0 0017 15V9.236a1 1 0 00-1.447-.894l-4 2a1 1 0 00-.553.894V17zM15.211 6.276a1 1 0 000-1.788l-4.764-2.382a1 1 0 00-.894 0L4.789 4.488a1 1 0 000 1.788l4.764 2.382a1 1 0 00.894 0l4.764-2.382zM4.447 8.342A1 1 0 003 9.236V15a1 1 0 00.553.894l4 2A1 1 0 009 17v-5.764a1 1 0 00-.553-.894l-4-2z" />
+                    </svg>
+                    Produits associés à cette promotion
+                </h3>
+
+                <!-- Liste des produits associés -->
+                <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-sm font-medium text-gray-700">{{ $promotion->products->count() }} produits associés</h4>
+                        
+                        <!-- Bouton pour ouvrir la modal d'ajout de produits -->
+                        <button type="button" id="openProductModal" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
+                            <svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                            </svg>
+                            Ajouter des produits
+                        </button>
+                    </div>
+
+                    @if($promotion->products->count() > 0)
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom du Produit</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix Original</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix Promo</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    @foreach($promotion->products as $product)
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                @if($product->image_url)
+                                                    <img src="{{ $product->image_url}}" alt="{{ $product->nom }}" class="h-10 w-10 rounded-md object-cover">
+                                                @else
+                                                    <div class="h-10 w-10 rounded-md bg-gray-200 flex items-center justify-center">
+                                                        <svg class="h-6 w-6 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                        </svg>
+                                                    </div>
+                                                @endif
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium text-gray-900">{{ $product->name }}</div>
+                                                <div class="text-sm text-gray-500">{{ $product->code }}</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900">{{ number_format($product->price, 2, ',', ' ') }} fcfa</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium text-green-600">
+                                                    {{ number_format($product->price - ($product->price * $promotion->reduction_percent / 100), 2, ',', ' ') }} fcfa
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                <button type="button" 
+                                                        class="remove-product text-red-600 hover:text-red-900"
+                                                        data-product-id="{{ $product->id }}"
+                                                        data-product-name="{{ $product->nom }}">
+                                                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                        <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <div class="bg-white py-6 px-4 text-center border border-gray-200 rounded-md">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                            </svg>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900">Aucun produit associé</h3>
+                            <p class="mt-1 text-sm text-gray-500">Ajoutez des produits pour appliquer cette promotion.</p>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Champ caché pour stocker les IDs des produits à supprimer -->
+                <input type="hidden" name="products_to_remove" id="products_to_remove" value="">
+                <!-- Champ caché pour stocker les IDs des produits à ajouter -->
+                <input type="hidden" name="products_to_add" id="products_to_add" value="">
+            </div>
+
             <!-- Actions -->
             <div class="flex flex-col sm:flex-row justify-end gap-3 pt-6 mt-6 border-t border-gray-200">
                 <a href="{{ route('promotions.index') }}" class="py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:order-1 text-center">
@@ -119,8 +212,8 @@
 </div>
 
 <script>
-    // Simple script pour mettre à jour l'aperçu en temps réel
     document.addEventListener('DOMContentLoaded', function() {
+        // Code existant pour l'aperçu en temps réel
         const percentInput = document.getElementById('reduction_percent');
         const percentDisplay = document.getElementById('display_percent');
         const dateStartInput = document.getElementById('date_start');
@@ -148,6 +241,241 @@
         
         dateStartInput.addEventListener('change', updateDateRange);
         dateEndInput.addEventListener('change', updateDateRange);
-    });
+
+        // Variables pour le suivi des produits à ajouter/supprimer
+        let productsToRemove = [];
+        let productsToAdd = [];
+        
+        // Gestion des inputs cachés
+        const productsToRemoveInput = document.getElementById('products_to_remove');
+        const productsToAddInput = document.getElementById('products_to_add');
+        
+        // Remplacer le modal d'ajout par SweetAlert
+        document.getElementById('openProductModal').addEventListener('click', function() {
+            showProductSelectionModal();
+        });
+        
+        // Gérer les clics sur les boutons de suppression de produits
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.remove-product')) {
+                const button = e.target.closest('.remove-product');
+                const productId = button.getAttribute('data-product-id');
+                const productName = button.getAttribute('data-product-name');
+                
+                Swal.fire({
+                    title: 'Retirer le produit',
+                    html: `Êtes-vous sûr de vouloir retirer <strong>${productName}</strong> de cette promotion?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Retirer',
+                    cancelButtonText: 'Annuler'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Ajouter le produit à la liste des produits à supprimer
+                        productsToRemove.push(productId);
+                        productsToRemoveInput.value = JSON.stringify(productsToRemove);
+                        
+                        // Cacher visuellement la ligne
+                        const row = button.closest('tr');
+                        row.style.display = 'none';
+                        
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: 'Produit retiré de la promotion, mettre à jour pour sauvegarder',
+                            showConfirmButton: false,
+                            timer: 3500
+                        });
+                    }
+                });
+            }
+        });
+        
+        // Fonction pour afficher le modal de sélection des produits
+        function showProductSelectionModal() {
+            Swal.fire({
+                title: 'Ajouter des produits à la promotion',
+                html: createProductSelectionHTML(),
+                width: '80%',
+                showCancelButton: true,
+                showConfirmButton: true,
+                confirmButtonText: 'Ajouter à la promotion',
+                cancelButtonText: 'Annuler',
+                didOpen: () => {
+                    loadAvailableProducts();
+                    
+                    // Gestionnaire de recherche
+                    document.getElementById('swal-product-search').addEventListener('input', function() {
+                        const searchTerm = this.value.toLowerCase();
+                        filterProducts(searchTerm);
+                    });
+                    
+                    // Gestionnaire pour "Tout sélectionner"
+                    document.getElementById('swal-select-all').addEventListener('change', function() {
+                        const checkboxes = document.querySelectorAll('#swal-available-products input[type="checkbox"]');
+                        checkboxes.forEach(checkbox => {
+                            checkbox.checked = this.checked;
+                        });
+                        updateSelectedCount();
+                    });
+                },
+                preConfirm: () => {
+                    const selectedCheckboxes = document.querySelectorAll('#swal-available-products input[type="checkbox"]:checked');
+                    const selectedProductIds = Array.from(selectedCheckboxes).map(checkbox => checkbox.value);
+                    
+                    if (selectedProductIds.length === 0) {
+                        Swal.showValidationMessage('Veuillez sélectionner au moins un produit');
+                        return false;
+                    }
+                    
+                    return selectedProductIds;
+                }
+            }).then((result) => {
+                if (result.isConfirmed && result.value) {
+                    const selectedProductIds = result.value;
+                    productsToAdd = [...productsToAdd, ...selectedProductIds];
+                    productsToAddInput.value = JSON.stringify(productsToAdd);
+                    
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: `${selectedProductIds.length} produit(s) ajouté(s) à la promotion`,
+                        text: 'Enregistrez les modifications pour les voir apparaître',
+                        showConfirmButton: false,
+                        timer: 3000
+                    });
+                }
+            });
+        }
+        
+        // Créer le HTML pour le modal de sélection des produits
+        function createProductSelectionHTML() {
+            return `
+                <div class="mb-4">
+                    <input type="text" id="swal-product-search" class="block w-full px-4 py-2 border border-gray-300 rounded-md" placeholder="Rechercher un produit...">
+                </div>
+                <div class="overflow-x-auto" style="max-height: 400px; overflow-y: auto;">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50 sticky top-0">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                    <input type="checkbox" id="swal-select-all" class="rounded">
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Produit</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Catégorie</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Prix</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody id="swal-available-products" class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
+                                    Chargement des produits...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-4 text-sm text-gray-500">
+                    <span id="swal-selected-count">0</span> produits sélectionnés
+                </div>
+            `;
+        }
+        
+        // Fonction pour charger les produits disponibles
+        function loadAvailableProducts() {
+            // En situation réelle, vous feriez un appel AJAX ici
+            // Utilisation de la variable $allProducts qui est censée être disponible
+            const availableProductsContainer = document.getElementById('swal-available-products');
+            availableProductsContainer.innerHTML = '';
+            
+            const allProducts = @json($allProducts);
+            const productsData = allProducts ?? [];
+            if (productsData.length === 0) {
+                availableProductsContainer.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
+                            Aucun produit disponible à ajouter
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            productsData.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <input type="checkbox" value="${product.id}" class="product-checkbox rounded" ${productsToAdd.includes(product.id.toString()) ? 'checked' : ''}>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap" data-product-name="${product.name}" data-product-ref="${product.code}">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10">
+                                ${product.image_url ? 
+                                    `<img class="h-10 w-10 rounded-md object-cover" src="${product.image_url}" alt="${product.name}">` : 
+                                    `<div class="h-10 w-10 rounded-md bg-gray-200 flex items-center justify-center">
+                                        <svg class="h-6 w-6 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>`
+                                }
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${product.name}</div>
+                                <div class="text-sm text-gray-500">Réf: ${product.code}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${product.category.name || 'Non catégorisé'}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${product.price} fcfa</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.stock > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${product.stock > 0 ? `${product.stock} en stock` : 'Épuisé'}
+                        </span>
+                    </td>
+                `;
+                availableProductsContainer.appendChild(row);
+                
+                // Ajouter l'écouteur d'événements pour mettre à jour le compteur
+                const checkbox = row.querySelector('.product-checkbox');
+                checkbox.addEventListener('change', updateSelectedCount);
+            });
+        }
+        
+        // Fonction pour filtrer les produits
+        function filterProducts(searchTerm) {
+            const rows = document.querySelectorAll('#swal-available-products tr');
+            
+            rows.forEach(row => {
+                const productName = row.querySelector('[data-product-name]')?.getAttribute('data-product-name')?.toLowerCase() || '';
+                const productRef = row.querySelector('[data-product-ref]')?.getAttribute('data-product-ref')?.toLowerCase() || '';
+                
+                if (!productName && !productRef) return; // Skip header or empty rows
+                
+                if (productName.includes(searchTerm) || productRef.includes(searchTerm)) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+        
+        // Fonction pour mettre à jour le compteur de produits sélectionnés
+        function updateSelectedCount() {
+            const selectedCheckboxes = document.querySelectorAll('#swal-available-products input[type="checkbox"]:checked');
+            const countElement = document.getElementById('swal-selected-count');
+            if (countElement) {
+                countElement.textContent = selectedCheckboxes.length;
+            }
+        }
+});
 </script>
 @endsection

@@ -1,6 +1,6 @@
 <template>
   <header class="bg-white">
-    <nav class="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8" aria-label="Global">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-2" aria-label="Global">
       <div class="flex lg:flex-1">
         <a href="/home" class="-m-1.5 p-1.5 flex">
           <img class="h-12 w-auto" src="/assets/logo/logo_douxelia.png" alt="" />
@@ -257,13 +257,102 @@
         <a href="#" class="text-sm/6 font-semibold text-gray-900">Nouveautés</a>
         <a href="#" class="text-sm/6 font-semibold text-gray-900">Contacts</a>
       </PopoverGroup>
-      <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:gap-4">
+      <div class="hidden lg:flex lg:flex-1 w-full lg:justify-end lg:items-center lg:gap-2 px-3">
         <!-- Cart component with notification badge -->
-        <div v-if="isLogedIn" class="cart-container d-flex align-item-center justify-content-center mr-4">
-          <CartNotificationBadge :count="cartItemsCount" color="#ff6b00" />
+        <div class="relative flex items-center">
+          <div v-if="isLogedIn">
+            <button 
+              @click="toggleNotifications" 
+              class="relative focus:outline-none" 
+              aria-label="Notifications"
+            >
+              <BellIcon class="size-6 text-secondary" aria-hidden="true" />
+              <!-- Badge de notification si notifications non lues -->
+              <span 
+                v-if="unreadCount > 0" 
+                class="absolute -top-1 -right-1 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-500 rounded-full"
+              >
+                {{ unreadCount > 9 ? '9+' : unreadCount }}
+              </span>
+            </button>
+
+            <!-- Popup de notifications -->
+            <transition
+              enter-active-class="transition ease-out duration-200"
+              enter-from-class="opacity-0 scale-95"
+              enter-to-class="opacity-100 scale-100"
+              leave-active-class="transition ease-in duration-150"
+              leave-from-class="opacity-100 scale-100"
+              leave-to-class="opacity-0 scale-95"
+            >
+              <div 
+                v-if="showNotifications" 
+                class="absolute right-0 mt-2 w-80 bg-white rounded-md shadow-lg overflow-hidden z-50 border border-gray-200"
+                style="max-height: 400px;"
+              >
+                <div class="py-2 px-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center sticky top-0">
+                  <h3 class="text-sm fs-5 text-gray-700">Notifications</h3>
+                  <div class="flex items-center">
+                    <button 
+                      v-if="unreadCount > 0" 
+                      @click="markAllAsRead" 
+                      class="text-xs fs-6 text-primary hover:text-primary-dark mark-all-notifs-as-read"
+                    >
+                      Tout marquer comme lu
+                    </button>
+                  </div>
+                </div>
+
+                <div class="overflow-y-auto" style="max-height: 350px;">
+                  <div v-if="notifications.length === 0" class="py-6 px-4 text-center text-gray-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <p>Aucune notification</p>
+                  </div>
+
+                  <div v-else>
+                    <a 
+                      v-for="(notification, index) in notificationsList" 
+                      :key="index"
+                      :href="notification.data.type.includes('commande') ? notification.data.url + `?notifId=${notification.id}`  : notification.data.url || '#'"
+                      @click="markAsRead(notification)"
+                      class="block px-4 py-3 hover:bg-gray-50 transition-colors notification-item duration-150 border-b border-gray-100 last:border-0"
+                      :class="{'bg-blue-50 unread': !notification.read_at}"
+                      :data-id="notification.id"
+                    >
+                      <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                          <div :class="['flex items-center justify-center h-8 w-8 rounded-full', getNotificationIconClass(notification)]">
+                            <component :is="getNotificationIcon(notification)" class="h-4 w-4 text-white" />
+                          </div>
+                        </div>
+                        <div class="ml-3 flex-1">
+                          <p class="text-sm font-medium text-black">{{notification.data.titre  ?? 'Sans titre'}}</p>
+                          <p class="text-xs text-gray-500 mt-1" v-if="notification.data.message" v-html="notification.data.message"></p>
+                          <p class="text-xs text-gray-400 mt-1">{{ formatTimeAgo(notification.created_at) }}</p>
+                        </div>
+                        <div v-if="!notification.read_at" class="flex-shrink-0 ml-2">
+                          <div class="h-2 w-2 bg-primary rounded-full"></div>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+                </div>
+
+                <div v-if="notifications.length > 0" class="py-2 px-3 bg-gray-50 border-t border-gray-200 text-center">
+                  <a href="javascript:;" id="voirNotifs" class="text-xs text-primary hover:text-primary-dark font-medium">
+                    Voir toutes les notifications
+                  </a>
+                </div>
+              </div>
+            </transition>
+          </div>
+          <div v-if="isLogedIn" class="cart-container d-flex align-item-center justify-content-center mr-4">
+            <CartNotificationBadge :count="cartItemsCount" class="" color="#ff6b00" />
+          </div>
         </div>
-        
-        <a href="" @click.prevent="logout()" v-if="isLogedIn" class="text-sm/6 font-semibold py-2 px-4 rounded-full bg-primary cursor-pointer text-white">
+        <a href="" @click.prevent="logout()" v-if="isLogedIn" class="text-sm/6 d-inline font-semibold py-2 px-4 rounded-full bg-primary cursor-pointer text-white">
           <i class="fas fa-sign-out mr-1"></i> Déconnexion
         </a>
         <a href="/login" v-else class="text-sm/6 font-semibold py-2 px-4 rounded-full bg-primary text-white">
@@ -648,7 +737,7 @@ header {
 </style>
 
 <script setup>
-import { onMounted, ref, onUnmounted, watch } from 'vue'
+import { onMounted, ref, onUnmounted, watch, computed } from 'vue'
 import {
   Dialog,
   DialogPanel,
@@ -671,7 +760,7 @@ import {
   HeartIcon,
   MagnifyingGlassIcon,
 } from '@heroicons/vue/24/outline'
-import { ChevronDownIcon, PhoneIcon, PlayCircleIcon } from '@heroicons/vue/20/solid'
+import { ChevronDownIcon, BellIcon } from '@heroicons/vue/20/solid'
 import axios from 'axios'
 import CartNotificationBadge from './CartNotificationBadge.vue'
 
@@ -679,7 +768,7 @@ const products = [
   { name: 'Nouveautés', description: 'Découvrez nos derniers produits', href: '#', icon: FingerPrintIcon },
   { name: 'Favoris', description: 'Retrouvez vos produits préférés', href: '#', icon: HeartIcon },
   { name: 'Panier', description: 'Consultez votre panier d\'achats', href: '#', icon: ShoppingCartIcon },
-  { name: 'Commandes', description: 'Suivez vos commandes en cours', href: '#', icon: ArchiveBoxIcon },
+  { name: 'Commandes', description: 'Suivez vos commandes en cours', href: '/order/list', icon: ArchiveBoxIcon },
 ]
 const callsToAction = []
 
@@ -693,6 +782,7 @@ const searchTimeout = ref(null)
 const productResults= ref([])
 const categoryResults= ref([])
 const commentResults= ref([])
+const showNotifications = ref(false);
 
 // Handle search input
 watch(searchQuery, (newQuery) => {
@@ -711,6 +801,27 @@ watch(searchQuery, (newQuery) => {
   }
 })
 
+const unreadCount = computed(() => {
+  return props.notifications.length;
+});
+
+const notificationsList = computed(() => {
+  return props.notifications;
+});
+
+const handleClickOutside = (event) => {
+  if (showNotifications.value) {
+    const notificationElement = event.target.closest('.notification-component');
+    const notificationButton = event.target.closest('[aria-label="Notifications"]');
+    if (!notificationElement && !notificationButton) {
+      showNotifications.value = false;
+    }
+  }
+};
+
+const toggleNotifications = () => {
+  showNotifications.value = !showNotifications.value;
+};
 // Fetch search results from API
 const fetchSearchResults = async (query) => {
   try {
@@ -788,6 +899,10 @@ const props = defineProps({
     type: Boolean,
     required: true,
     default: false
+  },
+  notifications:{
+    type:Array,
+    default:[]
   }
 })
 
@@ -809,6 +924,73 @@ const closeMobileMenu = () => {
   showMobilePreview.value = false
 }
 
+const getNotificationIcon = (notification) => {
+  const type = notification.data?.type || 'default';
+
+  if (type.includes('commande')) {
+    return ArchiveBoxIcon;
+  } else if (type.includes('payment')) {
+    return CreditCardIcon;
+  } else if (type.includes('cart')) {
+    return ShoppingCartIcon;
+  } else if (type.includes('wishlist')) {
+    return HeartIcon;
+  } else if (type.includes('user')) {
+    return UserIcon;
+  } else {
+    return BellIcon;
+  }
+};
+
+const formatTimeAgo = (dateString) => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInSeconds = Math.floor((now - date) / 1000);
+  
+  if (diffInSeconds < 60) {
+    return 'à l\'instant';
+  }
+  
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  if (diffInMinutes < 60) {
+    return `il y a ${diffInMinutes} min${diffInMinutes > 1 ? 's' : ''}`;
+  }
+  
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  if (diffInHours < 24) {
+    return `il y a ${diffInHours} heure${diffInHours > 1 ? 's' : ''}`;
+  }
+  
+  const diffInDays = Math.floor(diffInHours / 24);
+  if (diffInDays < 7) {
+    return `il y a ${diffInDays} jour${diffInDays > 1 ? 's' : ''}`;
+  }
+  
+  // Format date comme "10 avr."
+  const options = { day: 'numeric', month: 'short' };
+  return date.toLocaleDateString('fr-FR', options);
+};
+
+// Obtenir la classe d'icône appropriée selon le type de notification
+const getNotificationIconClass = (notification) => {
+  const type = notification.data?.type || 'default';
+  
+  switch (type) {
+    case 'commande':
+      return 'bg-purple-500';
+    case 'payment':
+      return 'bg-green-500';
+    case 'cart':
+      return 'bg-blue-500';
+    case 'wishlist':
+      return 'bg-red-500';
+    case 'user':
+      return 'bg-yellow-500';
+    default:
+      return 'bg-primary';
+  }
+};
+
 onMounted(() => {
   fetchCartItems()
   window.$emitter?.on('cart:updated', (count) => {
@@ -828,6 +1010,7 @@ onMounted(() => {
     if (searchContainer && !searchContainer.contains(e.target)) {
       showPreview.value = false
     }
+    handleClickOutside(e);
   })
 })
 

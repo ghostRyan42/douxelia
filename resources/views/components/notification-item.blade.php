@@ -44,7 +44,7 @@
                     {{ \Carbon\Carbon::parse($notification->created_at)->locale('fr')->diffForHumans() }}
                 </small>
                 @if($isUnread)
-                <button class="btn btn-sm text-primary mark-as-read" data-id="{{ $notification->id }}" onclick="event.stopPropagation(); markNotificationAsRead('{{ $notification->id }}')">
+                <button class="btn btn-sm text-primary  mark-as-read" data-id="{{ $notification->id }}" onclick="event.stopPropagation(); markNotificationAsRead('{{ $notification->id }}')">
                     Marquer comme lu
                 </button>
                 @endif

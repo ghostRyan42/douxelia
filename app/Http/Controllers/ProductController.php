@@ -19,7 +19,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with(['category', 'reviews', 'images', 'statuses', 'activePromotion'])->paginate(10);
+        $query = Product::with(['category', 'reviews', 'images', 'statuses', 'activePromotion']);
 
          // 🔎 Filtres
     if ($request->filled('category')) {

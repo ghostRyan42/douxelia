@@ -89,7 +89,7 @@
                         <div class="max-h-72 overflow-y-auto scrollbar-thin scrollbar-thumb-indigo-200 scrollbar-track-gray-50">
                             @if($notificationCount > 0)
                                 @foreach($notifications as $notification)
-                                <a href="{{ $notification->data['url'] ?? '#' }}?notifId={{ $notification->id }}" class="block px-4 py-3 border-b border-gray-100 hover:bg-indigo-50 transition-colors duration-200">
+                                <a href="{{ $notification->data['url'] ?? '#' }}?notifId={{ $notification->id }}" class="block px-4 py-3 border-b border-gray-100 hover:bg-indigo-50 transition-colors duration-200 notification-item {{ isset($notification->read_at) ? 'unread' : ''  }}" data-id="{{ $notification->id }}">
                                     <div class="flex items-start">
                                         <div class="flex-shrink-0 bg-indigo-100 rounded-full p-2 shadow-sm">
                                             <i class="fas fa-shopping-cart text-sm text-indigo-600"></i>
@@ -135,9 +135,11 @@
                 <!-- User Profile - More compact for mobile -->
                 <div class="relative" id="profile-dropdown">
                     <button class="flex items-center space-x-1 focus:outline-none" id="profile-btn">
-                        <img src="https://img.freepik.com/photos-gratuite/african-american-telemarketer-agent-operateur-entreprise-concept_1194-589135.jpg?uid=R146900485&ga=GA1.1.1557344089.1739607606&semt=ais_hybrid" alt="Profile" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-indigo-600">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm border-2 border-indigo-600">
+                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}{{ strtoupper(substr(Auth::user()->lastname, 0, 1)) }}
+                        </div>
                         <span class="hidden md:flex flex-col items-start">
-                            <span class="text-sm font-semibold text-gray-700">{{ Auth::user()->name }}</span>
+                            <span class="text-sm font-semibold text-gray-700">{{ Auth::user()->fullname }}</span>
                             <span class="text-xs text-gray-500">Admin</span>
                         </span>
                         <svg class="h-4 w-4 text-gray-500 hidden md:block" fill="currentColor" viewBox="0 0 20 20">
@@ -146,12 +148,12 @@
                     </button>
                     <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg overflow-hidden z-50 transform scale-0 opacity-0 origin-top-right transition-all duration-200" id="profile-menu">
                         <div class="p-2 bg-indigo-600 text-white font-semibold text-sm">
-                            {{ Auth::user()->name }}
+                            {{ Auth::user()->fullname }}
                         </div>
-                        <a href="#" class="block px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                        <!-- <a href="#" class="block px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
                             <i class="fas fa-user mr-2 text-xs"></i> Mon profil
-                        </a>
-                        <a href="#" class="block px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                        </a> -->
+                        <a href="{{ route('configurations.index') }}" class="block px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
                             <i class="fas fa-cog mr-2 text-xs"></i> Paramètres
                         </a>
                         <div class="border-t border-gray-200"></div>
@@ -216,10 +218,7 @@ $(document).ready(function() {
     // Close dropdowns when clicking elsewhere
     $(document).click(function() {
         $(".absolute.right-0.mt-2").removeClass("scale-100 opacity-100").addClass("scale-0 opacity-0");
-        
-        // On bigger screens, close the mobile search area when clicking elsewhere
         if (window.innerWidth < 768) {
-            // Keep mobile search open on mobile when clicking elsewhere
         } else {
             $("#mobile-search-area").slideUp(200);
         }

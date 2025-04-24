@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use App\Models\Promotion;
 
@@ -65,18 +66,28 @@ class PromotionController extends Controller
 
     public function edit($id)
     {
-        $promotion = Promotion::findOrFail($id);
-        return view('admin.promotions.edit', compact('promotion'));
+        $promotion = Promotion::with('products')->findOrFail($id);
+        $allProducts = Product::with(['category', 'activePromotion'])
+            ->where('status', 'active')
+            ->where(function ($query) use ($id) {
+                $query->whereNot('promo_id', $id)
+                      ->orWhereNull('promo_id');
+            })
+            ->whereDoesntHave('activePromotion')
+            ->get();
+        return view('admin.promotions.edit', compact('promotion','allProducts'));
     }
 
     public function update(Request $request, $id)
     {
-        // dd($request->all());
         $request->validate([
             'libelle' => 'required|string|max:255',
             'reduction_percent' => 'required|numeric|min:1|max:100',
             'date_start' => 'required|date',
             'date_end' => 'required|date|after:date_start',
+            'is_active' => 'boolean',
+            'products_to_remove' => 'nullable|string',
+            'products_to_add' => 'nullable|string',
         ]);
 
         $promotion = Promotion::findOrFail($id);
@@ -87,6 +98,24 @@ class PromotionController extends Controller
             'date_end' => $request->date_end,
             'is_active' => $request->has('is_active'),
         ]);
+
+        // Handle products to remove
+        if ($request->filled('products_to_remove')) {
+            $productsToRemove = json_decode($request->products_to_remove, true);
+            $products = Product::whereIn('id', $productsToRemove)->get();
+            foreach ($products as $product) {
+                $product->update(['promo_id' => null]);
+            }
+        }
+
+        // Handle products to add
+        if ($request->filled('products_to_add')) {
+            $productsToAdd = json_decode($request->products_to_add, true);
+            $products = Product::whereIn('id', $productsToAdd)->get();
+            foreach ($products as $product) {
+                $product->update(['promo_id' => $promotion->id]);
+            }
+        }
 
         return redirect()->route('promotions.index')->with('success', 'Promotion mise à jour avec succès !');
     }

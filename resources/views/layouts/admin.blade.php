@@ -464,10 +464,11 @@
                 <!-- Profil Utilisateur -->
                 <div class="p-4 border-t border-indigo-700 mt-6 mb-20">
                     <div class="flex items-center">
-                        <img src="https://img.freepik.com/photos-gratuite/african-american-telemarketer-agent-operateur-entreprise-concept_1194-589135.jpg?uid=R146900485&ga=GA1.1.1557344089.1739607606&semt=ais_hybrid"
-                            alt="Avatar" class="h-10 w-10 rounded-full">
+                        <div class="h-10 w-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold">
+                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                        </div>
                         <div class="ml-3 toggle-text">
-                            <p class="text-sm font-medium text-white">{{ Auth::user()->name }}</p>
+                            <p class="text-sm font-medium text-white">{{ Auth::user()->fullname }}</p>
                             <p class="text-xs text-indigo-300">{{ Auth::user()->email }}</p>
                         </div>
                     </div>
@@ -598,7 +599,6 @@
        * @param {string} url - URL de redirection
        */
       function handleNotificationClick(e, id, url) {
-        alert('ok')
         if (e.target.closest('.mark-as-read')) {
           e.stopPropagation();
           return;

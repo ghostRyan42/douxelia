@@ -159,7 +159,7 @@
                             <div class="card mb-3">
                                 <div class="card-body">
                                     <div class="form-check">
-                                        <input class="form-check-input" value="cash_on_delivery" type="radio" name="paymentMethod" id="checkPayment">
+                                        <input checked class="form-check-input" value="cash_on_delivery" type="radio" name="paymentMethod" id="checkPayment">
                                         <label class="form-check-label fw-bold" for="checkPayment">
                                             Paiement en espèce
                                         </label>
@@ -168,7 +168,7 @@
                                 </div>
                             </div>
 
-                            <div class="card mb-3 border-primary">
+                            <!-- <div class="card mb-3 border-primary">
                                 <div class="card-body">
                                     <div class="form-check d-flex align-items-center">
                                         <input class="form-check-input" value="orange_money" type="radio" name="paymentMethod" id="paypalPayment" checked>
@@ -192,7 +192,7 @@
                                     </div>
                                     <p class="mt-2 mb-0 small text-muted">Payez via Wave.</p>
                                 </div>
-                            </div>
+                            </div> -->
                             <div class="form-check mb-4">
                                 <input class="form-check-input" type="checkbox" id="termsConditions" name="terms_accepted" required>
                                 <label class="form-check-label" for="termsConditions">
@@ -200,7 +200,7 @@
                                 </label>
                             </div>
 
-                            <button id="submit" type="submit" class="btn btn-primary w-100 btn-lg py-3" disabled>PROCÉDER AU PAIEMENT</button>
+                            <button id="submit" type="submit" class="btn btn-primary w-100 btn-lg py-3" disabled>VALIDER LA COMMANDE</button>
                         </div>
                     </div>
                 </div>

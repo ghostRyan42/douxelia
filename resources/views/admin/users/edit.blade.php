@@ -38,7 +38,7 @@
                    id="name" 
                    class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" 
                    required 
-                   value="{{ old('name', $user->name) }}">
+                   value="{{ old('name', $user->fullname) }}">
         </div>
 
         <!-- Email -->
@@ -47,8 +47,10 @@
             <input type="email" 
                    name="email" 
                    id="email" 
-                   class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" 
+                   class="w-full bg-gray-200 px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" 
                    required 
+                   disabled
+                   readonly
                    value="{{ old('email', $user->email) }}">
         </div>
 

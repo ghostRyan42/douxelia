@@ -50,13 +50,21 @@ Route::middleware(['auth:web'])->group(function () {
 
     //commandes
     Route::get('/order/check-out', [OrderController::class, 'clientOrder'])->name('order.client');
+    Route::get('/order/list', [OrderController::class, 'ordersDetails'])->name('order.liste');
     Route::post('/order/storeClient', [OrderController::class, 'storeClientOrder'])->name('order.store_client');
+    Route::post('/order/canceled/{id}', [OrderController::class, 'cancelledOrder'])->name('order.canceled_order');
 
     //commentaires
     Route::post('/rewiews/rate-product', [ReviewController::class, 'store'])->name('reviews.rating');
 });
 
 Route::middleware(['auth'])->group(function () {
+        //notifications
+        Route::get('/notifications/get-all', [NotificationController::class, 'index'])->name('notifications.getall');
+        Route::post('/notifications/markAsRead/{id}', [NotificationController::class, 'markAsRead'])->name('notifications.markasread');
+        Route::post('/notifications/markAllAsRead', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-asread');
+        Route::delete('/notifications/delete/{id}', [NotificationController::class, 'deleteNotification'])->name('notifications.delete');
+        Route::delete('/notifications/delete-all', [NotificationController::class, 'deleteAllNotifications'])->name('notifications.deleteAll');
 });
 
 Route::middleware(['admin'])->prefix('admin')->group(function () {
@@ -80,12 +88,7 @@ Route::middleware(['admin'])->prefix('admin')->group(function () {
     Route::post('/generateProdDesc', [AIserviceController::class, 'generateProduitDescription'])->name('ai.prod_desc');
     Route::post('/generateCategDesc', [AIserviceController::class, 'generateCategDescription'])->name('ai.categ_desc');
 
-    //notifications
-    Route::get('/notifications/get-all', [NotificationController::class, 'index'])->name('notifications.getall');
-    Route::post('/notifications/markAsRead/{id}', [NotificationController::class, 'markAsRead'])->name('notifications.markasread');
-    Route::post('/notifications/markAllAsRead', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-asread');
-    Route::delete('/notifications/delete/{id}', [NotificationController::class, 'deleteNotification'])->name('notifications.delete');
-    Route::delete('/notifications/delete-all', [NotificationController::class, 'deleteAllNotifications'])->name('notifications.deleteAll');
+
 
 });
 
