@@ -228,6 +228,7 @@
         axios.post(url)
           .then(response => {
             updateNotificationUI(id);
+            window.$emitter.emit('notifications:updated')
           })
           .catch(error => {
             console.error('Erreur lors du marquage de la notification comme lue:', error);
@@ -307,11 +308,10 @@
             })
 
             $(document).on('click','.mark-all-notifs-as-read', function(e){
-                alert('ok')
                 markAllNotificationsAsRead()
             })
 
-            $(document).on('click','#voirNotifs', function(e){
+            $(document).on('click','.voirNotifs', function(e){
                 e.preventDefault()
                 const cartOffcanvas = new bootstrap.Offcanvas($('#cartOffcanvas').width('600px'));
                 cartOffcanvas.show();

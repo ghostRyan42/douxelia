@@ -205,7 +205,19 @@
         </div>
       </div>
 
-      <div class="flex lg:hidden">
+      <div class="flex items-center lg:hidden">
+        <div v-if="isLogedIn" class="notification-bell-mobile mb-0 mr-3" style="height: fit-content;" @click="toggleMobileNotifications">
+          <div class="relative">
+            <BellIcon class="size-6 text-secondary" aria-hidden="true" />
+            <!-- Badge de notification si notifications non lues -->
+            <span 
+              v-if="unreadCount > 0" 
+              class="absolute -top-1 -right-1 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-500 rounded-full"
+            >
+              {{ unreadCount > 9 ? '9+' : unreadCount }}
+            </span>
+          </div>
+        </div>
         <button type="button" class="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700" @click="toggleMobileMenu">
           <span class="sr-only">Open main menu</span>
           <Bars3Icon class="size-6" aria-hidden="true" />
@@ -259,14 +271,14 @@
       </PopoverGroup>
       <div class="hidden lg:flex lg:flex-1 w-full lg:justify-end lg:items-center lg:gap-2 px-3">
         <!-- Cart component with notification badge -->
-        <div class="relative flex items-center">
-          <div v-if="isLogedIn">
+        <div class="relative lg:flex h-full items-center">
+          <div v-if="isLogedIn" class="mr-4">
             <button 
               @click="toggleNotifications" 
               class="relative focus:outline-none" 
               aria-label="Notifications"
             >
-              <BellIcon class="size-6 text-secondary" aria-hidden="true" />
+              <BellIcon class="size-6 text-secondary notification-bell-mobile mb-0" aria-hidden="true" />
               <!-- Badge de notification si notifications non lues -->
               <span 
                 v-if="unreadCount > 0" 
@@ -315,7 +327,7 @@
                     <a 
                       v-for="(notification, index) in notificationsList" 
                       :key="index"
-                      :href="notification.data.type.includes('commande') ? notification.data.url + `?notifId=${notification.id}`  : notification.data.url || '#'"
+                      :href="notification.data.type.includes('commande') ? notification.data.url + `&notifId=${notification.id}`  : notification.data.url || '#'"
                       @click="markAsRead(notification)"
                       class="block px-4 py-3 hover:bg-gray-50 transition-colors notification-item duration-150 border-b border-gray-100 last:border-0"
                       :class="{'bg-blue-50 unread': !notification.read_at}"
@@ -340,8 +352,8 @@
                   </div>
                 </div>
 
-                <div v-if="notifications.length > 0" class="py-2 px-3 bg-gray-50 border-t border-gray-200 text-center">
-                  <a href="javascript:;" id="voirNotifs" class="text-xs text-primary hover:text-primary-dark font-medium">
+                <div class="py-2 px-3 bg-gray-50 border-t border-gray-200 text-center">
+                  <a href="javascript:;" id="voirNotifs" class="text-xs voirNotifs text-primary hover:text-primary-dark font-medium">
                     Voir toutes les notifications
                   </a>
                 </div>
@@ -586,6 +598,7 @@
               <a href="#" class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 transition-colors duration-200 mobile-menu-category">Contacts</a>
             </div>
             <div class="py-6 flex items-center justify-between">
+              
               <!-- Cart in mobile menu with animation -->
               <div v-if="isLogedIn" class="cart-container-mobile" @click="closeMobileMenu">
                 <CartNotificationBadge :count="cartItemsCount" color="#ff6b00" />
@@ -602,10 +615,98 @@
         </div>
       </div>
     </Transition>
+    <Transition 
+  enter-active-class="transition transform duration-300 ease-out" 
+  enter-from-class="translate-y-full" 
+  enter-to-class="translate-y-0" 
+  leave-active-class="transition transform duration-200 ease-in" 
+  leave-from-class="translate-y-0" 
+  leave-to-class="translate-y-full"
+>
+  <div 
+    v-if="showMobileNotifications" 
+    class="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-xl shadow-lg border-t border-gray-200 notification-component max-h-[80vh] flex flex-col"
+  >
+    <div class="sticky top-0 z-10 bg-white rounded-t-xl border-b py-3 px-4 flex justify-between items-center">
+      <h3 class="text-lg font-semibold text-gray-800">Notifications</h3>
+      <div class="flex items-center">
+        <button 
+          v-if="unreadCount > 0" 
+          @click="markAllAsRead" 
+          class="mr-4 text-sm text-primary hover:text-primary-dark mark-all-notifs-as-read"
+        >
+          Tout marquer comme lu
+        </button>
+        <button @click="showMobileNotifications = false" class="text-gray-400 hover:text-gray-600">
+          <XMarkIcon class="size-6" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+    
+    <div class="overflow-y-auto flex-1">
+      <div v-if="notifications.length === 0" class="py-12 px-4 text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+        </svg>
+        <p class="text-gray-500">Aucune notification</p>
+      </div>
+      
+      <div v-else>
+        <a 
+          v-for="(notification, index) in notificationsList" 
+          :key="index"
+          :href="notification.data.type.includes('commande') ? notification.data.url + `&notifId=${notification.id}`  : notification.data.url || '#'"
+          @click="markAsRead(notification); showMobileNotifications = false;"
+          class="block px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
+          :class="{'bg-blue-50': !notification.read_at}"
+          :data-id="notification.id"
+        >
+          <div class="flex items-start">
+            <div class="flex-shrink-0">
+              <div :class="['flex items-center justify-center h-8 w-8 rounded-full', getNotificationIconClass(notification)]">
+                <component :is="getNotificationIcon(notification)" class="h-4 w-4 text-white" />
+              </div>
+            </div>
+            <div class="ml-3 flex-1">
+              <p class="text-sm font-medium text-black">{{notification.data.titre ?? 'Sans titre'}}</p>
+              <p class="text-xs text-gray-500 mt-1" v-if="notification.data.message" v-html="notification.data.message"></p>
+              <p class="text-xs text-gray-400 mt-1">{{ formatTimeAgo(notification.created_at) }}</p>
+            </div>
+            <div v-if="!notification.read_at" class="flex-shrink-0 ml-2">
+              <div class="h-2 w-2 bg-primary rounded-full"></div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+    
+    <div v-if="notifications.length > 0" class="py-3 px-4 bg-gray-50 border-t text-center sticky bottom-0">
+      <a href="javascript:;" id="voirAllNotifs" class="text-sm  voirNotifs text-primary hover:text-primary-dark font-medium" @click="showMobileNotifications = false">
+        Voir toutes les notifications
+      </a>
+    </div>
+  </div>
+</Transition>
   </header>
 </template>
 
-<style>
+<style scoped>
+
+.notification-bell-mobile {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.notification-bell-mobile:hover, 
+.notification-bell-mobile:active {
+  transform: scale(1.2);
+}
+
+/* Styles pour le bouton de fermeture dans la liste des notifications mobiles */
+.notification-component {
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+}
 a {
   text-decoration: none;
 }
@@ -782,7 +883,9 @@ const searchTimeout = ref(null)
 const productResults= ref([])
 const categoryResults= ref([])
 const commentResults= ref([])
+const notifications = ref([]);
 const showNotifications = ref(false);
+const showMobileNotifications = ref(false);
 
 // Handle search input
 watch(searchQuery, (newQuery) => {
@@ -802,12 +905,19 @@ watch(searchQuery, (newQuery) => {
 })
 
 const unreadCount = computed(() => {
-  return props.notifications.length;
+   return notifications.value.filter(notif => !notif.read_at).length;;
 });
 
 const notificationsList = computed(() => {
-  return props.notifications;
+  return notifications.value;
 });
+
+const toggleMobileNotifications = () => {
+  showMobileNotifications.value = !showMobileNotifications.value;
+  if (showMobileNotifications.value) {
+    closeMobileMenu(); // Fermer le menu mobile si ouvert
+  }
+};
 
 const handleClickOutside = (event) => {
   if (showNotifications.value) {
@@ -991,10 +1101,36 @@ const getNotificationIconClass = (notification) => {
   }
 };
 
+const fetchNotifications = async () => {
+    try {
+      const response = await axios.get('/notifications/get-all-json');
+      // window.$emitter?.emit('notification:updated', notifications.length);
+        notifications.value = response.data.notifications || [];
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+    }
+  };
+
 onMounted(() => {
   fetchCartItems()
+  notifications.value=props.notifications
   window.$emitter?.on('cart:updated', (count) => {
       cartItemsCount.value = parseInt(count)
+  })
+
+  window.$emitter?.on('notifications:updated', () => {
+    fetchNotifications();
+  });
+
+  document.addEventListener('click', (e) => {
+    const notifMobileContainer = document.querySelector('.notification-component');
+    const notifButton = e.target.closest('.notification-bell-mobile');
+    if (showMobileNotifications.value && notifMobileContainer && !notifMobileContainer.contains(e.target) && !notifButton) {
+      showMobileNotifications.value = false;
+    }
+  });
+
+
   })
   
   // Gestion de la fermeture du menu lors du redimensionnement de l'écran
@@ -1012,7 +1148,8 @@ onMounted(() => {
     }
     handleClickOutside(e);
   })
-})
+
+
 
 // Nettoyage des écouteurs d'événements
 onUnmounted(() => {

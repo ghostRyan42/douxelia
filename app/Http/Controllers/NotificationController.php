@@ -16,6 +16,15 @@ class NotificationController extends Controller
         return view('notifications.template', compact('notifications'));
     }
 
+    public function allnotifdata()
+    {
+        $notifications = Auth::user()->unreadNotifications;
+        return response()->json([
+            'success' => true,
+            'notifications' => $notifications
+        ]);
+    }
+
     /**
      * Show the form for creating a new resource.
      */

@@ -753,6 +753,8 @@
         }
     });
 
+    checkUrlAndOpenModal();
+
     // Marquer la modale comme confirmée lors du clic sur le bouton d'annulation
     $('.btn-danger:contains("Confirmer l\'annulation")').on('click', function() {
         $(this).closest('.modal').data('confirmed', true);
@@ -837,6 +839,21 @@
         });
         
         return items;
+    }
+
+    function checkUrlAndOpenModal() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('id');
+        
+        if (orderId) {
+            const modalId = `#orderDetailsModal${orderId}`;
+            
+            if ($(modalId).length) {
+                setTimeout(function() {
+                    $(modalId).modal('show');
+                }, 300);
+            }
+        }
     }
 });
 </script>

@@ -61,6 +61,7 @@ Route::middleware(['auth:web'])->group(function () {
 Route::middleware(['auth'])->group(function () {
         //notifications
         Route::get('/notifications/get-all', [NotificationController::class, 'index'])->name('notifications.getall');
+        Route::get('/notifications/get-all-json', [NotificationController::class, 'allnotifdata'])->name('notifications.getalljson');
         Route::post('/notifications/markAsRead/{id}', [NotificationController::class, 'markAsRead'])->name('notifications.markasread');
         Route::post('/notifications/markAllAsRead', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-asread');
         Route::delete('/notifications/delete/{id}', [NotificationController::class, 'deleteNotification'])->name('notifications.delete');
