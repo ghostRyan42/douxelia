@@ -45,10 +45,24 @@
                                 {{ $user->last_name }} </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->email }}</td>
                             <td>
-                                <form action="{{ route('users.toggleStatus', $user->id) }}" method="POST">
+                                <form action="{{ route('users.toggleStatus', $user->id) }}" method="POST"
+                                    onsubmit="event.preventDefault(); Swal.fire({
+                                        title: 'Êtes-vous sûr ?',
+                                        text: 'Voulez-vous vraiment {{ $user->is_active ? 'désactiver' : 'activer' }} cet utilisateur ?',
+                                        icon: 'warning',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#3085d6',
+                                        cancelButtonColor: '#d33',
+                                        confirmButtonText: 'Oui, confirmer',
+                                        cancelButtonText: 'Annuler'
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            this.submit();
+                                        }
+                                    });">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="bg-blue-500 text-white px-2 py-1 rounded">
+                                    <button type="submit" class="{{ $user->is_active ? 'bg-blue-500' : 'bg-red-500' }} text-white px-2 py-1 rounded">
                                         {{ $user->is_active ? 'Désactiver' : 'Activer' }}
                                     </button>
                                 </form>
@@ -72,7 +86,20 @@
 
                                     <!-- Bouton Supprimer -->
                                     <form action="{{ route('users.destroy', $user->id) }}" method="POST"
-                                        onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                                        onclick="event.preventDefault(); Swal.fire({
+                                            title: 'Êtes-vous sûr ?',
+                                            text: 'Cette action est irréversible !',
+                                            icon: 'warning',
+                                            showCancelButton: true,
+                                            confirmButtonColor: '#3085d6',
+                                            cancelButtonColor: '#d33',
+                                            confirmButtonText: 'Oui, supprimer !',
+                                            cancelButtonText: 'Annuler'
+                                        }).then((result) => {
+                                            if (result.isConfirmed) {
+                                                this.closest('form').submit();
+                                            }
+                                        });">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-red-500 hover:text-red-700">

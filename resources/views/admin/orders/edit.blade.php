@@ -20,7 +20,7 @@
             <div class="relative">
                 <select name="status" class="block w-full px-4 py-2 pr-8 text-gray-700 bg-white border border-gray-300 rounded-md appearance-none focus:outline-none focus:border-blue-500">
                     @foreach(\App\Enums\OrderStatus::cases() as $status)
-                        <option value="{{ $status->value }}" @if($order->status == $status->value) selected @endif class="py-2">
+                        <option value="{{ $status->value }}" @if($order->status->value == $status->value) selected @endif class="py-2">
                             {{ $status->label() }}
                         </option>
                     @endforeach

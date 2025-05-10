@@ -29,7 +29,7 @@
     <!-- Scripts -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 </head>
-<body class="bg-light">
+<body class="bg-light pt-0">
     @if ($config->getLabelNumero('preloader') == '1')
         @include('__include.__cartPreloader')
     @else
@@ -49,6 +49,11 @@
             <header-component-2></header-component-2>
         @endif
         <main class="py-4 my-auto pt-0">
+            @if (auth()->check() && !auth()->user()->hasVerifiedEmail())
+                <div class="alert email-verification-alert alert-warning text-center mb-0">
+                    ⚠️ Veuillez <a href="{{ route('verification.notice') }}">vérifier votre adresse email</a> pour accéder à toutes les fonctionnalités.
+                </div>
+            @endif
             @yield('content')
             @include('__include.footer')
         </main>
@@ -176,6 +181,32 @@
         }
     });
 </script>
+<script>
+        // Script pour maintenir l'alerte d'email visible pendant le défilement
+$(document).ready(function() {
+    const $emailAlert = $('.email-verification-alert');
+    
+    if ($emailAlert.length) {
+        // Ajuster le padding du body
+        $('body').css('padding-top', $emailAlert.outerHeight() + 'px');
+        
+        // Comportement lors du défilement
+        $(window).scroll(function() {
+            // Toujours garder l'alerte visible en haut
+            // $emailAlert.css('top', '80');
+            
+            // Si vous avez un header fixe qui apparaît au défilement,
+            // vous pouvez ajuster la position en fonction de celui-ci
+            // Example: if($('header').hasClass('fixed')) { ... }
+        });
+        
+        // Réajuster en cas de redimensionnement de la fenêtre
+        $(window).resize(function() {
+            $('body').css('padding-top', $emailAlert.outerHeight() + 'px');
+        });
+    }
+});
+    </script>
 <script>
         const preloaderOptions = {
             fadeOutTime: 500,  // en ms

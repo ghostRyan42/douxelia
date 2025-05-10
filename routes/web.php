@@ -18,9 +18,10 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PromotionController;
 
 use App\Http\Controllers\AIserviceController;
+use App\Http\Controllers\NewsletterController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('home');
 });
 
 // Auth::routes();
@@ -33,8 +34,39 @@ Route::post('admin/login', [AuthController::class, 'login'])->name('admin.login'
 Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 Route::get('/search', [ProductController::class, 'globalSearch'])->name('search');
 Route::get('/search/integral', [ProductController::class, 'integralSearch'])->name('integralsearch');
+Route::view('/conditionsGenerales', 'condUtilisation')->name('condGen');
+Route::view('/aboutUs', 'aboutUs')->name('aboutUs');
 
-Route::middleware(['auth:web'])->group(function () {
+
+//fortify mail verification
+
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
+
+// Pour afficher la page "vérifie ton email"
+Route::get('/email/verify', function () {
+    return view('auth.verify-email'); // à créer si besoin
+})->middleware('auth')->name('verification.notice');
+
+// Pour cliquer sur le lien dans l’email
+Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+    $request->fulfill();
+    return redirect()->route('home')->with('success', 'Email vérifié avec succès.');
+})->middleware(['auth', 'signed'])->name('verification.verify');
+
+// Pour renvoyer l’email de vérification
+Route::post('/email/verification-notification', function (Request $request) {
+    $request->user()->sendEmailVerificationNotification();
+
+    return back()->with('message', 'Vérification renvoyée.');
+})->middleware(['auth', 'throttle:6,1'])->name('verification.send');
+
+Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
+Route::get('/newsletter/verify/{token}', [NewsletterController::class, 'verifyByLink']);
+
+
+
+Route::middleware(['auth:web'/*,'verified'*/])->group(function () {
     // Panier
     Route::post('/cart/add', 'App\Http\Controllers\CartController@add')->name('cart.add');
     Route::post('/cart/remove', 'App\Http\Controllers\CartController@remove')->name('cart.remove');
@@ -68,14 +100,14 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/notifications/delete-all', [NotificationController::class, 'deleteAllNotifications'])->name('notifications.deleteAll');
 });
 
-Route::middleware(['admin'])->prefix('admin')->group(function () {
+Route::middleware(['admin'/*,'verified'*/])->prefix('admin')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);
     Route::resource('orders', OrderController::class);
     // Route::resource('payments', PaymentController::class);
-    Route::resource('transactions', TransactionController::class)->except(['create']);
+    // Route::resource('transactions', TransactionController::class)->except(['create']);
     Route::resource('users', UserController::class);
     Route::resource('reviews', ReviewController::class);
     Route::resource('promotions', PromotionController::class);

@@ -1,195 +1,327 @@
-<footer class="footer-area custom-primary-dark text-white py-5">
+<footer class="footer-area bg-dark text-white py-5">
     <div class="container">
-        <div class="row">
-            <!-- About Us Column -->
-            <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
-                <div class="single-footer-widget">
-                    <h6 class="text-uppercase mb-3">About Us</h6>
-                    <p class="text-muted">
-                        Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod 
-                        tempor incididunt ut labore dolore magna aliqua.
+        <div class="row g-4">
+            <!-- Logo et à propos Column -->
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-widget">
+                    <div class="mb-4 bg-white rounded" style="width: fit-content;">
+                        <img src="{{ asset('assets/logo/logo_douxelia.png') }}" alt="Douxelia" class="img-fluid" style="max-height: 60px;">
+                    </div>
+                    <p class="text-light-50 mb-4">
+                        Fondée à Abidjan, Douxelia est une marque de Boue Company spécialisée dans la distribution de produits de qualité et au style unique.
                     </p>
-                </div>
-            </div>
-
-            <!-- Newsletter Column -->
-            <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
-                <div class="single-footer-widget">
-                    <h6 class="text-uppercase mb-3">Newsletter</h6>
-                    <p class="text-muted">Stay updated with our latest</p>
-                    <form class="needs-validation" novalidate>
-                        <div class="input-group mb-3">
-                            <input type="email" class="form-control" placeholder="Enter Email" required>
-                            <div class="input-group-append">
-                                <button class="btn btn-primary" type="submit">
-                                    <i class="fa fa-long-arrow-right"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Instagram Feed Column -->
-            <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
-                <div class="single-footer-widget">
-                    <h6 class="text-uppercase mb-3">Instagram Feed</h6>
-                    <div class="row no-gutters">
-                        <div class="col-4 p-1">
-                            <img src="img/i1.jpg" class="img-fluid rounded" alt="Instagram Image 1">
-                        </div>
-                        <div class="col-4 p-1">
-                            <img src="img/i2.jpg" class="img-fluid rounded" alt="Instagram Image 2">
-                        </div>
-                        <div class="col-4 p-1">
-                            <img src="img/i3.jpg" class="img-fluid rounded" alt="Instagram Image 3">
-                        </div>
-                        <!-- Répéter pour les autres images -->
+                    <div class="social-icons">
+                        <a href="https://www.facebook.com/share/16LE7WxSNC/" target="_blank" class="social-icon me-3">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <!-- <a href="#" class="social-icon me-3">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-icon me-3">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <i class="fab fa-tiktok"></i> -->
+                        </a>
                     </div>
                 </div>
             </div>
 
-            <!-- Social Media Column -->
-            <div class="col-lg-2 col-md-6 col-sm-12 mb-4">
-                <div class="single-footer-widget">
-                    <h6 class="text-uppercase mb-3">Follow Us</h6>
-                    <p class="text-muted">Let us be social</p>
-                    <div class="d-flex justify-content-start">
-                        <a href="#" class="mr-3 text-secondary"><i class="fa-brands fa-facebook"></i></a>
-                        <a href="#" class="mr-3 text-secondary"><i class="fa-brands fa-twitter"></i></a>
-                        <a href="#" class="mr-3 text-secondary"><i class="fa-brands fa-whatsapp"></i></a>
-                        <a href="#" class="text-secondary"><i class="fa-brands fa-instagram"></i></a>
+            <!-- Liens rapides Column -->
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-widget">
+                    <h4 class="footer-title position-relative mb-4">Liens rapides</h4>
+                    <div class="row">
+                        <div class="col-6">
+                            <ul class="footer-links list-unstyled">
+                                <li class="mb-2"><a href="{{ route('home') }}">Accueil</a></li>
+                                <li class="mb-2"><a href="{{ route('product.byCategory') }}">Boutique</a></li>
+                                <li class="mb-2"><a href="{{ route('aboutUs') }}">À propos</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <ul class="footer-links list-unstyled">
+                                <li class="mb-2"><a href="{{ route('condGen') }}">CGU</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenu conditionnel basé sur l'état d'authentification -->
+            @guest
+            <!-- Newsletter pour les visiteurs non connectés -->
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-widget">
+                    <h4 class="footer-title position-relative mb-4">Newsletter</h4>
+                    <p class="text-light-50 mb-3">Recevez nos offres exclusives et nos dernières nouveautés</p>
+                    <form method="POST" action="{{ route('newsletter.subscribe') }}" class="newsletter-form mb-3 needs-validation" novalidate>
+                        @csrf
+                        <div class="input-group">
+                            <input type="email" name="email" class="form-control bg-dark text-white border-secondary" placeholder="Votre email" required>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <div class="form-text text-light-50 small mt-2">
+                            Nous respectons votre vie privée. Désabonnement à tout moment.
+                        </div>
+                    </form>
+                </div>
+            </div>
+            @else
+            <!-- Derniers achats pour les utilisateurs connectés -->
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-widget">
+                    <h4 class="footer-title position-relative mb-4">Mon compte</h4>
+                    <ul class="footer-links list-unstyled">
+                        <li class="mb-2"><a class="cursor-pointer open-cart-sidebar">Panier</a></li>
+                        <li class="mb-2"><a href="{{ route('order.liste') }}">Mes commandes</a></li>
+                        <li class="mb-2"><a class="cursor-pointer open-favorite-sidebar">Ma liste de souhaits</a></li>
+                        {{--<li class="mb-2"><a href="{{ route('account.profile') }}">Editer mon profil</a></li>--}}
+                        <li class="mb-2">
+                            <a class="cursor-pointer" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                Déconnexion
+                            </a>
+                            <form id="logout-form" action="/logout" method="POST" class="d-none">
+                                @csrf
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            @endguest
+
+            <!-- Coordonnées -->
+            <div class="col-lg-3 col-md-6">
+                <div class="footer-widget">
+                    <h4 class="footer-title position-relative mb-4">Nous contacter</h4>
+                    <div class="contact-info">
+                        <div class="d-flex mb-3">
+                            <div class="icon me-3">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="text text-light-50">
+                                Abidjan – Cocody Riviera Deux, Abobo
+                            </div>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <div class="icon me-3">
+                                <i class="fas fa-phone-alt"></i>
+                            </div>
+                            <div class="text text-light-50">
+                                <a href="tel:0142397104" class="text-reset">0142397104</a>
+                            </div>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <div class="icon me-3">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="text text-light-50">
+                                <a href="mailto:douxelia@gmail.com" class="text-reset">douxelia@gmail.com</a>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <div class="icon me-3">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="text text-light-50">
+                                Lun-Sam: 9h - 18h
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- Séparateur -->
+        <hr class="mt-5 mb-4 border-secondary">
+
         <!-- Footer Bottom -->
-        <div class="footer-bottom border-top pt-3 mt-4 text-center">
-            <p class="mb-0 text-muted">
-                Copyright &copy;<script>document.write(new Date().getFullYear());</script> 
-                All rights reserved | This template is made with 
-                <i class="fas fa-heart-o text-danger"></i> by 
-                <a href="https://colorlib.com" class="text-primary">Colorlib</a>
-            </p>
+        <div class="row align-items-center">
+            <div class="col-md-6 text-center text-md-start">
+                <p class="mb-md-0 text-light-50">
+                    &copy; {{ date('Y') }} Douxelia. Tous droits réservés. Boue Company.
+                </p>
+            </div>
+            <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                <div class="payment-methods">
+                    <span class="payment-method me-2"><i class="fab fa-cc-visa"></i></span>
+                    <span class="payment-method me-2"><i class="fab fa-cc-mastercard"></i></span>
+                    <span class="payment-method me-2"><i class="fas fa-money-bill-wave"></i></span>
+                    <span class="payment-method me-2"><i class="fas fa-mobile-alt"></i></span>
+                </div>
+            </div>
         </div>
     </div>
 </footer>
 
 @section('styles')
 <style>
-    /* Custom Footer Styling */
+/* Footer Styles - Elegant & Polished */
 .footer-area {
-    background-color: var(--bs-primary);
-    padding: 3rem 0;
-    color: #333;
+    background-color: #212529;
+    position: relative;
+    z-index: 1;
 }
 
-.single-footer-widget {
-    margin-bottom: 2rem;
+.footer-area::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(to right, var(--bs-primary), var(--bs-secondary));
+    z-index: 2;
 }
 
-.single-footer-widget h6 {
-    font-weight: 700;
-    margin-bottom: 1rem;
-    color: #2c3e50;
+.text-light-50 {
+    color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Footer Title Styling with accent line */
+.footer-title {
+    font-size: 1.25rem;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    position: relative;
 }
 
-.single-footer-widget p {
-    color: #6c757d;
-    line-height: 1.6;
+.footer-title::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 50px;
+    background-color: var(--bs-primary);
 }
 
-/* Newsletter Form Styling */
-.form-inline .form-control {
-    width: 100%;
-    padding: 0.5rem 1rem;
-    border: 1px solid #ced4da;
-    border-radius: 0.25rem 0 0 0.25rem;
+/* Footer Links */
+.footer-links li a {
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    padding-left: 15px;
+    display: inline-block;
 }
 
-.form-inline .click-btn {
-    background-color: #007bff;
-    color: white;
-    border: 1px solid #007bff;
-    padding: 0.5rem 1rem;
-    border-radius: 0 0.25rem 0.25rem 0;
-    transition: background-color 0.3s ease;
+.footer-links li a::before {
+    content: '\f105';
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--bs-primary);
+    font-size: 12px;
+    opacity: 0.8;
+    transition: all 0.3s ease;
 }
 
-.form-inline .click-btn:hover {
-    background-color: #0056b3;
+.footer-links li a:hover {
+    color: #fff;
+    padding-left: 20px;
 }
 
-/* Instagram Feed Styling */
-.instafeed {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.5rem;
+.footer-links li a:hover::before {
+    left: 5px;
+    opacity: 1;
 }
 
-.instafeed li {
-    list-style: none;
-    overflow: hidden;
-    border-radius: 0.25rem;
+/* Social Icons */
+.social-icons {
+    display: flex;
 }
 
-.instafeed li img {
-    width: 100%;
-    height: auto;
-    object-fit: cover;
-    transition: transform 0.3s ease;
+.social-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    transition: all 0.3s ease;
 }
 
-.instafeed li img:hover {
-    transform: scale(1.1);
+.social-icon:hover {
+    background-color: var(--bs-primary);
+    color: #fff;
+    transform: translateY(-3px);
 }
 
-/* Social Icons Styling */
-.footer-social a {
-    color: #6c757d;
-    margin-right: 1rem;
-    font-size: 1.25rem;
-    transition: color 0.3s ease;
+/* Newsletter Form */
+.newsletter-form .form-control {
+    height: 46px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
 }
 
-.footer-social a:hover {
-    color: #007bff;
+.newsletter-form .form-control:focus {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: var(--bs-primary);
+    box-shadow: none;
 }
 
-.footer-bottom {
-    border-top: 1px solid #e9ecef;
-    padding-top: 1.5rem;
-    margin-top: 2rem;
+.newsletter-form .btn {
+    padding: 0.65rem 1rem;
 }
 
-.footer-text {
-    color: #6c757d;
-    font-size: 0.875rem;
+/* Contact Info */
+.contact-info .icon {
+    color: var(--bs-primary);
+    font-size: 1rem;
+    min-width: 20px;
 }
 
-/* Responsive Adjustments */
-@media (max-width: 768px) {
-    .single-footer-widget {
-        text-align: center;
+.contact-info .text a {
+    transition: all 0.3s ease;
+}
+
+.contact-info .text a:hover {
+    color: var(--bs-primary) !important;
+}
+
+/* Payment Methods */
+.payment-methods {
+    font-size: 1.5rem;
+}
+
+.payment-method {
+    color: rgba(255, 255, 255, 0.6);
+    transition: all 0.3s ease;
+}
+
+.payment-method:hover {
+    color: #fff;
+}
+
+@media (max-width: 767.98px) {
+    .footer-title {
+        margin-top: 1.5rem;
     }
     
-    .footer-social {
-        justify-content: center;
+    .footer-title::after {
+        left: 50%;
+        transform: translateX(-50%);
     }
     
-    .instafeed {
-        grid-template-columns: repeat(3, 1fr);
+    .footer-links li a {
+        padding-left: 0;
+    }
+    
+    .footer-links li a::before {
+        display: none;
     }
 }
-
-@media (max-width: 576px) {
-    .instafeed {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-</style> 
+</style>
 @endsection
-

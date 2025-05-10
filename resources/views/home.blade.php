@@ -105,7 +105,7 @@
         
         <div class="{{ $colClass }}">
           <div class="category-card position-relative overflow-hidden rounded shadow h-100">
-            <a href="{{ route('product.byCategory') }}#{{ $category['description'] }}"><img 
+            <a href="{{ route('product.byCategory') }}#{{ $category['slug'] }}"><img 
               class="img-fluid w-100 h-100" 
               style="object-fit: cover; max-height: 300px;" 
               src="{{ $imageUrl }}" 
@@ -291,18 +291,20 @@
                         <p class="text-muted mb-4">Nos meilleures offres sont temporairement indisponibles. Revenez bientôt pour découvrir nos nouvelles promotions exceptionnelles!</p>
                         
                         <!-- Option pour être notifié -->
-                        <div class="mt-4 pt-3 border-top">
+                         @guest
+                         <div class="mt-4 pt-3 border-top">
                             <p class="small mb-3">Soyez informé(e) en premier des prochaines promotions</p>
-                            <form class="row g-2 justify-content-center" action="*" method="POST">
+                            <form class="row g-2 justify-content-center" action="{{ route('newsletter.subscribe') }}" method="POST">
                                 @csrf
                                 <div class="col-md-7">
-                                    <input type="email" class="form-control" placeholder="Votre email" required>
+                                    <input name="email" type="email" class="form-control" placeholder="Votre email" required>
                                 </div>
                                 <div class="col-md-auto">
                                     <button type="submit" class="btn btn-primary w-100">M'alerter</button>
                                 </div>
                             </form>
-                        </div>
+                            </div>  
+                         @endguest
                     </div>
                 </div>
                 
