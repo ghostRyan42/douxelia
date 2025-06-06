@@ -122,7 +122,7 @@
 </section>
 
 <!-- Latest Products Area -->
-<section class="products-area py-5">
+<section id="nouveaute" class="products-area py-5">
     <div class="container">
         <div class="row mb-5">
             <div class="col-lg-6 mx-auto text-center">
@@ -211,7 +211,7 @@
 
 <!-- Deals of the Week Area -->
  @if (count($promotedProducts)>0)
-    <section class="related-product-area py-5 bg-white">
+    <section id="promotions_section" class="related-product-area py-5 bg-white">
         <div class="container">
             <div class="row mb-5">
                 <div class="col-lg-6 mx-auto text-center">
@@ -272,7 +272,7 @@
         </div>
     </section>
 @else
-    <section class="related-product-area py-5 bg-white">
+    <section id="promotions_section" class="related-product-area py-5 bg-white">
         <div class="container">
             <div class="row mb-4">
                 <div class="col-lg-6 mx-auto text-center">

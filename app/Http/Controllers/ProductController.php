@@ -10,10 +10,16 @@ use App\Models\Review;
 use App\Models\ProductImage;
 use App\Models\OrderItem;
 use App\Models\ProductStatus;
-use App\Enums\Product_status; 
+use App\Enums\Product_status;
+use App\Mail\NewArrivalsMail;
+use App\Mail\PromotionsEmail;
+use App\Models\Newsletter;
+use App\Models\Promotion;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class ProductController extends Controller
 {
@@ -350,6 +356,85 @@ class ProductController extends Controller
         $totalResults = count($products) + count($comments) + count($categories);
         $searchQuery = $query;
         return view('product.search', compact('products','categories' , 'comments','searchQuery','totalResults'));
+    }
+
+    // Dans votre contrôleur
+    public function sendNewArrivalsEmail()
+    {
+        $products = Product::where('product_status', 'new_arrival')
+                        ->limit(6)
+                        ->get();
+        $users = User::where('isActive', true)->whereNot('isNewsLetter', false)->get();
+        $newsletterMails = Newsletter::where('isVerified', true)->get();
+
+        $userEmails = $users->pluck('email')->toArray();
+        $newsletterEmails = $newsletterMails->pluck('email')->toArray();
+
+        $mails = collect($userEmails)->merge($newsletterEmails)->unique();
+
+        foreach ($mails as $email) {
+            $user = $users->firstWhere('email', $email);
+            $customer_name = $user ? $user->name : 'Cher(e) Client(e)';
+
+            $data = [
+                'customer_name' => $customer_name,
+                'shop_url' => route('product.byCategory'),
+                'products' => $products->map(function($product) {
+                    return [
+                        'id' => $product->id,
+                        'name' => $product->name,
+                        'price' => $product->reduce_price,
+                        'image_url' => $product->image_url,
+                        'url' => route('product.detail', $product->slug),
+                        'badge' => 'Nouveau'
+                    ];
+                })
+            ];
+
+            Mail::to($email)->send(new NewArrivalsMail($data));
+        }
+    }
+
+    public function sendPromotionsEmail($id)
+    {
+        $promotion = Promotion::with('products')->find($id)->first();
+        $products = $promotion->products;
+
+        $users = User::where('isActive', true)->whereNot('isNewsLetter', false)->get();
+        $newsletterMails = Newsletter::where('isVerified', true)->get();
+
+        $userEmails = $users->pluck('email')->toArray();
+        $newsletterEmails = $newsletterMails->pluck('email')->toArray();
+
+        $mails = collect($userEmails)->merge($newsletterEmails)->unique();
+
+        foreach ($mails as $email) {
+            $user = $users->firstWhere('email', $email);
+            $customer_name = $user ? $user->name : 'Cher(e) Client(e)';
+
+            $data = [
+                'customer_name' => $customer_name,
+                'shop_url' => route('shop.promotions'),
+                'promo_code' => $promotion->libelle,
+                'days' => now()->diffInDays(\Carbon\Carbon::parse($promotion->date_end)),
+                'hours' => now()->diffInHours(\Carbon\Carbon::parse($promotion->date_end)) % 24,
+                'minutes' => now()->diffInMinutes(\Carbon\Carbon::parse($promotion->date_end)) % 60,
+                'products' => $products->map(function ($product) use($promotion) {
+                    return [
+                        'id' => $product->id,
+                        'name' => $product->name,
+                        'old_price' => $product->price,
+                        'new_price' => $product->reduce_price,
+                        'discount_percentage' => $promotion->reduction_percent,
+                        'savings' => $product->price - $product->reduce_price,
+                        'image_url' => $product->image_url,
+                        'url' => route('product.detail', $product->slug)
+                    ];
+                })
+            ];
+
+            Mail::to($email)->send(new PromotionsEmail($data));
+        }
     }
 }
 

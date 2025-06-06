@@ -266,8 +266,8 @@
         </Popover>
        
         <a href="/product/bycategory" class="text-sm/6 font-semibold text-gray-900">Shop</a>
-        <a href="#" class="text-sm/6 font-semibold text-gray-900">Nouveautés</a>
-        <a href="#" class="text-sm/6 font-semibold text-gray-900">Contacts</a>
+        <!-- <a href="./#nouveaute" class="text-sm/6 font-semibold text-gray-900">Nouveautés</a> -->
+        <a href="/aboutUs" class="text-sm/6 font-semibold text-gray-900">Contacts</a>
       </PopoverGroup>
       <div class="hidden lg:flex lg:flex-1 w-full lg:justify-end lg:items-center lg:gap-2 px-3">
         <!-- Cart component with notification badge -->
@@ -585,8 +585,13 @@
                         :style="{animationDelay: `${index * 50}ms`}"
                       >
                         <div class="flex items-center">
-                          <component :is="item.icon" class="size-5 mr-3 text-gray-600" aria-hidden="true" />
-                          {{ item.name }}
+                          
+                          <component @click="!isLogedIn && (item.name=='Favoris' || item.name == 'Panier' || item.name == 'Commandes') ? goLogin($event) : null " :is="item.icon" class="size-5 mr-3 text-gray-600" aria-hidden="true"
+                            :class="{'open-favorite-sidebar': item.name === 'Favoris' && isLogedIn ,'open-cart-sidebar': item.name === 'Panier' && isLogedIn }" />
+                            <a @click="!isLogedIn && (item.name=='Favoris' || item.name == 'Panier' || item.name == 'Commandes') ? goLogin($event) : null " :href="item.href" :class="{'open-favorite-sidebar': item.name === 'Favoris' && isLogedIn ,'open-cart-sidebar': item.name === 'Panier' && isLogedIn }">
+                            {{ item.name }}
+                              <span class="absolute inset-0" />
+                            </a>
                         </div>
                       </DisclosureButton>
                     </div>
@@ -594,8 +599,8 @@
                 </transition>
               </Disclosure>
               <a href="/product/bycategory" class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 transition-colors duration-200 mobile-menu-category">Shop</a>
-              <a href="#" class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 transition-colors duration-200 mobile-menu-category">Nouveautés</a>
-              <a href="#" class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 transition-colors duration-200 mobile-menu-category">Contacts</a>
+              <!-- <a href="./#nouveaute" class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 transition-colors duration-200 mobile-menu-category">Nouveautés</a> -->
+              <a href="/aboutUs" class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 transition-colors duration-200 mobile-menu-category">Contacts</a>
             </div>
             <div class="py-6 flex items-center justify-between">
               
@@ -866,7 +871,7 @@ import axios from 'axios'
 import CartNotificationBadge from './CartNotificationBadge.vue'
 
 const products = [
-  { name: 'Nouveautés', description: 'Découvrez nos derniers produits', href: '#', icon: FingerPrintIcon },
+  { name: 'Nouveautés', description: 'Découvrez nos derniers produits', href: '/#nouveaute', icon: FingerPrintIcon },
   { name: 'Favoris', description: 'Retrouvez vos produits préférés', href: '#', icon: HeartIcon },
   { name: 'Panier', description: 'Consultez votre panier d\'achats', href: '#', icon: ShoppingCartIcon },
   { name: 'Commandes', description: 'Suivez vos commandes en cours', href: '/order/list', icon: ArchiveBoxIcon },
