@@ -12,6 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
+            if (!Schema::hasColumn('products', 'promo_id')) {
+                $table->unsignedBigInteger('promo_id')->nullable()->after('id');
+            }
             $table->foreign('promo_id')->nullable()->references('id')->on('promotions')->onDelete('set null');
         });
     }
