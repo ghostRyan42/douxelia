@@ -63,6 +63,7 @@ Route::post('/email/verification-notification', function (Request $request) {
 
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
 Route::get('/newsletter/verify/{token}', [NewsletterController::class, 'verifyByLink']);
+Route::post('/newsletter/unsubscribe/user', [NewsletterController::class, 'unsubscribe_user'])->name('newsletter.unsubscribe.user');
 Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 
 

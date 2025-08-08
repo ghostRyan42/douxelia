@@ -169,10 +169,14 @@ class PromotionController extends Controller
         foreach ($mails as $email) {
             $user = $users->firstWhere('email', $email);
             $customer_name = $user ? $user->name : 'Cher(e) Client(e)';
+            $subscriber = $newsletterMails->firstWhere('email', $email);
+            $token = $user->newsletter_token ?? ($subscriber->verification_token ?? null);
+            $unsubscribe_url = url('/newsletter/unsubscribe', ['token' => $token]);
 
             $data = [
                 'customer_name' => $customer_name,
                 'shop_url' => route('product.byCategory'),
+                'unsubscribe_url'=>$unsubscribe_url,
                 'products' => $products->map(function($product) {
                     return [
                         'id' => $product->id,

@@ -6,36 +6,48 @@ use App\Mail\NewsletterVerificationMail;
 use App\Models\Newsletter;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 
 class NewsletterController extends Controller
 {
     // 1. Soumettre une adresse e-mail pour inscription
-    public function subscribe(Request $request)
-    {
-        $request->validate(['email' => 'required|email|unique:newsletters,email'],
+    public function subscribe(Request $request){
+
+        if(Auth::check()){
+
+            $user = Auth::user();
+            $user->isNewsLetter = true;
+            $user->update();
+          
+
+            return back()->with('success', 'Inscription réussie');
+
+        }else{
+            $request->validate(['email' => 'required|email|unique:newsletters,email'],
             [
                 'email.required' => 'L\'adresse e-mail est requise.',
                 'email.email' => 'L\'adresse e-mail doit être valide.',
                 'email.unique' => 'Cette adresse e-mail est déjà inscrite.',
             ]);
 
-        $newsletter = Newsletter::where('email', $request->email)->first();
-        if ($newsletter) {
-            return back()->with('success', 'Vous êtes déjà inscrit à la newsletter.');
+            $newsletter = Newsletter::where('email', $request->email)->first();
+            if ($newsletter) {
+                return back()->with('success', 'Vous êtes déjà inscrit à la newsletter.');
+            }
+
+            $newsletter = Newsletter::create([
+                'email' => $request->email,
+            ]);
+
+            Mail::to($newsletter->email)->send(new NewsletterVerificationMail($newsletter));
+            return back()->with('success', 'Inscription réussie. Vérifiez votre email en cliquant sur le lien incorporé.');
         }
 
-        $newsletter = Newsletter::create([
-            'email' => $request->email,
-        ]);
-
-        Mail::to($newsletter->email)->send(new NewsletterVerificationMail($newsletter));
 
         // Vous pouvez ici envoyer le code OTP par email
         // Mail::to($request->email)->send(new NewsletterOtpMail($otp));
-
-        return back()->with('success', 'Inscription réussie. Vérifiez votre email en cliquant sur le lien incorporé.');
     }
 
     public function verifyByLink($token)
@@ -79,18 +91,6 @@ class NewsletterController extends Controller
 
     public function unsubscribe($token){
 
-
-        // 1. Cas utilisateur enregistré
-        $user = User::where('remember_token', $token)->first();
-        if ($user) {
-            $user->update(['isNewsLetter' => false]);
-            return response()->json([
-                'success' => true,
-                'message' => 'Vous avez été désabonné de la newsletter.'
-            ]);
-        }
-
-        // 2. Cas abonné newsletter uniquement
         $newsletter = Newsletter::where('verification_token', $token)->first();
         if ($newsletter) {
             $newsletter->delete();
@@ -105,6 +105,12 @@ class NewsletterController extends Controller
             'success' => false,
             'message' => 'Lien invalide ou déjà utilisé.'
         ], 404);
+    }
+    public function unsubscribe_user(Request $request){
+        $user = $request-> user();
+        $user->isNewsLetter = false;
+        $user->update();
+        return back()->with('success', 'Désouscription réussie');
     }
 
 }

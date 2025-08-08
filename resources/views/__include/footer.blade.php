@@ -70,26 +70,52 @@
                 </div>
             </div>
             @else
-            <!-- Derniers achats pour les utilisateurs connectés -->
-            <div class="col-lg-3 col-md-6">
-                <div class="footer-widget">
-                    <h4 class="footer-title position-relative mb-4">Mon compte</h4>
-                    <ul class="footer-links list-unstyled">
-                        <li class="mb-2"><a class="cursor-pointer open-cart-sidebar">Panier</a></li>
-                        <li class="mb-2"><a href="{{ route('order.liste') }}">Mes commandes</a></li>
-                        <li class="mb-2"><a class="cursor-pointer open-favorite-sidebar">Ma liste de souhaits</a></li>
-                        {{--<li class="mb-2"><a href="{{ route('account.profile') }}">Editer mon profil</a></li>--}}
-                        <li class="mb-2">
-                            <a class="cursor-pointer" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                Déconnexion
-                            </a>
-                            <form id="logout-form" action="/logout" method="POST" class="d-none">
-                                @csrf
-                            </form>
-                        </li>
-                    </ul>
+                <!-- Derniers achats pour les utilisateurs connectés -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-widget">
+                        <h4 class="footer-title position-relative mb-4">Mon compte</h4>
+                        <ul class="footer-links list-unstyled">
+                            <li class="mb-2"><a class="cursor-pointer open-cart-sidebar">Panier</a></li>
+                            <li class="mb-2"><a href="{{ route('order.liste') }}">Mes commandes</a></li>
+                            <li class="mb-2"><a class="cursor-pointer open-favorite-sidebar">Ma liste de souhaits</a></li>
+                            {{--<li class="mb-2"><a href="{{ route('account.profile') }}">Editer mon profil</a></li>--}}
+                            <li class="mb-2">
+                                <a class="cursor-pointer" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                    Déconnexion
+                                </a>
+                                <form id="logout-form" action="/logout" method="POST" class="d-none">
+                                    @csrf
+                                </form>
+                            </li>
+                            <li class="mb-2">
+                                @if(Auth::user()->isNewsLetter)
+
+                                    <form method="POST" action="{{ route('newsletter.unsubscribe.user')}}">
+                                        @csrf
+                                        <a class="cursor-pointer">
+                                            <button class="cursor-pointer">
+                                                Se désabonner de la newsletter
+                                            </button>
+                                        </a>
+
+                                    </form>
+
+                                @else
+
+                                    <form method="POST" action="{{ route('newsletter.subscribe')}}">
+                                        @csrf
+                                        <a class="cursor-pointer">
+                                            <button class="cursor-pointer" >
+                                             S'inscrire à la newsletter
+                                             </button>
+                                        </a>
+
+                                    </form>
+                                @endif
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-            </div>
             @endguest
 
             <!-- Coordonnées -->
@@ -309,16 +335,16 @@
     .footer-title {
         margin-top: 1.5rem;
     }
-    
+
     .footer-title::after {
         left: 50%;
         transform: translateX(-50%);
     }
-    
+
     .footer-links li a {
         padding-left: 0;
     }
-    
+
     .footer-links li a::before {
         display: none;
     }

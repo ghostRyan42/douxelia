@@ -193,7 +193,7 @@
                             <p style="margin:0 0 15px 0; font-size:12px;">
                                 <a href="#" style="color:#93c5fd; text-decoration:none; margin:0 10px;">Politique de confidentialité</a>
                                 <span style="color:#6b7280;">•</span>
-                                <a href="#" style="color:#93c5fd; text-decoration:none; margin:0 10px;">Conditions d'utilisation</a>
+                                <a href="{{route('condGen')}}" style="color:#93c5fd; text-decoration:none; margin:0 10px;">Conditions d'utilisation</a>
                                 <span style="color:#6b7280;">•</span>
                                 <a href="#" style="color:#93c5fd; text-decoration:none; margin:0 10px;">Centre d'aide</a>
                             </p>
