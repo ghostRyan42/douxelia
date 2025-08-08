@@ -19,7 +19,7 @@ class NewArrivalsMail extends Mailable
 
     public function build()
     {
-        return $this->view('emails.new-arrivals')
+        return $this->view('product.email.newArrival_mail_template')
                     ->subject('🌟 Découvrez nos Nouveautés - Douxelia')
                     ->with($this->data);
     }

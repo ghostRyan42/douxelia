@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\NewsletterVerificationMail;
 use App\Models\Newsletter;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -46,7 +47,6 @@ class NewsletterController extends Controller
         }
 
         $newsletter->isVerified = true;
-        $newsletter->verification_token = null;
         $newsletter->save();
 
         return response()->json(['success' => true, 'message' => 'Inscription confirmée.']);
@@ -67,6 +67,7 @@ class NewsletterController extends Controller
         $newsletter = Newsletter::where('email', $request->email)->first();
 
         if ($newsletter->codeOtp == $request->codeOtp) {
+
             $newsletter->isVerified = true;
             $newsletter->save();
 
@@ -75,4 +76,35 @@ class NewsletterController extends Controller
 
         return response()->json(['success' => false, 'message' => 'Code OTP incorrect.'], 403);
     }
+
+    public function unsubscribe($token){
+
+
+        // 1. Cas utilisateur enregistré
+        $user = User::where('remember_token', $token)->first();
+        if ($user) {
+            $user->update(['isNewsLetter' => false]);
+            return response()->json([
+                'success' => true,
+                'message' => 'Vous avez été désabonné de la newsletter.'
+            ]);
+        }
+
+        // 2. Cas abonné newsletter uniquement
+        $newsletter = Newsletter::where('verification_token', $token)->first();
+        if ($newsletter) {
+            $newsletter->delete();
+            return response()->json([
+                'success' => true,
+                'message' => 'Vous avez été retiré de notre liste de diffusion.'
+            ]);
+        }
+
+        // 3. Token invalide
+        return response()->json([
+            'success' => false,
+            'message' => 'Lien invalide ou déjà utilisé.'
+        ], 404);
+    }
+
 }
