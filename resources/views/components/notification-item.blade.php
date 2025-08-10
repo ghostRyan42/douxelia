@@ -2,7 +2,7 @@
 
 @php
     $isUnread = !$notification->read_at;
-    
+
     // Déterminer l'icône en fonction du type
     $iconClass = 'fas fa-bell';
     if (isset($notification->data['type'])) {
@@ -23,10 +23,10 @@
     }
 @endphp
 
-<div class="notification-item p-3 border-bottom position-relative {{ $isUnread ? 'unread bg-light' : '' }}" 
-     data-id="{{ $notification->id }}" 
+<div class="notification-item p-3 border-bottom position-relative {{ $isUnread ? 'unread bg-light' : '' }}"
+     data-id="{{ $notification->id }}"
      @if(isset($notification->data['url'])) style="cursor: pointer;" onclick="handleNotificationClick(event, '{{ $notification->id }}', '{{ $notification->data['url'] ?? '#' }}')" @endif>
-    
+
     <div class="d-flex align-items-start">
         <div class="notification-icon {{ $isUnread ? 'bg-primary text-white' : 'bg-light text-secondary' }} rounded-circle p-2 me-3">
             <i class="{{ $iconClass }}"></i>
@@ -51,7 +51,7 @@
             </div>
         </div>
     </div>
-    
+
     @if($isUnread)
         <span class="position-absolute top-0 end-0 mt-2 me-2 bg-primary rounded-circle" style="width: 8px; height: 8px;"></span>
     @endif

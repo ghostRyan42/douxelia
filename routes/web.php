@@ -18,6 +18,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PromotionController;
 
 use App\Http\Controllers\AIserviceController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NewsletterController;
 
 Route::get('/', function () {
@@ -65,6 +66,9 @@ Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])
 Route::get('/newsletter/verify/{token}', [NewsletterController::class, 'verifyByLink']);
 Route::post('/newsletter/unsubscribe/user', [NewsletterController::class, 'unsubscribe_user'])->name('newsletter.unsubscribe.user');
 Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+
+
+Route::post('/aboutUs/message', [MessageController::class, 'store'])->name('aboutUs.message');
 
 
 
@@ -122,8 +126,6 @@ Route::middleware(['admin'/*,'verified'*/])->prefix('admin')->group(function () 
     Route::resource('configurations', ConfigurationController::class);
     Route::post('/generateProdDesc', [AIserviceController::class, 'generateProduitDescription'])->name('ai.prod_desc');
     Route::post('/generateCategDesc', [AIserviceController::class, 'generateCategDescription'])->name('ai.categ_desc');
-
-
 
 });
 

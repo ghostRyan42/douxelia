@@ -269,16 +269,16 @@
             .offcanvas.offcanvas-end {
                 width: 100%;
             }
-            
+
             .notification-icon {
                 width: 35px;
                 height: 35px;
             }
-            
+
             .notification-title {
                 font-size: 0.85rem;
             }
-            
+
             .notification-text {
                 font-size: 0.8rem;
             }
@@ -289,11 +289,11 @@
             .sidebar {
                 transform: translateX(-100%);
                 z-index: 1000;
-                height: 100%; 
+                height: 100%;
                 position: fixed;
                 top: 0;
                 left: 0;
-                width: 280px; 
+                width: 280px;
             }
 
             .sidebar.visible {
@@ -330,7 +330,7 @@
             <nav class="space-y-1">
 
                 <a href="{{ route('admin.dashboard') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200 
+                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
                        {{ Request::routeIs('admin.dashboard') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
@@ -341,7 +341,7 @@
                 </a>
 
                 <a href="{{ route('categories.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200 
+                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
                        {{ Request::routeIs('categories.index') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
@@ -352,7 +352,7 @@
                 </a>
 
                 <a href="{{ route('products.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200 
+                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
                        {{ Request::routeIs('products.index') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
@@ -363,7 +363,7 @@
                 </a>
 
                 <a href="{{ route('promotions.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200 
+                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
                     {{ Request::routeIs('promotions.index') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                         fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -374,7 +374,7 @@
                 </a>
 
                 <a href="{{ route('orders.index') }}"
-                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200 
+                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
                        {{ Request::routeIs('orders.index') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
@@ -383,6 +383,8 @@
                     </svg>
                     <span class="toggle-text text-base">Commandes</span>
                 </a>
+
+                
 
                 {{-- <a href="{{ route('payments.index') }}"
                     class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
@@ -487,7 +489,7 @@
 
     <!-- Main Content -->
     <main id="main-content" class="main-content p-0 w-full min-h-screen bg-gray-100">
-        @include('__include.__adminHeader',['notifications' => []])
+        @include('__include.__adminHeader', ['notifications' => []])
         <div class="container px-6 mt-1 mx-auto">
             @yield('content')
         </div>
@@ -603,12 +605,12 @@
           e.stopPropagation();
           return;
         }
-        
+
         const notificationElement = document.querySelector(`.notification-item[data-id="${id}"]`);
         if (notificationElement && notificationElement.classList.contains('unread')) {
           markNotificationAsRead(id);
         }
-        
+
         if (url && url !== '#') {
           window.location.href = url;
         }
@@ -619,19 +621,23 @@
        * @param {string|number} id - ID de la notification
        */
       function markNotificationAsRead(id) {
-        let url = "{{ route('notifications.markasread',[':id']) }}"
-        url.replace('id',$id)
+        let url = "{{ route('notifications.markasread', ':id') }}";
+        url = url.replace(':id', id);
+
         $.ajax({
-          url: url,
-          method: 'POST',
-          success: function(response) {
-            updateNotificationUI(id);
-            updateMainNotificationCounter();
-          },
-          error: function(xhr, status, error) {
-            console.error('Erreur lors du marquage de la notification comme lue:', error)
-            notifyError('Erreur lors du marquage de la notification comme lu')
-          }
+            url: url,
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            success: function(response) {
+                updateNotificationUI(id);
+                updateMainNotificationCounter();
+            },
+            error: function(xhr, status, error) {
+                console.error('Erreur lors du marquage de la notification comme lue:', error);
+                notifyError('Erreur lors du marquage de la notification comme lu');
+            }
         });
       }
 
@@ -640,16 +646,19 @@
        */
       function markAllNotificationsAsRead() {
         $.ajax({
-          url: "{{ route('notifications.mark-all-asread') }}",
-          method: 'POST',
-          success: function(response) {
-            window.location.reload();            
-            updateMainNotificationCounter(0);
-          },
-          error: function(xhr, status, error) {
-            console.error('Erreur lors du marquage de toutes les notifications comme lues:', error);
-            notifyError('Erreur lors du marquage de toutes les notifications comme lues')
-          }
+            url: "{{ route('notifications.mark-all-asread') }}",
+            method: 'POST',
+            headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+            success: function(response) {
+                window.location.reload();
+                updateMainNotificationCounter(0);
+            },
+            error: function(xhr, status, error) {
+                console.error('Erreur lors du marquage de toutes les notifications comme lues:', error);
+                notifyError('Erreur lors du marquage de toutes les notifications comme lues')
+            }
         });
       }
 
@@ -662,38 +671,38 @@
         notificationItems.forEach(item => {
           // Supprimer la classe unread
           item.classList.remove('unread', 'bg-light');
-          
+
           // Supprimer le point de notification
           const dot = item.querySelector('.position-absolute');
           if (dot) dot.remove();
-          
+
           // Mettre à jour l'icône
           const icon = item.querySelector('.notification-icon');
           if (icon) {
             icon.classList.remove('bg-primary', 'text-white');
             icon.classList.add('bg-light', 'text-secondary');
           }
-          
+
           // Mettre à jour le titre
           const title = item.querySelector('.notification-title');
           if (title) title.classList.remove('fw-bold');
-          
+
           // Supprimer le bouton "Marquer comme lu"
           const button = item.querySelector('.mark-as-read');
           if (button) button.remove();
         });
-        
+
         // Mettre à jour les compteurs
         const unreadCountElement = document.querySelector('.unread-count');
         const readCountElement = document.querySelector('.read-count');
-        
+
         if (unreadCountElement && readCountElement) {
           const unreadCount = parseInt(unreadCountElement.textContent) - 1;
           const readCount = parseInt(readCountElement.textContent) + 1;
-          
+
           unreadCountElement.textContent = unreadCount;
           readCountElement.textContent = readCount;
-          
+
           // Si la liste des non lus est maintenant vide, afficher un message
           if (unreadCount === 0) {
             const unreadList = document.querySelector('.unread-list');
@@ -707,11 +716,11 @@
             }
           }
         }
-        
+
         // Déplacer la notification vers la liste des lus si nécessaire
         const unreadTab = document.getElementById('unread-tab');
         const readTab = document.getElementById('read-tab');
-        
+
         // Si on est dans l'onglet des non lus, masquer cette notification
         if (unreadTab && unreadTab.classList.contains('active')) {
           const unreadItem = document.querySelector(`.unread-list .notification-item[data-id="${id}"]`);
@@ -740,7 +749,7 @@
             count = 0;
           }
         }
-        
+
         const mainCounter = document.querySelector('#notification-btn .bg-red-500');
         if (mainCounter) {
           if (count === 0) {
@@ -781,10 +790,10 @@
                 const contentType = triggerBtn.getAttribute('data-content-type');
                 const contentUrl = triggerBtn.getAttribute('data-content-url');
 
-                
+
                 // Mettre à jour le titre
                 document.getElementById('dynamicSidebarLabel').textContent = sidebarTitle;
-                
+
                 // Charger le contenu approprié
                 if (contentType === 'notifications') {
                     loadNotifications();
@@ -793,12 +802,12 @@
                 }
                 }
             });
-        
+
 
             // Fonction pour charger du contenu externe via AJAX
         function loadExternalContent(url) {
             const contentContainer = document.getElementById('sidebarContent');
-            
+
             // Afficher le spinner
             contentContainer.innerHTML = `
                 <div class="d-flex justify-content-center align-items-center h-100">
@@ -807,7 +816,7 @@
                 </div>
                 </div>
             `;
-            
+
             // Charger le contenu via AJAX
             $.ajax({
                 url: url,
@@ -829,7 +838,7 @@
         function loadNotifications() {
 
             const contentContainer = document.getElementById('sidebarContent');
-            
+
             // Afficher le spinner
             contentContainer.innerHTML = `
                 <div class="d-flex justify-content-center align-items-center h-100">
@@ -838,7 +847,7 @@
                 </div>
                 </div>
             `;
-            
+
             // Charger le contenu via AJAX
             $.ajax({
                 url: "{{ route('notifications.getall') }}",
@@ -868,7 +877,7 @@
             });
             notyf.error(msg);
         }
-        
+
         $(document).ready(function() {
             const sidebar = $('#sidebar');
             const mainContent = $('#main-content');
@@ -881,7 +890,7 @@
             function isMobile() {
                 return window.innerWidth <= 768;
             }
-            
+
 
             // Initialize sidebar state based on screen size
             function initSidebar() {
@@ -959,7 +968,7 @@
                         sidebar.removeClass('visible');
                         const icon = mobileToggle.find('i');
                         icon.removeClass('fas fa-times').addClass('fas fa-bars'); // Icon for close (X)
-                       
+
                 }
             });
 
@@ -975,7 +984,7 @@
             // updateExpandButton();
         });
     </script>
-    
+
 
 
 </body>

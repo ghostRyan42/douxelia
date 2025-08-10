@@ -4,11 +4,11 @@
 <div class="notifications-container">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h5 class="mb-0">Toutes vos notifications</h5>
-    <button id="markAllAsRead" class="btn btn-sm btn-outline-primary mark-all-notifs-as-read">
+    <button id="markAllAsRead" class="btn btn-sm btn-outline-primary mark-all-notifs-as-read" onclick="event.stopPropagation(); markAllNotificationsAsRead()">
       <i class="fas fa-check-double me-1"></i> Tout marquer comme lu
     </button>
   </div>
-  
+
   <div class="nav nav-tabs mb-3" id="notificationTabs" role="tablist">
     <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-notifications" type="button" role="tab" aria-controls="all-notifications" aria-selected="true">
       Toutes <span class="badge bg-secondary ms-1 total-count">{{ count($notifications) }}</span>
@@ -20,7 +20,7 @@
       Lues <span class="badge bg-success ms-1 read-count">{{ $notifications->whereNotNull('read_at')->count() }}</span>
     </button>
   </div>
-  
+
   <div class="tab-content" id="notificationTabsContent">
     <div class="tab-pane fade show active" id="all-notifications" role="tabpanel" aria-labelledby="all-tab">
       <div class="notification-list all-list">
@@ -61,7 +61,7 @@
       </div>
     </div>
   </div>
-  
+
   @if(count($notifications) === 0)
   <div class="empty-state text-center p-4">
     <div class="py-5">
@@ -74,5 +74,5 @@
 </div>
 
 @section('scripts')
-    
+
 @endsection

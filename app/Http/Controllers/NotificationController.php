@@ -30,23 +30,41 @@ class NotificationController extends Controller
      */
     public function markAsRead($id)
     {
-        $notification = Auth::user()->notifications->where('id',$id);
-        $notification->markAsRead();
+        $notification = Auth::user()->notifications->where('id', $id)->first();
+
+        if ($notification) {
+            $notification->markAsRead();
+            return response()->json([
+                'success' => true,
+                'message' => 'Notification marquée comme lue'
+            ]);
+        }
+
         return response()->json([
-            'success' => true,
-            'message' => 'Notification marqué comme lue'
-        ]);
+            'success' => false,
+            'message' => 'Notification non trouvée'
+        ], 404);
     }
 
-    public function markAllAsRead()
-    {
+    public function markAllAsRead(){
+
         $notifications = Auth::user()->unreadNotifications;
-        $notifications->markAsRead();
+        if ($notifications->isNotEmpty()) {
+            $notifications->markAsRead();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Toutes les notifications ont été marquées comme lues'
+            ]);
+        }
+
         return response()->json([
-            'success' => true,
-            'message' => 'Toutes les notifications ont été marquées comme lues'
-        ]);
+            'success' => false,
+            'message' => 'Aucune notification non lue trouvée'
+        ], 404);
     }
+
+
 
     /**
      * Store a newly created resource in storage.
@@ -54,21 +72,37 @@ class NotificationController extends Controller
     public function deleteNotification($id)
     {
         $notification = Auth::user()->notifications->where('id',$id);
-        $notification->delete();
+        if ($notification) {
+            $notification->delete();
+            return response()->json([
+                'success' => true,
+                'message' => 'Notification supprimée avec succès'
+            ]);
+
+        }
         return response()->json([
-            'success' => true,
-            'message' => 'Notification supprimée avec succès'
-        ]);
+            'success' => false,
+            'message' => 'Notification non trouvée'
+        ], 404);
+
     }
 
-    public function deleteAllNotifications($id)
+    public function deleteAllNotifications()
     {
         $notifications = Auth::user()->notifications;
-        $notifications->delete();
+
+        if ($notifications->isNotEmpty()) {
+            $notifications->each->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Toutes les notifications ont été supprimées avec succès'
+            ]);
+        }
         return response()->json([
-            'success' => true,
-            'message' => 'Toutes les notifications ont été supprimées avec succès'
-        ]);
+            'success' => false,
+            'message' => 'Aucune notification trouvée'
+        ], 404);
     }
 
     /**
