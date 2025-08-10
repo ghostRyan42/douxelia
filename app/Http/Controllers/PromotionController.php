@@ -128,8 +128,6 @@ class PromotionController extends Controller
             $this->sendPromotionsEmail($promotion->id);
         }
 
-        $this->sendNewArrivalsEmail();
-
         return redirect()->route('promotions.index')->with('success', 'Promotion mise à jour avec succès !');
     }
 
