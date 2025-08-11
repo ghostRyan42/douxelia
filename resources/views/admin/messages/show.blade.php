@@ -1,0 +1,64 @@
+@extends('layouts.admin')
+
+@section('content')
+    <div class="max-w-4xl mx-auto mt-10">
+
+        <!-- Bouton retour -->
+        <div class="mb-6">
+            <a href="{{ route('messages.index') }}"
+                class="inline-flex items-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow-sm">
+                <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+                Retour à la liste
+            </a>
+        </div>
+
+        <!-- Carte du message -->
+        <div class="bg-white shadow-lg rounded-lg p-6 border border-gray-200">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Détails du message</h2>
+
+            <div class="mb-4">
+                <span class="text-sm font-medium text-gray-500">Nom de l'expéditeur</span>
+                <p class="text-lg text-gray-800">{{ $message->nom }}</p>
+            </div>
+
+            <div class="mb-4">
+                <span class="text-sm font-medium text-gray-500">Message</span>
+                <p class="text-gray-700 whitespace-pre-line">{{ $message->message }}</p>
+            </div>
+
+            <div class="mb-4">
+                <span class="text-sm font-medium text-gray-500">Date d'envoi</span>
+                <p class="text-gray-700">{{ $message->created_at->format('d/m/Y H:i') }}</p>
+            </div>
+
+            <div class="flex gap-3 mt-6">
+                <!-- Bouton Supprimer -->
+                <form action="{{ route('messages.destroy', $message->id) }}" method="POST" onclick="event.preventDefault(); Swal.fire({
+                                                                    title: 'Êtes-vous sûr ?',
+                                                                    text: 'Cette action est irréversible !',
+                                                                    icon: 'warning',
+                                                                    showCancelButton: true,
+                                                                    confirmButtonColor: '#3085d6',
+                                                                    cancelButtonColor: '#d33',
+                                                                    confirmButtonText: 'Oui, supprimer !',
+                                                                    cancelButtonText: 'Annuler'
+                                                                }).then((result) => {
+                                                                    if (result.isConfirmed) {
+                                                                        this.closest('form').submit();
+                                                                    }
+                                                                });">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-trash text-lg"></i>
+
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+@endsection

@@ -27,4 +27,28 @@ class MessageController extends Controller
         return back()->with('success', 'Votre message a été envoyé.');
 
     }
+
+    public function index (){
+        $messages = Message::query()->paginate(10);
+        return view('admin.messages.index',compact('messages'));
+    }
+
+    public function show($id){
+        $message = Message::find($id);
+        if(!$message) {
+            return redirect()->route('messages.index')->with('error', 'Message non trouvé.');
+        }
+        return view('admin.messages.show', compact('message'));
+    }
+
+    public function destroy($id){
+        $message = Message::find($id);
+        if(!$message) {
+            return redirect()->route('messages.index')->with('error', 'Message non trouvé.');
+        }
+        $message->delete();
+        return redirect()->route('messages.index')->with('success', 'Message supprimé avec succès.');
+       
+
+    }
 }

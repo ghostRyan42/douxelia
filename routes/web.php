@@ -117,6 +117,7 @@ Route::middleware(['admin'/*,'verified'*/])->prefix('admin')->group(function () 
     Route::resource('users', UserController::class);
     Route::resource('reviews', ReviewController::class);
     Route::resource('promotions', PromotionController::class);
+    Route::resource('messages', MessageController::class);
 
     Route::post('promotions/toggle/{id}', [PromotionController::class, 'toggle'])->name('admin.promotions.toggle');
     Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggleStatus');

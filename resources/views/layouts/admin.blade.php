@@ -383,8 +383,18 @@
                     </svg>
                     <span class="toggle-text text-base">Commandes</span>
                 </a>
+                <a href="{{ route('messages.index') }}"
+                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
+                    {{ Request::routeIs('messages.index') ? 'bg-indigo-700 border-l-4 border-white font-bold' : '' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <span class="toggle-text text-base">Messages</span>
+                </a>
 
-                
+
+
 
                 {{-- <a href="{{ route('payments.index') }}"
                     class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200

@@ -138,8 +138,8 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('success', 'Utilisateur supprimé avec succès.');
     }
 
-    public function toggleStatus($id)
-{
+    public function toggleStatus($id){
+        
     $user = User::where('id', $id)->where('is_admin', false)->first();
 
     if (!$user) {
