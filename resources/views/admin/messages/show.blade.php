@@ -6,12 +6,8 @@
         <!-- Bouton retour -->
         <div class="mb-6">
             <a href="{{ route('messages.index') }}"
-                class="inline-flex items-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg shadow-sm">
-                <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-                Retour à la liste
+                class=" btn btn-dark text-decoration-none text-white font-semibold px-8 py-2 rounded-lg transition duration-300 ease-in-out hover:bg-gray-600 shadow-md">
+                ⬅ Retour à la liste des messages
             </a>
         </div>
 
