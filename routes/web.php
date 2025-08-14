@@ -112,6 +112,13 @@ Route::middleware(['admin'/*,'verified'*/])->prefix('admin')->group(function () 
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);
     Route::resource('orders', OrderController::class);
+
+    // Routes pour les données du graphique amCharts
+    Route::get('/dashboard/daily-data/{month}', [AdminController::class, 'getDailyData'])
+        ->name('admin.dashboard.daily-data')
+        ->where('month', '[1-9]|1[0-2]');
+    Route::get('/dashboard/realtime-stats', [AdminController::class, 'getRealTimeStats'])
+        ->name('admin.dashboard.realtime-stats');
     // Route::resource('payments', PaymentController::class);
     // Route::resource('transactions', TransactionController::class)->except(['create']);
     Route::resource('users', UserController::class);
