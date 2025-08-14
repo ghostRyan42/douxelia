@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller; 
+use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\ProductDetails;
@@ -59,7 +59,7 @@ class ProductController extends Controller
     $categories = Category::all();
 
     return view('admin.products.index', compact('products', 'categories'));
-    }    
+    }
 
     public function create()
     {
@@ -86,7 +86,7 @@ class ProductController extends Controller
             'sizes' => 'nullable|array',
             'colors' => 'nullable|array',
             'colors.*' => 'nullable|string',
-            
+
         ], [
             'name.required' => 'Le nom du produit est requis.',
             'name.string' => 'Le nom du produit doit être une chaîne de caractères.',
@@ -108,7 +108,7 @@ class ProductController extends Controller
             'product_status.required' => 'Le statut du produit est requis.',
             'product_status.in' => 'Le statut du produit est invalide.',
         ]);
-    
+
         // Vérifie si au moins une image est présente (fichier ou URL)
         try {
             if (!$request->hasFile('images') && !$request->filled('image_url')) {
@@ -171,8 +171,8 @@ class ProductController extends Controller
             return back()->withErrors(['error' => 'Une erreur est survenue lors de l\'ajout du produit. Veuillez réessayer.'])->withInput();
         }
     }
-    
-    
+
+
 
     public function show(Product $product)
     {
@@ -197,7 +197,7 @@ class ProductController extends Controller
             'status' => 'nullable|string',
             'product_status' => 'required|string|in:' . implode(',', array_column(Product_status::cases(), 'value')),
         ]);
-    
+
         $product->name = $request->name;
         $product->slug = Str::slug($request->name);
         $product->description = $request->description;
@@ -207,7 +207,7 @@ class ProductController extends Controller
         $product->status = $request->status;
         $product->product_status = $request->product_status;
         $product->save();
-    
+
         // Si de nouvelles images ont été ajoutées
         if ($request->hasFile('images')) {
 
@@ -260,10 +260,10 @@ class ProductController extends Controller
             $product->image = $request->image_url;
             $product->save();
         }
-    
+
         return redirect()->route('products.index')->with('success', 'Produit mis à jour avec succès.');
     }
-    
+
     public function destroy(Product $product)
     {
         foreach ($product->images as $image) {
@@ -278,7 +278,7 @@ class ProductController extends Controller
 
     public function byCategory()
     {
-        $categories = Category::with('products')->get();       
+        $categories = Category::with('products')->get();
         return view('product.byCategory', compact('categories'));
     }
 
@@ -305,7 +305,7 @@ class ProductController extends Controller
                 ->where('products.name', 'like', "%{$query}%")
                 ->orWhere('products.description', 'like', "%{$query}%")
                 ->orWhere('product_details.about', 'like', "%{$query}%")
-                ->select('products.*') 
+                ->select('products.*')
                 ->get();
 
         // Recherche dans les catégories
@@ -340,7 +340,7 @@ class ProductController extends Controller
                 ->where('products.name', 'like', "%{$query}%")
                 ->orWhere('products.description', 'like', "%{$query}%")
                 ->orWhere('product_details.about', 'like', "%{$query}%")
-                ->select('products.*') 
+                ->select('products.*')
                 ->get();
 
         // Recherche dans les catégories
@@ -364,21 +364,27 @@ class ProductController extends Controller
         $products = Product::where('product_status', 'new_arrival')
                         ->limit(6)
                         ->get();
-        $users = User::where('isActive', true)->whereNot('isNewsLetter', false)->get();
+        $users = User::where('is_active', true)->whereNot('isNewsLetter', false)->get();
         $newsletterMails = Newsletter::where('isVerified', true)->get();
+
 
         $userEmails = $users->pluck('email')->toArray();
         $newsletterEmails = $newsletterMails->pluck('email')->toArray();
 
         $mails = collect($userEmails)->merge($newsletterEmails)->unique();
 
+
         foreach ($mails as $email) {
             $user = $users->firstWhere('email', $email);
             $customer_name = $user ? $user->name : 'Cher(e) Client(e)';
+            $subscriber = $newsletterMails->firstWhere('email', $email);
+            $token = $user->newsletter_token ?? ($subscriber->verification_token ?? null);
+            $unsubscribe_url = url('/newsletter/unsubscribe', ['token' => $token]);
 
             $data = [
                 'customer_name' => $customer_name,
                 'shop_url' => route('product.byCategory'),
+                'unsubscribe_url'=>$unsubscribe_url,
                 'products' => $products->map(function($product) {
                     return [
                         'id' => $product->id,
@@ -395,30 +401,38 @@ class ProductController extends Controller
         }
     }
 
+
     public function sendPromotionsEmail($id)
     {
-        $promotion = Promotion::with('products')->find($id)->first();
+        $promotion = Promotion::with('products')->find($id);
+
         $products = $promotion->products;
 
-        $users = User::where('isActive', true)->whereNot('isNewsLetter', false)->get();
+        $users = User::where('is_active', true)->whereNot('isNewsLetter', false)->get();
         $newsletterMails = Newsletter::where('isVerified', true)->get();
 
         $userEmails = $users->pluck('email')->toArray();
         $newsletterEmails = $newsletterMails->pluck('email')->toArray();
 
         $mails = collect($userEmails)->merge($newsletterEmails)->unique();
-
+        Log::info(json_encode($mails));
+        $endDate = \Carbon\Carbon::parse($promotion->date_end);
         foreach ($mails as $email) {
             $user = $users->firstWhere('email', $email);
             $customer_name = $user ? $user->name : 'Cher(e) Client(e)';
+            $subscriber = $newsletterMails->firstWhere('email', $email);
+            $token = $user->newsletter_token ?? ($subscriber->verification_token ?? null);
+            $unsubscribe_url = url('/newsletter/unsubscribe', ['token' => $token]);
 
             $data = [
                 'customer_name' => $customer_name,
-                'shop_url' => route('shop.promotions'),
+                'shop_url' => route('home').'#promotions_section',
                 'promo_code' => $promotion->libelle,
-                'days' => now()->diffInDays(\Carbon\Carbon::parse($promotion->date_end)),
-                'hours' => now()->diffInHours(\Carbon\Carbon::parse($promotion->date_end)) % 24,
-                'minutes' => now()->diffInMinutes(\Carbon\Carbon::parse($promotion->date_end)) % 60,
+                'days' => (int)now()->diffInDays($endDate),
+                'hours' => (int)now()->diffInHours($endDate) % 24,
+                'minutes' => (int)now()->diffInMinutes($endDate) % 60,
+                'reduction' => $promotion->reduction_percent,
+                'unsubscribe_url'=>$unsubscribe_url,
                 'products' => $products->map(function ($product) use($promotion) {
                     return [
                         'id' => $product->id,
@@ -432,6 +446,7 @@ class ProductController extends Controller
                     ];
                 })
             ];
+
 
             Mail::to($email)->send(new PromotionsEmail($data));
         }

@@ -3,498 +3,308 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
     <title>Promotions Exceptionnelles | Douxelia</title>
-    <style>
-        /* Styles de base */
+    <style type="text/css">
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
         body {
             margin: 0;
             padding: 0;
-            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
             background-color: #f9f9f9;
-        }
-        
-        /* Conteneur principal */
-        .email-container {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #ffffff;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-        
-        /* En-tête avec animation */
-        .email-header {
-            background: linear-gradient(135deg, #ff6b35, #ff8e53, rgb(213, 13, 253));
-            padding: 25px 30px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .header-animation {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%);
-            background-size: 30px 30px;
-            animation: move 2s linear infinite;
-        }
-        
-        @keyframes move {
-            0% { background-position: 0 0; }
-            100% { background-position: 30px 30px; }
-        }
-        
-        .promo-badge {
-            background-color: #ff4444;
-            color: #ffffff;
-            padding: 10px 20px;
-            border-radius: 25px;
-            font-size: 14px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 15px;
-            display: inline-block;
-            position: relative;
-            z-index: 2;
-            box-shadow: 0 4px 15px rgba(255, 68, 68, 0.3);
-        }
-        
-        .logo {
-            color: #ffffff;
-            font-size: 24px;
-            font-weight: bold;
-            margin: 0;
-            position: relative;
-            z-index: 2;
-        }
-        
-        /* Contenu */
-        .email-content {
-            padding: 40px 30px;
-            text-align: center;
-        }
-        
-        h1 {
-            color: #ff4444;
-            font-family: 'Poppins', sans-serif;
-            font-weight: 700;
-            margin-top: 0;
-            margin-bottom: 15px;
-            font-size: 32px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-        
-        .countdown-banner {
-            background: linear-gradient(135deg, #ff4444, #ff6b35);
-            color: #ffffff;
-            padding: 20px;
-            border-radius: 12px;
-            margin: 25px 0;
-            text-align: center;
-        }
-        
-        .countdown-text {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-        
-        .countdown-timer {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 15px;
-        }
-        
-        .time-unit {
-            background-color: rgba(255,255,255,0.2);
-            padding: 10px 15px;
-            border-radius: 8px;
-            text-align: center;
-            min-width: 60px;
-        }
-        
-        .time-number {
-            font-size: 24px;
-            font-weight: 700;
-            display: block;
-        }
-        
-        .time-label {
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        
-        .subtitle {
-            color: #666;
-            font-size: 18px;
-            margin-bottom: 30px;
-            font-weight: 300;
-        }
-        
-        p {
-            margin-bottom: 25px;
-            color: #555;
-            font-size: 16px;
-        }
-        
-        /* Section produits en promotion */
-        .products-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            margin: 30px 0;
-            justify-content: center;
-        }
-        
-        .product-card {
-            background-color: #ffffff;
-            border: 2px solid #ff4444;
-            border-radius: 15px;
-            padding: 20px;
-            width: 250px;
-            text-align: center;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .product-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 15px 35px rgba(255, 68, 68, 0.25);
-        }
-        
-        .product-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(45deg, transparent, rgba(255,68,68,0.1), transparent);
-            transform: rotate(45deg);
-            transition: all 0.6s;
-            opacity: 0;
-        }
-        
-        .product-card:hover::before {
-            animation: shine 0.6s ease-in-out;
-        }
-        
-        @keyframes shine {
-            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); opacity: 0; }
-            50% { opacity: 1; }
-            100% { transform: translateX(100%) translateY(100%) rotate(45deg); opacity: 0; }
-        }
-        
-        .product-image {
-            width: 100%;
-            height: 180px;
-            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
-            border-radius: 8px;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #999;
-            font-size: 14px;
-            position: relative;
-            z-index: 1;
-        }
-        
-        .discount-tag {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background-color: #ff4444;
-            color: #ffffff;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            z-index: 2;
-        }
-        
-        .product-name {
-            font-weight: 600;
+            font-family: 'Poppins', Arial, sans-serif;
             color: #333;
-            margin-bottom: 8px;
-            font-size: 16px;
-            position: relative;
-            z-index: 1;
+            line-height: 1.6;
         }
-        
-        .price-container {
-            margin-bottom: 15px;
-            position: relative;
-            z-index: 1;
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #ff6b35, #ff8e53, #d50dfd);
         }
-        
-        .old-price {
-            color: #999;
-            text-decoration: line-through;
-            font-size: 14px;
-            margin-right: 8px;
+
+        .gradient-red {
+            background: linear-gradient(135deg, #ff4444, #ff6b35);
         }
-        
-        .new-price {
-            color: #ff4444;
-            font-weight: 700;
-            font-size: 20px;
-        }
-        
-        .savings {
-            color: #28a745;
-            font-size: 12px;
-            font-weight: 600;
-            display: block;
-            margin-top: 5px;
-        }
-        
-        /* Boutons */
+
         .btn-primary {
             display: inline-block;
             background: linear-gradient(135deg, #ff4444, #ff6b35);
-            color: #ffffff !important;
+            color: #fff !important;
             text-decoration: none;
             padding: 16px 40px;
             border-radius: 50px;
             font-weight: 700;
-            margin: 25px 0;
-            transition: all 0.3s ease;
             font-size: 18px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 8px 25px rgba(255, 68, 68, 0.3);
+            transition: all 0.3s ease;
         }
-        
+
         .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 35px rgba(255, 68, 68, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 68, 68, 0.3);
         }
-        
-        .btn-secondary {
+
+        .product-card {
+            border: 1px solid #ffebee;
+            border-radius: 12px;
+            background-color: #ffffff;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .discount-badge {
+            background: #ff4444;
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            z-index: 2;
+        }
+
+        .product-image {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 0 auto;
+            transition: transform 0.3s ease;
+        }
+
+        .product-image:hover {
+            transform: scale(1.03);
+        }
+
+        .old-price {
+            font-size: 14px;
+            color: #999;
+            text-decoration: line-through;
+        }
+
+        .new-price {
+            font-size: 20px;
+            color: #ff4444;
+            font-weight: 700;
+        }
+
+        .savings {
+            color: #28a745;
+            font-size: 12px;
+        }
+
+        .btn-product {
             display: inline-block;
-            background-color: transparent;
-            color: #ff4444 !important;
-            text-decoration: none;
-            padding: 8px 20px;
+            margin-top: 10px;
+            padding: 10px 25px;
             border: 2px solid #ff4444;
+            color: #ff4444;
+            text-decoration: none;
             border-radius: 25px;
             font-weight: 600;
             font-size: 14px;
             transition: all 0.3s ease;
-            position: relative;
-            z-index: 1;
         }
-        
-        .btn-secondary:hover {
-            background-color: #ff4444;
-            color: #ffffff !important;
+
+        .btn-product:hover {
+            background: #ff4444;
+            color: #fff !important;
         }
-        
-        /* Section d'informations */
-        .promo-section {
-            background: linear-gradient(135deg, #fff5f5, #ffe8e8);
-            padding: 30px;
-            margin-top: 30px;
-            border-radius: 15px;
-            border: 2px solid #ff4444;
-            position: relative;
-        }
-        
-        .promo-section::before {
-            content: '🔥';
-            position: absolute;
-            top: -15px;
-            left: 30px;
-            background-color: #ff4444;
-            color: #ffffff;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-        }
-        
-        .promo-section h3 {
-            color: #ff4444;
-            margin-top: 0;
-            margin-bottom: 15px;
-            font-size: 20px;
-            font-weight: 700;
-        }
-        
+
         .promo-code {
-            background-color: #ff4444;
-            color: #ffffff;
+            background: #ff4444;
+            color: #fff;
             padding: 15px 25px;
-            border-radius: 8px;
             font-size: 18px;
-            font-weight: 700;
+            font-weight: bold;
             letter-spacing: 2px;
-            text-align: center;
-            margin: 20px 0;
-            border: 2px dashed #ffffff;
-        }
-        
-        /* Pied de page */
-        .email-footer {
-            background-color: #f5f5f7;
-            padding: 25px 30px;
-            text-align: center;
-            color: #777;
-            font-size: 13px;
-            border-top: 1px solid #eaeaea;
-        }
-        
-        .social-links {
-            margin: 15px 0;
-        }
-        
-        .social-icon {
+            border-radius: 8px;
+            border: 2px dashed #fff;
+            margin: 10px 0;
             display: inline-block;
-            margin: 0 8px;
-            width: 32px;
-            height: 32px;
-            background-color: rgb(213, 13, 253);
-            border-radius: 50%;
+        }
+
+        .countdown-box {
+            background: linear-gradient(135deg, #ff4444, #ff6b35);
+            color: #fff;
+            border-radius: 12px;
             text-align: center;
-            line-height: 32px;
-            color: #ffffff;
-            text-decoration: none;
-            transition: transform 0.3s ease;
+            width: 90%;
+            margin: 0 auto;
         }
-        
-        .social-icon:hover {
-            transform: scale(1.1);
+
+        .countdown-value {
+            font-size: 24px;
+            font-weight: bold;
+            padding: 10px;
         }
-        
-        .footer-links {
+
+        .countdown-label {
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .logo-container {
+            padding: 20px 0 10px;
+            text-align: center;
+        }
+
+        .logo-img {
+            max-height: 60px;
+            max-width: 200px;
+        }
+
+        .header-tagline {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
             margin-top: 15px;
+            backdrop-filter: blur(5px);
         }
-        
-        .footer-links a {
-            color: rgb(213, 13, 253);
-            text-decoration: none;
-            margin: 0 8px;
-        }
-        
-        /* Styles responsifs */
+
         @media only screen and (max-width: 600px) {
-            .email-container {
-                width: 100% !important;
-                border-radius: 0;
+            .btn-primary {
+                padding: 12px 30px;
+                font-size: 16px;
             }
-            
-            .email-content, .email-header, .email-footer {
-                padding: 20px 15px;
+
+            .countdown-value {
+                font-size: 20px;
             }
-            
-            .products-grid {
-                flex-direction: column;
-                align-items: center;
+
+            .promo-code {
+                font-size: 16px;
+                padding: 12px 20px;
             }
-            
-            .product-card {
-                width: 100%;
-                max-width: 280px;
-            }
-            
-            .countdown-timer {
-                flex-wrap: wrap;
-                gap: 10px;
-            }
-            
-            .time-unit {
-                min-width: 45px;
-                padding: 8px 10px;
-            }
-            
-            .time-number {
-                font-size: 18px;
-            }
-            
-            h1 {
-                font-size: 24px;
+
+            .logo-img {
+                max-height: 50px;
+                max-width: 180px;
             }
         }
     </style>
 </head>
-<body>
-    <div class="email-container">
-        <!-- En-tête -->
-        <div class="email-header">
-            <div class="header-animation"></div>
-            <div class="promo-badge">🔥 Promotion Limitée</div>
-            <p class="logo">Douxelia</p>
-        </div>
-        
-        <!-- Contenu principal -->
-        <div class="email-content">
-            <h1>Ventes Flash</h1>
-            <p class="subtitle">Jusqu'à -{{ $reduction_percent }} sur une sélection de produits !</p>
-            
-            <!-- Bannière compte à rebours -->
-            <div class="countdown-banner">
-                <div class="countdown-text">⏰ Offre limitée - Dépêchez-vous !</div>
-                <div class="countdown-timer">
-                    <div class="time-unit">
-                        <span class="time-number">{{$days ?? '02'}}</span>
-                        <span class="time-label">Jours</span>
-                    </div>
-                    <div class="time-unit">
-                        <span class="time-number">{{$hours ?? '14'}}</span>
-                        <span class="time-label">Heures</span>
-                    </div>
-                    <div class="time-unit">
-                        <span class="time-number">{{$minutes ?? '32'}}</span>
-                        <span class="time-label">Minutes</span>
-                    </div>
+<body style="margin:0; padding:0; background-color:#f9f9f9; font-family:'Poppins', Arial, sans-serif; color:#333;">
+    <table align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; margin:0 auto; background:#ffffff; border-radius:8px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);">
+        <!-- HEADER AVEC LOGO -->
+        <tr>
+            <td class="gradient-bg" style="text-align:center; padding:20px; border-radius: 8px 8px 0 0;">
+                <div class="logo-container">
+                <span
+                    style="color:#fff; font-size:24px; font-weight:bold; display: inline-block; margin-bottom: 10px;">Douxelia</span><br>
                 </div>
-            </div>
-            
-            <p>Cher(e) {{$customer_name ?? 'client(e)'}},</p>
-            
-            <p>Ne manquez pas nos <strong>promotions exceptionnelles</strong> ! Des réductions incroyables sur vos produits préférés, mais attention, les stocks sont limités !</p>
-            
-            <!-- Grille de produits en promotion -->
-            <div class="products-grid">
-                @foreach($products as $product)
-                <div class="product-card">
-                    <div class="product-image">
-                        <div class="discount-tag">-{{ $product['discount_percentage'] }}%</div>
-                        @if($product['image_url'])
-                            <img src="{{ $product['image_url'] }}" alt="{{ $product['name'] }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
-                        @else
-                            Image produit
-                        @endif
-                    </div>
-                    <div class="product-name">{{ $product['name'] }}</div>
-                    <div class="price-container">
-                        <span class="old-price">{{ number_format($product['old_price'], 2) }} fcfa</span>
-                        <span class="new-price">{{ number_format($product['new_price'], 2) }} fcfa</span>
-                        <span class="savings">Vous économisez €{{ number_format($product['savings'], 2) }}</span>
-                    </div>
-                    <a href="{{ $product['url'] }}" class="btn-secondary">Profiter de l'offre</a>
+                <div class="header-tagline">
+                    🔥 Promotion Limitée
                 </div>
-                @endforeach
-                
-                @if(count($products) == 0)
-                <p>Aucune promotion disponible pour le moment.</p>
-                @endif
-            </div>
-            
-            <a href="{{$shop_url ?? '#'}}" class="btn
+            </td>
+        </tr>
+
+        <!-- TITRE -->
+        <tr>
+            <td style="padding:30px; text-align:center;">
+                <h1 style="color:#ff4444; font-size:28px; margin:0; font-weight:700; letter-spacing: -0.5px;">Ventes Flash</h1>
+                <p style="color:#666; font-size:16px; margin:10px 0 20px;">
+                    Jusqu'à <strong style="color: #ff4444;">-{{ $data['reduction'] ?? '50' }}%</strong> sur une sélection de produits !
+                </p>
+            </td>
+        </tr>
+
+        <!-- COUNTDOWN -->
+        <tr>
+            <td align="center" style="padding:15px;">
+                <table class="countdown-box" width="90%" cellpadding="0" cellspacing="0" role="presentation">
+                    <tr>
+                        <td colspan="3" style="font-size:16px; font-weight:600; padding:10px;">⏰ Offre limitée - Dépêchez-vous !</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:10px;" class="countdown-value">
+                            {{$days ?? '02'}}<br><span class="countdown-label">Jours</span>
+                        </td>
+                        <td style="padding:10px;" class="countdown-value">
+                            {{$hours ?? '14'}}<br><span class="countdown-label">Heures</span>
+                        </td>
+                        <td style="padding:10px;" class="countdown-value">
+                            {{$minutes ?? '32'}}<br><span class="countdown-label">Minutes</span>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <!-- MESSAGE -->
+        <tr>
+            <td style="padding:20px 30px; text-align:center; font-size:15px; color:#555;">
+                Cher(e) <strong>{{$customer_name ?? 'client(e)'}}</strong>,<br><br>
+                Ne manquez pas nos <strong style="color: #ff4444;">promotions exceptionnelles</strong> ! Des réductions incroyables sur vos produits préférés, mais attention, les stocks sont limités !
+            </td>
+        </tr>
+
+        <!-- PRODUITS -->
+        @if(isset($products) && count($products) > 0)
+            @foreach($products as $product)
+                <tr>
+                    <td align="center" style="padding:15px 20px;">
+                        <table width="100%" cellpadding="0" cellspacing="0" class="product-card">
+                            <tr>
+                                <td align="center" style="padding:25px 15px; position: relative;">
+                                    <!-- Badge réduction -->
+                                    <div class="discount-badge">
+                                        -{{ $product['reduction'] ?? '30' }}%
+                                    </div>
+                                    <!-- Image -->
+                                    <img src="{{ $product['image_url'] ?? 'https://via.placeholder.com/250x150' }}" alt="{{ $product['name'] }}" class="product-image" style="max-height: 200px;">
+                                    <!-- Infos -->
+                                    <div style="font-size:18px; font-weight:600; margin-top:15px; color:#333;">{{ $product['name'] ?? 'Produit' }}</div>
+                                    <div class="old-price">{{ number_format($product['old_price'] ?? 0, 2) }} FCFA</div>
+                                    <div class="new-price">{{ number_format($product['new_price'] ?? 0, 2) }} FCFA</div>
+                                    <div class="savings">Vous économisez {{ number_format($product['savings'] ?? 0, 2) }} FCFA</div>
+                                    <a href="{{ $product['url'] ?? '#' }}" class="btn-product" style="margin-top: 15px; color: #ff4444;">
+                                        Profiter de l'offre
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            @endforeach
+        @else
+            <tr><td align="center" style="padding:20px;">Aucune promotion disponible pour le moment.</td></tr>
+        @endif
+
+        <!-- CTA PRINCIPAL -->
+        <tr>
+            <td align="center" style="padding:30px;">
+                <a href="{{$shop_url ?? '#'}}" class="btn-primary">
+                    Voir toutes les offres
+                </a>
+            </td>
+        </tr>
+
+        <!-- FOOTER -->
+        <tr>
+            <td align="center" style="padding:20px; background:#f5f5f7; font-size:12px; color:#777; border-radius: 0 0 8px 8px;">
+                <p style="margin:0;">&copy; {{ date('Y') }} Douxelia. Tous droits réservés.</p>
+                <p style="margin:10px 0 0;">
+                    <a href="#" style="color:#ff4444; text-decoration:none; margin: 0 5px;">Politique de confidentialité</a> |
+                    <a href="{{route('condGen')}}" style="color:#ff4444; text-decoration:none; margin: 0 5px;">Conditions d'utilisation</a> |
+                    <a href="{{$unsubscribe_url}}" style="color:#ff4444; text-decoration:none; margin: 0 5px;">Se désabonner</a>
+                </p>
+                <p style="margin:10px 0 0; font-size:11px;">
+                    Douxelia, Abidjan – Cocody Riviera Deux, Abobo
+                </p>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

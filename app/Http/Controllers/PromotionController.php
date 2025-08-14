@@ -61,11 +61,11 @@ class PromotionController extends Controller
         if (!auth()->user() || !auth()->user()->is_admin) {
             return redirect()->route('promotions.index')->with('error', 'Accès refusé !');
         }
-    
+
         $promotion = Promotion::findOrFail($id);
         $promotion->is_active = !$promotion->is_active;
         $promotion->save();
-    
+
         return redirect()->route('promotions.index')->with('success', 'Statut de la promotion mis à jour !');
     }
 
@@ -123,6 +123,7 @@ class PromotionController extends Controller
         }
 
         $promotion = Promotion::with('products')->findOrFail($id);
+
         if($promotion->is_active && !empty($promotion->products)){
             $this->sendPromotionsEmail($promotion->id);
         }
@@ -147,7 +148,7 @@ class PromotionController extends Controller
         return redirect()->route('promotions.index')->with('success', 'Promotion supprimée avec succès !');
 
     }
-    
+
     public function sendNewArrivalsEmail()
     {
         $products = Product::where('product_status', 'new_arrival')
@@ -166,10 +167,14 @@ class PromotionController extends Controller
         foreach ($mails as $email) {
             $user = $users->firstWhere('email', $email);
             $customer_name = $user ? $user->name : 'Cher(e) Client(e)';
+            $subscriber = $newsletterMails->firstWhere('email', $email);
+            $token = $user->newsletter_token ?? ($subscriber->verification_token ?? null);
+            $unsubscribe_url = url('/newsletter/unsubscribe', ['token' => $token]);
 
             $data = [
                 'customer_name' => $customer_name,
                 'shop_url' => route('product.byCategory'),
+                'unsubscribe_url'=>$unsubscribe_url,
                 'products' => $products->map(function($product) {
                     return [
                         'id' => $product->id,
@@ -188,7 +193,8 @@ class PromotionController extends Controller
 
     public function sendPromotionsEmail($id)
     {
-        $promotion = Promotion::with('products')->find($id)->first();
+        $promotion = Promotion::with('products')->find($id);
+
         $products = $promotion->products;
 
         $users = User::where('is_active', true)->whereNot('isNewsLetter', false)->get();
@@ -199,19 +205,23 @@ class PromotionController extends Controller
 
         $mails = collect($userEmails)->merge($newsletterEmails)->unique();
         Log::info(json_encode($mails));
-
+        $endDate = \Carbon\Carbon::parse($promotion->date_end);
         foreach ($mails as $email) {
             $user = $users->firstWhere('email', $email);
             $customer_name = $user ? $user->name : 'Cher(e) Client(e)';
+            $subscriber = $newsletterMails->firstWhere('email', $email);
+            $token = $user->newsletter_token ?? ($subscriber->verification_token ?? null);
+            $unsubscribe_url = url('/newsletter/unsubscribe', ['token' => $token]);
 
             $data = [
                 'customer_name' => $customer_name,
                 'shop_url' => route('home').'#promotions_section',
                 'promo_code' => $promotion->libelle,
-                'days' => now()->diffInDays(\Carbon\Carbon::parse($promotion->date_end)),
-                'hours' => now()->diffInHours(\Carbon\Carbon::parse($promotion->date_end)) % 24,
-                'minutes' => now()->diffInMinutes(\Carbon\Carbon::parse($promotion->date_end)) % 60,
+                'days' => (int)now()->diffInDays($endDate),
+                'hours' => (int)now()->diffInHours($endDate) % 24,
+                'minutes' => (int)now()->diffInMinutes($endDate) % 60,
                 'reduction' => $promotion->reduction_percent,
+                'unsubscribe_url'=>$unsubscribe_url,
                 'products' => $products->map(function ($product) use($promotion) {
                     return [
                         'id' => $product->id,
@@ -225,6 +235,7 @@ class PromotionController extends Controller
                     ];
                 })
             ];
+
 
             Mail::to($email)->send(new PromotionsEmail($data));
         }

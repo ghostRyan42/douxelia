@@ -35,7 +35,7 @@
                 </div>
                 <h2 class="text-xl font-semibold text-gray-800">Recherche avancée</h2>
             </div>
-        
+
             <!-- Champ de recherche large -->
             <div class="mb-6">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Recherche</label>
@@ -45,16 +45,16 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
-                    <input 
-                        type="text" 
-                        name="search" 
-                        value="{{ request('search') }}" 
-                        placeholder="Rechercher un produit..." 
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Rechercher un produit..."
                         class="w-full pl-10 pr-4 py-2 rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition duration-150"
                     />
                 </div>
             </div>
-        
+
             <!-- Champs supplémentaires sous forme de grille -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <!-- Catégorie -->
@@ -69,7 +69,7 @@
                         @endforeach
                     </select>
                 </div>
-        
+
                 <!-- Statut -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Statut</label>
@@ -79,7 +79,7 @@
                         <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactif</option>
                     </select>
                 </div>
-        
+
                 <!-- Statut produit -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Statut produit</label>
@@ -92,32 +92,32 @@
                         @endforeach
                     </select>
                 </div>
-        
+
                 <!-- Prix min -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Prix min</label>
-                    <input 
-                        type="number" 
-                        name="min_price" 
-                        placeholder="0" 
-                        value="{{ request('min_price') }}" 
+                    <input
+                        type="number"
+                        name="min_price"
+                        placeholder="0"
+                        value="{{ request('min_price') }}"
                         class="w-full pl-3 pr-4 py-2 rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:ring-indigo-200"
                     />
                 </div>
-        
+
                 <!-- Prix max -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Prix max</label>
-                    <input 
-                        type="number" 
-                        name="max_price" 
-                        placeholder="9999" 
-                        value="{{ request('max_price') }}" 
+                    <input
+                        type="number"
+                        name="max_price"
+                        placeholder="9999"
+                        value="{{ request('max_price') }}"
                         class="w-full pl-3 pr-4 py-2 rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:ring-indigo-200"
                     />
                 </div>
             </div>
-        
+
             <!-- Boutons -->
             <div class="flex flex-col md:flex-row gap-3 mt-6">
                 <button type="submit" class="w-full bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition duration-200 font-medium flex justify-center items-center">
@@ -147,7 +147,7 @@
                                     {{ $product->product_status->label() }}
                                 </span>
                             </div>
-                            
+
                             <div class="flex items-center mb-3">
                                 @if ($product->image)
                                     <img src="{{ $product->image_url }}" alt="Image" class="w-16 h-16 rounded-md object-cover mr-4">
@@ -156,24 +156,24 @@
                                         <span class="text-gray-400 text-xs">Pas d'image</span>
                                     </div>
                                 @endif
-                                
+
                                 <div>
                                     <p class="text-gray-500 text-sm mb-1">Catégorie: <span class="font-medium">{{ $product->category->name }}</span></p>
                                     <p class="text-gray-900 font-bold">{{ number_format($product->price, 0, ',', ' ') }} FCFA</p>
                                 </div>
                             </div>
-                            
-                            <div class="flex justify-end space-x-4 pt-2 border-t border-gray-100">
+
+                            <div class="mt-4 pt-3 border-t border-gray-100 flex justify-around">
                                 <!-- Bouton Voir -->
                                 <a href="{{ route('products.show', $product->id) }}" class="text-blue-500">
                                     <i class="fas fa-eye text-lg"></i>
                                 </a>
-                                
+
                                 <!-- Bouton Modifier -->
                                 <a href="{{ route('products.edit', $product->id) }}" class="text-yellow-500">
                                     <i class="fas fa-pencil-alt text-lg"></i>
                                 </a>
-                                
+
                                 <!-- Bouton Supprimer -->
                                 <form action="{{ route('products.destroy', $product->id) }}" method="POST"
                                     onsubmit="event.preventDefault(); Swal.fire({
@@ -202,7 +202,7 @@
                 @endforeach
             </div>
         </div>
-        
+
 
         <!-- Affichage desktop - Table -->
         <div class="hidden sm:block overflow-hidden bg-white rounded-lg border border-gray-200">

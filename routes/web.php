@@ -18,6 +18,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PromotionController;
 
 use App\Http\Controllers\AIserviceController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NewsletterController;
 
 Route::get('/', function () {
@@ -63,6 +64,11 @@ Route::post('/email/verification-notification', function (Request $request) {
 
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
 Route::get('/newsletter/verify/{token}', [NewsletterController::class, 'verifyByLink']);
+Route::post('/newsletter/unsubscribe/user', [NewsletterController::class, 'unsubscribe_user'])->name('newsletter.unsubscribe.user');
+Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+
+
+Route::post('/aboutUs/message', [MessageController::class, 'store'])->name('aboutUs.message');
 
 
 
@@ -73,7 +79,7 @@ Route::middleware(['auth:web'/*,'verified'*/])->group(function () {
     Route::post('/cart/update-quantity', 'App\Http\Controllers\CartController@updateQuantity')->name('cart.update-quantity');
     Route::get('/cart/count', 'App\Http\Controllers\CartController@count')->name('cart.count');
     Route::get('/cart/details', 'App\Http\Controllers\CartController@index')->name('cart.index');
-    
+
     // Favoris
     Route::post('/wishlist/add', 'App\Http\Controllers\WishlistController@add')->name('wishlist.add');
     Route::post('/wishlist/remove', 'App\Http\Controllers\WishlistController@remove')->name('wishlist.remove');
@@ -102,7 +108,7 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['admin'/*,'verified'*/])->prefix('admin')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
-    
+
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);
     Route::resource('orders', OrderController::class);
@@ -111,7 +117,8 @@ Route::middleware(['admin'/*,'verified'*/])->prefix('admin')->group(function () 
     Route::resource('users', UserController::class);
     Route::resource('reviews', ReviewController::class);
     Route::resource('promotions', PromotionController::class);
-    
+    Route::resource('messages', MessageController::class);
+
     Route::post('promotions/toggle/{id}', [PromotionController::class, 'toggle'])->name('admin.promotions.toggle');
     Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggleStatus');
     Route::get('configurations', [ConfigurationController::class, 'index'])->name('configurations.index');
@@ -120,8 +127,6 @@ Route::middleware(['admin'/*,'verified'*/])->prefix('admin')->group(function () 
     Route::resource('configurations', ConfigurationController::class);
     Route::post('/generateProdDesc', [AIserviceController::class, 'generateProduitDescription'])->name('ai.prod_desc');
     Route::post('/generateCategDesc', [AIserviceController::class, 'generateCategDescription'])->name('ai.categ_desc');
-
-
 
 });
 

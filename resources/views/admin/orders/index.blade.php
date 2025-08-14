@@ -77,13 +77,10 @@
                     <div class="mt-4 pt-3 border-t border-gray-100 flex justify-around">
                         <a href="{{ route('orders.show', $order->id) }}" class="flex items-center gap-1 text-blue-500">
                             <i class="fas fa-eye text-lg text-black"></i>
-
                         </a>
 
                         <a href="{{ route('orders.edit', $order->id) }}" class="flex items-center gap-1 text-yellow-500">
                             <i class="fas fa-pencil-alt text-lg text-black"></i>
-
-
                         </a>
 
                         <form action="{{ route('orders.destroy', $order->id) }}" method="POST" class="inline"

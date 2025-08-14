@@ -21,7 +21,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'last_name',
         'email',
         'password',
-        'is_admin', 
+        'is_admin',
         'is_active',
     ];
 
@@ -59,7 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function isAdmin(): bool
     {
-        return $this->is_admin; 
+        return $this->is_admin;
     }
 
     public function favorites()
