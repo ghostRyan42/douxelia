@@ -127,9 +127,15 @@
                                                 <div class="col-md-6">
                                                     <form method="POST" action="{{ route('aboutUs.message') }}">
                                                         @csrf
-                                                        <div class="mb-3">
-                                                            <input type="text" name="nom" class="form-control" placeholder="Votre nom" required>
-                                                        </div>
+
+                                                        @auth
+                                                            <input type="hidden" name="user_id" value="{{ Auth::user()->id }}">
+                                                        @else
+                                                            <div class="mb-3">
+                                                                <input type="text" name="nom" class="form-control" placeholder="Votre nom" required>
+                                                            </div>
+                                                        @endauth
+
                                                         <div class="mb-3">
                                                             <textarea name="message" class="form-control" rows="4" placeholder="Votre message" required></textarea>
                                                         </div>

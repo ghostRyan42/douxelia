@@ -31,6 +31,12 @@
             </div>
 
             <div class="flex gap-3 mt-6">
+                @if($message->user_id)
+                    <a href="{{ route('users.show', $message->user_id) }}" class="text-blue-500 hover:text-blue-700">
+                        <i class="fas fa-eye text-lg text-black"></i>
+                    </a>
+                @endif
+
                 <!-- Bouton Supprimer -->
                 <form action="{{ route('messages.destroy', $message->id) }}" method="POST" onclick="event.preventDefault(); Swal.fire({
                                                                     title: 'Êtes-vous sûr ?',

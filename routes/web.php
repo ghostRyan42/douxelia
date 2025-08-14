@@ -71,7 +71,6 @@ Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'uns
 Route::post('/aboutUs/message', [MessageController::class, 'store'])->name('aboutUs.message');
 
 
-
 Route::middleware(['auth:web'/*,'verified'*/])->group(function () {
     // Panier
     Route::post('/cart/add', 'App\Http\Controllers\CartController@add')->name('cart.add');

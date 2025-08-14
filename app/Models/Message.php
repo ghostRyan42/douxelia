@@ -9,7 +9,11 @@ class Message extends Model
     //
     protected $fillable = [
         'nom',
-        'message'
-
+        'message',
+        'user_id',
     ];
+
+    public function user(){
+        return $this->belongsTo((User::class));
+    }
 }

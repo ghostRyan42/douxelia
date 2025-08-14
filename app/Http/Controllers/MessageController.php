@@ -11,21 +11,31 @@ use Illuminate\Support\Facades\Notification;
 class MessageController extends Controller
 {
     public function store (Request $request){
+
         $request->validate([
-            'nom' => 'required|string|max:255',
+            'nom' => 'nullable|string|max:255',
+            'user_id'=>'nullable',
             'message' => 'required|string',
         ]);
+
+        if($request->user_id){
+            $user = User::find($request->user_id);
+            $nom = $user->name . ' ' . $user->last_name;
+        }else{
+            $nom = $request->nom;
+        }
+
         $message = Message::create([
-            'nom' => $request->nom,
+            'nom' => $nom,
             'message' => $request->message,
+            'user_id' => $request->user_id
         ]);
 
         $admins = User::where('is_admin', true)->get();
         if ($admins) {
             Notification::send($admins, new MessageNotification($message));
         }
-        return back()->with('success', 'Votre message a été envoyé.');
-
+        return redirect()->route('aboutUs')->with('success', 'Votre message a été envoyé.');
     }
 
     public function index (){
@@ -48,7 +58,7 @@ class MessageController extends Controller
         }
         $message->delete();
         return redirect()->route('messages.index')->with('success', 'Message supprimé avec succès.');
-       
+
 
     }
 }
