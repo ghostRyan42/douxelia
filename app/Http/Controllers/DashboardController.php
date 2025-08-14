@@ -21,6 +21,15 @@ class DashboardController extends Controller
         
         // Récupérer les 10 derniers produits
         $products = Product::latest()->limit(10)->get(); 
+        $userLoginChart = User::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->groupBy('date')
+            ->orderBy('date', 'asc')
+            ->get();
+        $orderChart = Order::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->groupBy('date')
+            ->orderBy('date', 'asc')
+            ->get();
+
 
         // Retourner la vue avec les données
         return view('admin.dashboard', compact('totalProducts', 'totalUsers', 'totalOrders', 'totalCategories', 'products'));
