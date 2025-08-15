@@ -16,17 +16,21 @@ class MessageController extends Controller
             'nom' => 'nullable|string|max:255',
             'user_id'=>'nullable',
             'message' => 'required|string',
+            'email' => 'nullable|string',
         ]);
 
         if($request->user_id){
             $user = User::find($request->user_id);
             $nom = $user->name . ' ' . $user->last_name;
+            $email = $user->email;
         }else{
             $nom = $request->nom;
+            $email = $request->email;
         }
 
         $message = Message::create([
             'nom' => $nom,
+            'email' => $email,
             'message' => $request->message,
             'user_id' => $request->user_id
         ]);
@@ -58,7 +62,6 @@ class MessageController extends Controller
         }
         $message->delete();
         return redirect()->route('messages.index')->with('success', 'Message supprimé avec succès.');
-
 
     }
 }

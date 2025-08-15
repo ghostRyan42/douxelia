@@ -4,9 +4,9 @@
 <div class="container-fluid mt-4">
     <div class="row">
         <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2><i class="bi bi-gear-fill me-2"></i>Configuration des Sections</h2>
-                <nav aria-label="breadcrumb">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+                <h2 class="mb-2 mb-md-0"><i class="bi bi-gear-fill me-2"></i>Configuration des Sections</h2>
+                <nav aria-label="breadcrumb" class="mt-2 mt-md-0">
                     <ol class="breadcrumb mb-0">
                         <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
                         <li class="breadcrumb-item active">Configuration des Sections</li>
@@ -39,7 +39,7 @@
                         @csrf
                         
                         @if(!empty($configs) && $configs->count() > 0)
-                            <!-- Navigation par onglets -->
+                            <!-- Navigation par onglets - Responsive avec dropdown sur mobile -->
                             <ul class="nav nav-tabs nav-fill mb-4" id="configTabs" role="tablist">
                                 @foreach($configs as $index => $config)
                                     <li class="nav-item" role="presentation">
@@ -65,12 +65,12 @@
                                         role="tabpanel" 
                                         aria-labelledby="tab-{{ $config->label }}">
                                         
-                                        <div class="row g-4">
-                                            <div class="col-lg-5">
-                                                <!-- Carte de configuration -->
+                                        <div class="row g-3 g-lg-4">
+                                            <!-- Configuration - Mobile d'abord, Desktop ensuite -->
+                                            <div class="col-12 col-xl-5 order-2 order-xl-1">
                                                 <div class="card h-100 border-0 shadow-sm">
-                                                    <div class="card-header d-flex justify-content-between align-items-center bg-white">
-                                                        <h5 class="mb-0">Configuration</h5>
+                                                    <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center bg-white">
+                                                        <h5 class="mb-2 mb-sm-0">Configuration</h5>
                                                         <span class="badge bg-primary">{{ $config->label }}</span>
                                                     </div>
                                                     <div class="card-body">
@@ -89,9 +89,6 @@
                                                                         <option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>
                                                                             carousel défilant
                                                                         </option>
-                                                                        {{--<option value="3" {{ $config->numero == '3' ? 'selected' : '' }}>
-                                                                            Bannière avec carrousel
-                                                                        </option>--}}
                                                                     @elseif($config->label == 'lastest_prods')
                                                                         <option value="1" {{ $config->numero == '1' ? 'selected' : '' }}>
                                                                             slider défilant
@@ -99,30 +96,6 @@
                                                                         <option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>
                                                                             Grille défilante
                                                                         </option>
-                                                                        {{--<option value="3" {{ $config->numero == '3' ? 'selected' : '' }}>
-                                                                            Liste horizontale
-                                                                        </option>--}}
-                                                                    {{--@elseif($config->label == 'product_details')
-                                                                        <option value="1" {{ $config->numero == '1' ? 'selected' : '' }}>
-                                                                            Mode classique
-                                                                        </option>
-                                                                        <option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>
-                                                                            Mode moderne
-                                                                        </option>
-                                                                    @elseif($config->label == 'categ_layout')
-                                                                        <option value="1" {{ $config->numero == '1' ? 'selected' : '' }}>
-                                                                            Disposition en grille
-                                                                        </option>
-                                                                        <option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>
-                                                                            Disposition en liste
-                                                                        </option>--}}
-                                                                    {{--@elseif($config->label == 'deal_of_week')
-                                                                        <option value="1" {{ $config->numero == '1' ? 'selected' : '' }}>
-                                                                            Affichage avec minuteur
-                                                                        </option>
-                                                                        <option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>
-                                                                            Affichage simple
-                                                                        </option>--}}
                                                                     @elseif($config->label == 'preloader')
                                                                         <option value="1" {{ $config->numero == '1' ? 'selected' : '' }}>
                                                                             chargement Panier
@@ -130,9 +103,6 @@
                                                                         <option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>
                                                                             Cubes animés
                                                                         </option>
-                                                                        {{--<option value="3" {{ $config->numero == '3' ? 'selected' : '' }}>
-                                                                            Sans préchargeur
-                                                                        </option>--}}
                                                                     @else
                                                                         <option value="1" {{ $config->numero == '1' ? 'selected' : '' }}>Option 1</option>
                                                                         <option value="2" {{ $config->numero == '2' ? 'selected' : '' }}>Option 2</option>
@@ -143,7 +113,8 @@
                                                             
                                                             <div class="alert alert-info">
                                                                 <i class="bi bi-info-circle me-2"></i>
-                                                                Changer l'option modifiera l'affichage de cette section sur le site.
+                                                                <span class="d-none d-sm-inline">Changer l'option modifiera l'affichage de cette section sur le site.</span>
+                                                                <span class="d-sm-none">Modifie l'affichage de cette section.</span>
                                                             </div>
                                                         @else
                                                             <!-- Configuration par texte -->
@@ -160,19 +131,23 @@
                                                                     <div class="btn-group btn-group-sm" role="group">
                                                                         <button type="button" class="btn btn-outline-secondary format-btn" data-format="bold" data-editor="{{ $config->label }}">
                                                                             <i class="bi bi-type-bold"></i>
+                                                                            <span class="d-none d-sm-inline ms-1">Gras</span>
                                                                         </button>
                                                                         <button type="button" class="btn btn-outline-secondary format-btn" data-format="italic" data-editor="{{ $config->label }}">
                                                                             <i class="bi bi-type-italic"></i>
+                                                                            <span class="d-none d-sm-inline ms-1">Italique</span>
                                                                         </button>
                                                                         <button type="button" class="btn btn-outline-secondary format-btn" data-format="underline" data-editor="{{ $config->label }}">
                                                                             <i class="bi bi-type-underline"></i>
+                                                                            <span class="d-none d-sm-inline ms-1">Souligné</span>
                                                                         </button>
                                                                     </div>
                                                                 </div>
                                                                 
                                                                 <div class="alert alert-info">
                                                                     <i class="bi bi-info-circle me-2"></i>
-                                                                    Ce texte sera affiché dans la section {{ $config->description }}. 
+                                                                    <span class="d-none d-md-inline">Ce texte sera affiché dans la section {{ $config->description }}.</span>
+                                                                    <span class="d-md-none">Texte affiché dans {{ $config->description }}.</span>
                                                                 </div>
                                                             </div>
                                                         @endif
@@ -180,19 +155,23 @@
                                                 </div>
                                             </div>
                                             
-                                            <div class="col-lg-7">
-                                                <!-- Carte de prévisualisation -->
+                                            <!-- Prévisualisation - Mobile d'abord, Desktop ensuite -->
+                                            <div class="col-12 col-xl-7 order-1 order-xl-2">
                                                 <div class="card h-100 border-0 shadow-sm">
                                                     <div class="card-header bg-white">
-                                                        <div class="d-flex justify-content-between align-items-center">
-                                                            <h5 class="mb-0">
-                                                                <i class="bi bi-eye me-2"></i>Prévisualisation
+                                                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center">
+                                                            <h5 class="mb-2 mb-sm-0">
+                                                                <i class="bi bi-eye me-2"></i>
+                                                                <span class="d-none d-sm-inline">Prévisualisation</span>
+                                                                <span class="d-sm-none">Aperçu</span>
                                                             </h5>
                                                             <span class="badge bg-secondary disposition-text">
                                                                 @if(is_numeric($config->numero))
-                                                                    Option {{ $config->numero }}
+                                                                    <span class="d-none d-sm-inline">Option {{ $config->numero }}</span>
+                                                                    <span class="d-sm-none">Opt. {{ $config->numero }}</span>
                                                                 @else
-                                                                    Zone de texte
+                                                                    <span class="d-none d-sm-inline">Zone de texte</span>
+                                                                    <span class="d-sm-none">Texte</span>
                                                                 @endif
                                                             </span>
                                                         </div>
@@ -203,26 +182,31 @@
                                                          data-config-label="{{ $config->label }}"
                                                          data-config-value="{{ $config->numero }}">
                                                         <div class="preview-content">
-                                                            <div class="d-flex justify-content-center align-items-center p-5 bg-light">
+                                                            <div class="d-flex justify-content-center align-items-center p-3 p-md-5 bg-light">
                                                                 <div class="text-center">
                                                                     <div class="spinner-border text-primary mb-3" role="status">
                                                                         <span class="visually-hidden">Chargement...</span>
                                                                     </div>
-                                                                    <p class="mb-0 text-muted">Chargement de l'aperçu...</p>
+                                                                    <p class="mb-0 text-muted small">
+                                                                        <span class="d-none d-sm-inline">Chargement de l'aperçu...</span>
+                                                                        <span class="d-sm-none">Chargement...</span>
+                                                                    </p>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                     
                                                     <div class="card-footer bg-light">
-                                                        <div class="d-flex justify-content-between align-items-center">
-                                                            <small class="text-muted">
+                                                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center">
+                                                            <small class="text-muted mb-2 mb-sm-0">
                                                                 <i class="bi bi-info-circle me-1"></i>
-                                                                Aperçu indicatif de la zone concernée
+                                                                <span class="d-none d-md-inline">Aperçu indicatif de la zone concernée</span>
+                                                                <span class="d-md-none">Aperçu indicatif</span>
                                                             </small>
-                                                            <button type="button" class="btn btn-sm btn-outline-secondary refresh-preview" 
+                                                            <button type="button" class="btn btn-sm btn-outline-secondary refresh-preview align-self-end align-self-sm-center" 
                                                                     data-target="preview-{{ $config->label }}">
-                                                                <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+                                                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                                                <span class="d-none d-sm-inline">Actualiser</span>
                                                             </button>
                                                         </div>
                                                     </div>
@@ -239,12 +223,16 @@
                             </div>
                         @endif
                         
-                        <div class="mt-4 d-flex justify-content-between">
-                            <button type="button" class="btn btn-outline-secondary" id="resetConfigBtn">
-                                <i class="bi bi-arrow-counterclockwise me-2"></i>Réinitialiser
+                        <div class="mt-4 d-flex flex-column flex-sm-row justify-content-between gap-2">
+                            <button type="button" class="btn btn-outline-secondary order-2 order-sm-1" id="resetConfigBtn">
+                                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                                <span class="d-none d-sm-inline">Réinitialiser</span>
+                                <span class="d-sm-none">Reset</span>
                             </button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-save me-2"></i>Enregistrer les modifications
+                            <button type="submit" class="btn btn-primary order-1 order-sm-2">
+                                <i class="bi bi-save me-2"></i>
+                                <span class="d-none d-sm-inline">Enregistrer les modifications</span>
+                                <span class="d-sm-none">Sauvegarder</span>
                             </button>
                         </div>
                     </form>
@@ -257,8 +245,16 @@
 <!-- Scripts pour la gestion des aperçus dynamiques -->
 <script>
 document.addEventListener("DOMContentLoaded", function() {
+
+    // Initialisation forcée des dropdowns
+    const dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'));
+    const dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+        return new bootstrap.Dropdown(dropdownToggleEl);
+    });
+        
     // Initialisation des prévisualisations au chargement
     initPreviews();
+    
     
     // Gestion des sélecteurs de disposition
     document.querySelectorAll('.disposition-selector').forEach(select => {
@@ -312,22 +308,31 @@ document.addEventListener("DOMContentLoaded", function() {
     });
     
     // Gestion du bouton de réinitialisation
-    document.getElementById('resetConfigBtn').addEventListener('click', function() {
-        Swal.fire({
-            title: 'Êtes-vous sûr ?',
-            text: "Cette action réinitialisera toutes les configurations.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Oui, réinitialiser',
-            cancelButtonText: 'Annuler'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.reload();
+    const resetBtn = document.getElementById('resetConfigBtn');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Êtes-vous sûr ?',
+                    text: "Cette action réinitialisera toutes les configurations.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Oui, réinitialiser',
+                    cancelButtonText: 'Annuler'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.reload();
+                    }
+                });
+            } else {
+                if (confirm('Êtes-vous sûr de vouloir réinitialiser toutes les configurations ?')) {
+                    window.location.reload();
+                }
             }
         });
-    });
+    }
     
     // Fonction pour initialiser toutes les prévisualisations
     function initPreviews() {
@@ -382,8 +387,12 @@ document.addEventListener("DOMContentLoaded", function() {
         const selectedText = selectElement.options[selectElement.selectedIndex].text;
         const configLabel = previewContainer.getAttribute('data-config-label');
         
-        // Met à jour le texte descriptif
-        dispositionText.textContent = `Option ${selectedValue}`;
+        // Met à jour le texte descriptif de manière responsive
+        if (window.innerWidth < 576) {
+            dispositionText.innerHTML = `<span class="d-sm-none">Opt. ${selectedValue}</span><span class="d-none d-sm-inline">Option ${selectedValue}</span>`;
+        } else {
+            dispositionText.textContent = `Option ${selectedValue}`;
+        }
         
         // Affiche un indicateur de chargement
         showLoadingPreview(previewContent);
@@ -404,47 +413,53 @@ document.addEventListener("DOMContentLoaded", function() {
             : `
                 <div class="preview-responsive">
                     <!-- Navigation par onglets pour responsive -->
-                    <ul class="nav nav-pills nav-fill mb-3 bg-light p-2" id="responsive-tabs-${configLabel}" role="tablist">
+                    <ul class="nav nav-pills nav-fill mb-2 bg-light p-1 p-md-2" id="responsive-tabs-${configLabel}" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" 
+                            <button class="nav-link active small" 
                                     id="desktop-tab-${configLabel}" 
                                     data-bs-toggle="tab" 
                                     data-bs-target="#desktop-${configLabel}" 
                                     type="button" role="tab" 
                                     aria-selected="true">
-                                <i class="bi bi-display me-2"></i>Desktop
+                                <i class="bi bi-display me-1"></i>
+                                <span class="d-none d-sm-inline">Desktop</span>
+                                <span class="d-sm-none">PC</span>
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" 
+                            <button class="nav-link small" 
                                     id="tablet-tab-${configLabel}" 
                                     data-bs-toggle="tab" 
                                     data-bs-target="#tablet-${configLabel}" 
                                     type="button" role="tab" 
                                     aria-selected="false">
-                                <i class="bi bi-tablet me-2"></i>Tablette
+                                <i class="bi bi-tablet me-1"></i>
+                                <span class="d-none d-sm-inline">Tablette</span>
+                                <span class="d-sm-none">Tab</span>
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" 
+                            <button class="nav-link small" 
                                     id="mobile-tab-${configLabel}" 
                                     data-bs-toggle="tab" 
                                     data-bs-target="#mobile-${configLabel}" 
                                     type="button" role="tab" 
                                     aria-selected="false">
-                                <i class="bi bi-phone me-2"></i>Mobile
+                                <i class="bi bi-phone me-1"></i>
+                                <span class="d-none d-sm-inline">Mobile</span>
+                                <span class="d-sm-none">Mob</span>
                             </button>
                         </li>
                     </ul>
                     
                     <!-- Contenu des onglets -->
-                    <div class="tab-content" id="responsive-content-${configLabel}" style="max-height:400px;">
+                    <div class="tab-content" id="responsive-content-${configLabel}" style="max-height:250px;">
                         <!-- Vue Desktop -->
                         <div class="tab-pane fade show active preview-device" 
                             id="desktop-${configLabel}" 
                             role="tabpanel">
                             <div class="device-frame desktop-frame">
-                                <video class="w-100 h-100" autoplay loop muted style="width:100%; heigh:100%; object-fit:fill;">
+                                <video class="w-100 h-100" autoplay loop muted style="width:100%; height:100%; object-fit:fill;">
                                     <source src="/assets/config/video/${configLabel}_${selectedValue}_desktop.mp4" type="video/mp4">
                                     Votre navigateur ne supporte pas la lecture vidéo.
                                 </video>
@@ -456,7 +471,7 @@ document.addEventListener("DOMContentLoaded", function() {
                             id="tablet-${configLabel}" 
                             role="tabpanel">
                             <div class="device-frame tablet-frame">
-                                <video class="w-100 h-100" autoplay loop muted style="width:100%; heigh:100%; object-fit:fill;">
+                                <video class="w-100 h-100" autoplay loop muted style="width:100%; height:100%; object-fit:fill;">
                                     <source src="/assets/config/video/${configLabel}_${selectedValue}_tablet.mp4" type="video/mp4">
                                     Votre navigateur ne supporte pas la lecture vidéo.
                                 </video>
@@ -468,7 +483,7 @@ document.addEventListener("DOMContentLoaded", function() {
                             id="mobile-${configLabel}" 
                             role="tabpanel">
                             <div class="device-frame mobile-frame">
-                                <video class="w-100 h-100" autoplay loop muted style="width:100%; heigh:100%; object-fit:fill;">
+                                <video class="w-100 h-100" autoplay loop muted style="width:100%; height:100%; object-fit:fill;">
                                     <source src="/assets/config/video/${configLabel}_${selectedValue}_mobile.mp4" type="video/mp4">
                                     Votre navigateur ne supporte pas la lecture vidéo.
                                 </video>
@@ -483,10 +498,12 @@ document.addEventListener("DOMContentLoaded", function() {
             videos.forEach(video => {
                 video.addEventListener('error', function() {
                     const tabPane = this.closest('.tab-pane');
-                    const deviceType = tabPane.id.split('-')[0]; // desktop, tablet ou mobile
+                    const deviceType = tabPane ? tabPane.id.split('-')[0] : 'desktop';
                     
                     // Fallback en cas d'erreur pour chaque appareil
-                    tabPane.querySelector('.device-frame').innerHTML = getDeviceFallbackPreview(configLabel, selectedValue, selectedText, deviceType);
+                    if (tabPane) {
+                        tabPane.querySelector('.device-frame').innerHTML = getDeviceFallbackPreview(configLabel, selectedValue, selectedText, deviceType);
+                    }
                 });
             });
         }, 500);
@@ -525,15 +542,17 @@ document.addEventListener("DOMContentLoaded", function() {
                 break;
         }
         
+        const isMobile = window.innerWidth < 576;
+        
         return `
-            <div class="d-flex justify-content-center align-items-center bg-secondary p-4 text-white h-100">
+            <div class="d-flex justify-content-center align-items-center bg-secondary p-2 p-md-4 text-white h-100">
                 <div class="text-center">
-                    <div class="mb-3">
-                        <i class="bi bi-${icon}" style="font-size: 2rem;"></i>
-                        <i class="bi bi-${deviceIcon}" style="font-size: 1.5rem;"></i>
+                    <div class="mb-2 mb-md-3">
+                        <i class="bi bi-${icon}" style="font-size: ${isMobile ? '1.5rem' : '2rem'};"></i>
+                        <i class="bi bi-${deviceIcon}" style="font-size: ${isMobile ? '1rem' : '1.5rem'};"></i>
                     </div>
-                    <h4 class="mb-2">${text}</h4>
-                    <p class="mb-0">${configLabel} - Option ${value} - Vue ${deviceName}</p>
+                    <h4 class="mb-1 mb-md-2 ${isMobile ? 'h6' : 'h4'}">${text}</h4>
+                    <p class="mb-0 small">${configLabel} - Option ${value} - Vue ${deviceName}</p>
                 </div>
             </div>
         `;
@@ -567,13 +586,17 @@ document.addEventListener("DOMContentLoaded", function() {
     
     // Fonction pour afficher un indicateur de chargement
     function showLoadingPreview(container) {
+        const isMobile = window.innerWidth < 576;
+        
         container.innerHTML = `
-            <div class="d-flex justify-content-center align-items-center p-5 bg-light">
+            <div class="d-flex justify-content-center align-items-center p-3 p-md-5 bg-light">
                 <div class="text-center">
-                    <div class="spinner-border text-primary mb-3" role="status">
+                    <div class="spinner-border text-primary mb-2 mb-md-3 ${isMobile ? 'spinner-border-sm' : ''}" role="status">
                         <span class="visually-hidden">Chargement...</span>
                     </div>
-                    <p class="mb-0 text-muted">Chargement de l'aperçu...</p>
+                    <p class="mb-0 text-muted ${isMobile ? 'small' : ''}">
+                        ${isMobile ? 'Chargement...' : 'Chargement de l\'aperçu...'}
+                    </p>
                 </div>
             </div>
         `;
@@ -607,12 +630,14 @@ document.addEventListener("DOMContentLoaded", function() {
                 icon = 'card-text';
         }
         
+        const isMobile = window.innerWidth < 576;
+        
         return `
-            <div class="d-flex justify-content-center align-items-center bg-secondary p-5 text-white">
+            <div class="d-flex justify-content-center align-items-center bg-secondary p-3 p-md-5 text-white">
                 <div class="text-center">
-                    <i class="bi bi-${icon} mb-3" style="font-size: 3rem;"></i>
-                    <h3 class="mb-2">${text}</h3>
-                    <p class="mb-0">${configLabel} - Option ${value}</p>
+                    <i class="bi bi-${icon} mb-2 mb-md-3" style="font-size: ${isMobile ? '2rem' : '3rem'};"></i>
+                    <h3 class="mb-1 mb-md-2 ${isMobile ? 'h5' : 'h3'}">${text}</h3>
+                    <p class="mb-0 ${isMobile ? 'small' : ''}">${configLabel} - Option ${value}</p>
                 </div>
             </div>
         `;
@@ -637,21 +662,46 @@ document.addEventListener("DOMContentLoaded", function() {
                 title = 'Zone de texte';
         }
         
+        const isMobile = window.innerWidth < 576;
+        
         return `
-            <div class="d-flex justify-content-center align-items-center bg-light p-5">
+            <div class="d-flex justify-content-center align-items-center bg-light p-3 p-md-5">
                 <div class="text-center">
-                    <i class="bi bi-textarea-t mb-3 text-primary" style="font-size: 3rem;"></i>
-                    <h3 class="mb-2">${title}</h3>
-                    <p class="mb-0 text-muted">Cette zone affichera votre contenu textuel pour ${configLabel}</p>
+                    <i class="bi bi-textarea-t mb-2 mb-md-3 text-primary" style="font-size: ${isMobile ? '2rem' : '3rem'};"></i>
+                    <h3 class="mb-1 mb-md-2 ${isMobile ? 'h6' : 'h3'}">${title}</h3>
+                    <p class="mb-0 text-muted ${isMobile ? 'small' : ''}">
+                        ${isMobile ? 'Contenu textuel pour ' + configLabel : 'Cette zone affichera votre contenu textuel pour ' + configLabel}
+                    </p>
                 </div>
             </div>
         `;
     }
+    
+    // Gestion du redimensionnement de la fenêtre
+    let resizeTimeout;
+    window.addEventListener('resize', function() {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(function() {
+            // Actualise les aperçus lors du redimensionnement pour s'adapter au nouvel affichage
+            document.querySelectorAll('.preview-container').forEach(container => {
+                const configType = container.getAttribute('data-config-type');
+                
+                if (configType === 'numeric') {
+                    const selector = document.querySelector(`.disposition-selector[data-target="${container.id}"]`);
+                    if (selector) {
+                        updateNumericPreview(selector);
+                    }
+                } else {
+                    updateTextPreview(container);
+                }
+            });
+        }, 250);
+    });
 });
 </script>
 
 <style>
-    /* Styles généraux */
+    /* Styles généraux responsifs */
     .card {
         transition: all 0.3s ease;
         border-radius: 0.5rem;
@@ -661,7 +711,7 @@ document.addEventListener("DOMContentLoaded", function() {
         border-bottom: 1px solid rgba(0,0,0,0.08);
     }
     
-    /* Styles pour les onglets */
+    /* Styles pour les onglets desktop */
     .nav-tabs {
         border-bottom: 1px solid rgba(0,0,0,0.1);
     }
@@ -669,10 +719,18 @@ document.addEventListener("DOMContentLoaded", function() {
     .nav-tabs .nav-link {
         color: #495057;
         font-weight: 500;
-        padding: 0.8rem 1.2rem;
+        padding: 0.6rem 0.8rem;
         border: none;
         border-bottom: 3px solid transparent;
         transition: all 0.2s ease;
+        font-size: 0.9rem;
+    }
+    
+    @media (min-width: 1200px) {
+        .nav-tabs .nav-link {
+            padding: 0.8rem 1.2rem;
+            font-size: 1rem;
+        }
     }
     
     .nav-tabs .nav-link:hover {
@@ -685,16 +743,51 @@ document.addEventListener("DOMContentLoaded", function() {
         border-bottom: 3px solid #007bff;
     }
     
-    /* Styles pour les prévisualisations */
+    /* Styles pour le dropdown mobile */
+    .dropdown-menu {
+        border-radius: 0.5rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+    
+    .dropdown-item.active {
+        background-color: #007bff;
+        color: white;
+    }
+    
+    /* Styles pour les prévisualisations responsives */
     .preview-container {
-        min-height: 300px;
+        min-height: 250px;
         overflow: hidden;
         background-color: #f8f9fa;
     }
+    
+    @media (min-width: 768px) {
+        .preview-container {
+            min-height: 300px;
+        }
+    }
+    
+    @media (min-width: 1200px) {
+        .preview-container {
+            min-height: 350px;
+        }
+    }
 
     .preview-wrapper {
-        height: 300px;
+        height: 200px;
         overflow: hidden;
+    }
+    
+    @media (min-width: 768px) {
+        .preview-wrapper {
+            height: 250px;
+        }
+    }
+    
+    @media (min-width: 1200px) {
+        .preview-wrapper {
+            height: 300px;
+        }
     }
 
     .preview-overlay {
@@ -719,7 +812,54 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     .preview-responsive video {
-        object-fit: cover; /* ou contain selon vos besoins */
+        object-fit: cover;
+    }
+    
+    /* Styles pour les onglets de prévisualisation responsive */
+    .preview-responsive .nav-pills .nav-link {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8rem;
+        border-radius: 0.25rem;
+    }
+    
+    @media (min-width: 768px) {
+        .preview-responsive .nav-pills .nav-link {
+            padding: 0.5rem 0.8rem;
+            font-size: 0.9rem;
+        }
+    }
+    
+    .preview-responsive .nav-pills .nav-link.active {
+        background-color: #007bff;
+    }
+    
+    /* Frames d'appareils responsives */
+    .device-frame {
+        width: 100%;
+        height: 180px;
+        border-radius: 0.375rem;
+        overflow: hidden;
+        background-color: #000;
+    }
+    
+    @media (min-width: 768px) {
+        .device-frame {
+            height: 200px;
+        }
+    }
+    
+    .desktop-frame {
+        border: 2px solid #333;
+    }
+    
+    .tablet-frame {
+        border: 1px solid #666;
+        border-radius: 0.5rem;
+    }
+    
+    .mobile-frame {
+        border: 1px solid #999;
+        border-radius: 1rem;
     }
 
     /* Animation pour le chargement */
@@ -732,9 +872,21 @@ document.addEventListener("DOMContentLoaded", function() {
         animation: fadeIn 0.3s ease;
     }
     
-    /* Styles pour les boutons et contrôles */
+    /* Styles pour les boutons et contrôles responsifs */
     .btn {
         transition: all 0.2s ease;
+    }
+    
+    .btn-group-sm .btn {
+        padding: 0.25rem 0.4rem;
+        font-size: 0.8rem;
+    }
+    
+    @media (min-width: 576px) {
+        .btn-group-sm .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
     }
     
     .form-control:focus, .form-select:focus {
@@ -746,15 +898,182 @@ document.addEventListener("DOMContentLoaded", function() {
         background-color: #000;
     }
     
-    /* Styles pour les alertes */
+    /* Styles pour les alertes responsives */
     .alert {
         border-radius: 0.5rem;
+        font-size: 0.9rem;
     }
     
-    /* Styles pour les badges */
+    @media (max-width: 575.98px) {
+        .alert {
+            font-size: 0.8rem;
+            padding: 0.5rem 0.75rem;
+        }
+    }
+    
+    /* Styles pour les badges responsifs */
     .badge {
         font-weight: 500;
-        padding: 0.5em 0.8em;
+        padding: 0.4em 0.6em;
+        font-size: 0.8em;
+    }
+    
+    @media (min-width: 576px) {
+        .badge {
+            padding: 0.5em 0.8em;
+            font-size: 0.85em;
+        }
+    }
+    
+    /* Styles pour les breadcrumbs responsifs */
+    .breadcrumb {
+        margin-bottom: 0;
+        font-size: 0.85rem;
+    }
+    
+    @media (max-width: 575.98px) {
+        .breadcrumb {
+            font-size: 0.75rem;
+        }
+    }
+    
+    /* Styles pour les titres responsifs */
+    h2 {
+        font-size: 1.5rem;
+    }
+    
+    @media (min-width: 768px) {
+        h2 {
+            font-size: 1.75rem;
+        }
+    }
+    
+    @media (min-width: 1200px) {
+        h2 {
+            font-size: 2rem;
+        }
+    }
+    
+    h5.card-title {
+        font-size: 1rem;
+    }
+    
+    @media (min-width: 768px) {
+        h5.card-title {
+            font-size: 1.1rem;
+        }
+    }
+    
+    @media (min-width: 1200px) {
+        h5.card-title {
+            font-size: 1.25rem;
+        }
+    }
+    
+    /* Optimisations pour les petits écrans */
+    @media (max-width: 575.98px) {
+        .container-fluid {
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+        }
+        
+        .card-body {
+            padding: 1rem;
+        }
+        
+        .card-header {
+            padding: 0.75rem 1rem;
+        }
+        
+        .card-footer {
+            padding: 0.75rem 1rem;
+        }
+        
+        .btn {
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+        }
+        
+        .form-select-lg {
+            font-size: 0.9rem;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        .input-group-text {
+            padding: 0.4rem 0.6rem;
+            font-size: 0.8rem;
+        }
+        
+        textarea.form-control {
+            font-size: 0.85rem;
+        }
+    }
+    
+    /* Améliorations pour les tablettes */
+    @media (min-width: 768px) and (max-width: 991.98px) {
+        .nav-tabs .nav-link {
+            font-size: 0.9rem;
+            padding: 0.7rem 1rem;
+        }
+        
+        .btn {
+            font-size: 0.9rem;
+        }
+    }
+    
+    /* Styles spéciaux pour les écrans ultra-larges */
+    @media (min-width: 1400px) {
+        .container-fluid {
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+        
+        .preview-container {
+            min-height: 400px;
+        }
+        
+        .preview-wrapper {
+            height: 350px;
+        }
+        
+        .device-frame {
+            height: 250px;
+        }
+    }
+    
+    /* Styles pour l'accessibilité et la lisibilité */
+    @media (prefers-reduced-motion: reduce) {
+        .card,
+        .btn,
+        .nav-tabs .nav-link,
+        .preview-content {
+            transition: none;
+        }
+        
+        .preview-content {
+            animation: none;
+        }
+    }
+    
+    /* Styles pour le mode sombre (si activé par l'utilisateur) */
+    @media (prefers-color-scheme: dark) {
+        .bg-light {
+            background-color: #343a40 !important;
+        }
+        
+        .text-muted {
+            color: #adb5bd !important;
+        }
+        
+        .card {
+            background-color: #495057;
+            border-color: #6c757d;
+        }
+        
+        .card-header {
+            background-color: #6c757d !important;
+            border-bottom-color: #adb5bd;
+        }
     }
 </style>
 @endsection

@@ -143,9 +143,9 @@
 
         <!-- Graphique des inscriptions, commandes et revenus -->
         <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 mb-8 hover:shadow-md transition-shadow">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-semibold text-gray-700">Inscriptions et Commandes</h3>
-                <div class="flex space-x-2">
+            <div class="md:flex sm:grid sm:grid-cols-1 justify-between items-center mb-4">
+                <h3 class="text-lg sm:text-sm font-semibold text-gray-700">Inscriptions et Commandes</h3>
+                <div class="flex gap-2 space-x-2">
                     <select id="monthSelector"
                         class="text-sm border border-gray-300 rounded px-3 py-1 focus:outline-none focus:border-blue-500">
                         <option value="0">Toute l'année</option>

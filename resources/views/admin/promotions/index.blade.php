@@ -27,8 +27,8 @@
                         <div class="p-4">
                             <div class="flex justify-between items-start mb-3">
                                 <h3 class="text-lg font-medium text-gray-900">{{ $promotion->libelle }}</h3>
-                                <span class="px-2 py-1 text-xs rounded-full {{ $promotion->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                    {{ $promotion->is_active ? 'Active' : 'Désactivée' }}
+                                <span class="px-2 py-1 text-xs rounded-full {{ $promotion->is_active && \Carbon\Carbon::parse($promotion->date_end)->gte(now()) ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                                    {{ $promotion->is_active && \Carbon\Carbon::parse($promotion->date_end)->gte(now()) ? 'Active' : (!$promotion->is_active ? 'Désactivée' : 'Expirée') }}
                                 </span>
                             </div>
 
@@ -56,7 +56,13 @@
                             <div class="border-t border-gray-100 pt-3">
                                 <form action="{{ route('admin.promotions.toggle', $promotion->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="w-full py-2 px-3 rounded text-sm font-medium text-white {{ $promotion->is_active ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600' }} transition-colors duration-200">
+                                    <button 
+                                        type="{{ \Carbon\Carbon::parse($promotion->date_end)->lt(now()) ? 'button' : 'submit' }}"
+                                        @if(\Carbon\Carbon::parse($promotion->date_end)->lt(now())) disabled @endif
+                                        class="w-full py-2 px-3 rounded text-sm font-medium text-white 
+                                            {{\Carbon\Carbon::parse($promotion->date_end)->lt(now()) ? 'bg-gray-500' : ($promotion->is_active ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600') }} 
+                                            transition-colors duration-200"
+                                    >
                                         {{ $promotion->is_active ? 'Désactiver' : 'Activer' }}
                                     </button>
                                 </form>

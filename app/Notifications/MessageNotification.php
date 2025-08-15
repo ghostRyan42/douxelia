@@ -50,7 +50,7 @@ class MessageNotification extends Notification
             'nom' => $this->message->nom,
             'message' => $this->message->message,
             'url' => url('/admin/messages/' . $this->message->id),
-            'titre' => "Message de l'utilisateur {$this->message->nom}",
+            'titre' => "Message de {$this->message->nom}",
             'type'=>'message',
         ];
     }
