@@ -131,10 +131,10 @@
                                                         @auth
                                                             <input type="hidden" name="user_id" value="{{ Auth::user()->id }}">
                                                             <div class="mb-3">
-                                                                <input type="text" class="form-control" readonly value="{{ Auth::user()->fullname }}" >
+                                                                <input type="text" name = "nom" class="form-control" readonly value="{{ Auth::user()->fullname }}" >
                                                             </div>
                                                             <div class="mb-3">
-                                                                <input type="text" class="form-control" readonly value="{{ Auth::user()->email }}" >
+                                                                <input type="text" name = "email" class="form-control" readonly value="{{ Auth::user()->email }}" >
                                                             </div>
                                                         @else
                                                             <div class="mb-3">

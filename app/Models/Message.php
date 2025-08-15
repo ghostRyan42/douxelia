@@ -9,6 +9,7 @@ class Message extends Model
     //
     protected $fillable = [
         'nom',
+        'email',
         'message',
         'user_id',
     ];

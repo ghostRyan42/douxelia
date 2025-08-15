@@ -42,10 +42,75 @@ class MessageController extends Controller
         return redirect()->route('aboutUs')->with('success', 'Votre message a été envoyé.');
     }
 
-    public function index (){
-        $messages = Message::query()->paginate(10);
-        return view('admin.messages.index',compact('messages'));
+    public function index(Request $request)
+    {
+        $query = Message::query();
+
+        // Recherche générale (nom, email, message)
+        if ($request->filled('search')) {
+            $searchTerm = $request->search;
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('nom', 'like', "%{$searchTerm}%")
+                  ->orWhere('email', 'like', "%{$searchTerm}%")
+                  ->orWhere('message', 'like', "%{$searchTerm}%");
+            });
+        }
+
+        // Filtre par date de début
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+
+        // Filtre par date de fin
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        // Filtre par présence d'email
+        if ($request->filled('has_email')) {
+            if ($request->has_email == '1') {
+                $query->whereNotNull('email')->where('email', '!=', '');
+            } elseif ($request->has_email == '0') {
+                $query->where(function ($q) {
+                    $q->whereNull('email')->orWhere('email', '=', '');
+                });
+            }
+        }
+
+        // Tri des résultats
+        $sort = $request->get('sort', 'created_at_desc');
+        switch ($sort) {
+            case 'created_at_asc':
+                $query->orderBy('created_at', 'asc');
+                break;
+            case 'nom_asc':
+                $query->orderBy('nom', 'asc');
+                break;
+            case 'nom_desc':
+                $query->orderBy('nom', 'desc');
+                break;
+            case 'created_at_desc':
+            default:
+                $query->orderBy('created_at', 'desc');
+                break;
+        }
+
+
+        $messages = $query->paginate(10);
+
+        
+        $totalMessages = Message::count();
+        $todayMessages = Message::whereDate('created_at', today())->count();
+        $weekMessages = Message::where('created_at', '>=', now()->startOfWeek())->count();
+
+        return view('admin.messages.index', compact(
+            'messages',
+            'totalMessages',
+            'todayMessages',
+            'weekMessages'
+        ));
     }
+
 
     public function show($id){
         $message = Message::find($id);
@@ -64,4 +129,33 @@ class MessageController extends Controller
         return redirect()->route('messages.index')->with('success', 'Message supprimé avec succès.');
 
     }
+
+     /**
+     * Recherche AJAX pour auto-complétion
+     */
+    public function searchAjax(Request $request)
+    {
+        if (!$request->filled('term')) {
+            return response()->json([]);
+        }
+
+        $term = $request->term;
+        $messages = Message::where('nom', 'like', "%{$term}%")
+                          ->orWhere('email', 'like', "%{$term}%")
+                          ->limit(10)
+                          ->get(['id', 'nom', 'email', 'created_at']);
+
+        $results = $messages->map(function ($message) {
+            return [
+                'id' => $message->id,
+                'label' => $message->nom . ($message->email ? " ({$message->email})" : ''),
+                'value' => $message->nom,
+                'email' => $message->email,
+                'date' => $message->created_at->format('d/m/Y H:i')
+            ];
+        });
+
+        return response()->json($results);
+    }
+
 }
