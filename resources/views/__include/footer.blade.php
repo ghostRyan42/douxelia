@@ -128,7 +128,7 @@
                                 <i class="fas fa-map-marker-alt"></i>
                             </div>
                             <div class="text text-light-50">
-                                Abidjan – Cocody Riviera Deux, Abobo
+                                Abidjan – Cocody Riviera Deux, Anono
                             </div>
                         </div>
                         <div class="d-flex mb-3">
