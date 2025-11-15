@@ -1,3 +1,33 @@
+# Douxelia Boutique
+
+An elegant e-commerce platform built with Laravel for the Douxelia Boutique online store.
+
+🌐 **Live Application:** [https://douxeliaboutique.com/home](https://douxeliaboutique.com/home)
+
+## Application Screenshots
+
+### Homepage
+![Homepage](docs/screenshots/homepage.png)
+*The main landing page of Douxelia Boutique*
+
+### Product Catalog
+![Product Catalog](docs/screenshots/products.png)
+*Browse our collection of products*
+
+### Product Details
+![Product Details](docs/screenshots/product-details.png)
+*Detailed product view with information and reviews*
+
+### Shopping Cart
+![Shopping Cart](docs/screenshots/cart.png)
+*Shopping cart and checkout experience*
+
+### Admin Dashboard
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+*Administrative interface for managing the store*
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
