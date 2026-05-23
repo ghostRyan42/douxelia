@@ -10,8 +10,11 @@
               <div class="title fs-1 fs-lg-1">{{ product.name }}</div>
               <div class="type fs-1 fs-lg-1">{{ getStatusLabel(product.product_status) }}</div>
               <div class="description">
-                <p class="d-block mb-0 py-3 fs-5 rounded px-1" style="background-color: rgba(0, 0, 0, 0.4); width:fit-content;">
+                <p v-if="product.description" class="d-block mb-0 py-3 fs-5 rounded px-1" style="background-color: rgba(0, 0, 0, 0.4); width:fit-content;">
                   {{ product.description.length > 65 ? product.description.substring(0, 100) + '...' : product.description }}
+                </p>
+                <p v-else>
+                  Pas de description disponible pour ce produit.
                 </p>
                 <div class="price text-primary fw-bold">
                   {{ formatPrice(product.price) }}
@@ -79,7 +82,7 @@
                     <div class="price-tag">{{ formatPrice(currentDesktopProduct.price) }}</div>
                   </div>
                   
-                  <div class="product-description">
+                  <div v-if="currentDesktopProduct.description" class="product-description">
                     <p>{{ currentDesktopProduct.description.length > 400 ? currentDesktopProduct.description.slice(0, 400) + '...' : currentDesktopProduct.description }}</p>
                   </div>
                   

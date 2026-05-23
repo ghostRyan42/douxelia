@@ -9,6 +9,7 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/sass/app.scss',
+                'resources/css/app.css',
                 'resources/sass/custombstrap.scss',
                 'resources/js/app.js',
             ],

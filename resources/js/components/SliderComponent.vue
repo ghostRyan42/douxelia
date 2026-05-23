@@ -9,7 +9,10 @@
                         <div class="description px-0 text-white my-1 mx-1 d-flex justify-content-start text-truncate">
                             <div class="mx-2 rounded" style="background-color: rgba(0, 0, 0, 0.4); width:fit-content;">
                                 <h4>{{ product.name }}</h4>
-                                <p class="px-4">{{ product.description.length >= 50 ? product.description.substring(0, 50) + '...'  : product.description }}</p>
+                                <p v-if="product.description" class="px-4">{{ product.description.length >= 50 ? product.description.substring(0, 50) + '...'  : product.description }}</p>
+                                <p v-else>
+                                    Pas de description disponible pour ce produit.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -25,7 +28,10 @@
                     <div class="slide-number-top">{{ index + 1 }}</div>
                     <div @click="seeMore(product)" class="slide-info-compact">
                         <h3>{{ product.name }}</h3>
-                        <p>{{ product.description.length >= 50 ? product.description.substring(0, 50) + '...' : product.description }}</p>
+                        <p v-if="product.description">{{ product.description.length >= 50 ? product.description.substring(0, 50) + '...' : product.description }}</p>
+                        <p v-else>
+                            Pas de description disponible pour ce produit.
+                        </p>
                     </div>
                 </div>
             </template>
