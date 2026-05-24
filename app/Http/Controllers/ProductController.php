@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Inertia\Inertia;
 
 class ProductController extends Controller
 {
@@ -279,7 +280,7 @@ class ProductController extends Controller
     public function byCategory()
     {
         $categories = Category::with('products')->get();
-        return view('product.byCategory', compact('categories'));
+        return Inertia::render('Product/ByCategory', compact('categories'));
     }
 
     public function byDetail($slug)
@@ -287,7 +288,7 @@ class ProductController extends Controller
         $product = Product::with(['reviews.user','images', 'category', 'details' ,'orderItems'])->where('slug', $slug)->get();
         $similaire = Product::where('category_id', $product[0]->category_id)->where('id', '!=', $product[0]->id)->get();
         $product[0]->similaires = $similaire;
-        return view('product.productDetail', compact('product'));
+        return Inertia::render('Product/Detail', ['product' => $product[0]]);
     }
 
     public function globalSearch(Request $request)
@@ -355,7 +356,7 @@ class ProductController extends Controller
 
         $totalResults = count($products) + count($comments) + count($categories);
         $searchQuery = $query;
-        return view('product.search', compact('products','categories' , 'comments','searchQuery','totalResults'));
+        return Inertia::render('Product/Search', compact('products','categories' , 'comments','searchQuery','totalResults'));
     }
 
     // Dans votre contrôleur

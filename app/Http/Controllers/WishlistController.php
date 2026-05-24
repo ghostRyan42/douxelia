@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Favorite;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class WishlistController extends Controller
 {
@@ -133,6 +134,6 @@ class WishlistController extends Controller
                         ];
                     });
         
-        return view('favorite.index', compact('favorites'));
+        return Inertia::render('Favorite/Index', compact('favorites'));
     }
 }

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
+use Inertia\Inertia;
 
 class OrderController extends Controller
 {
@@ -89,7 +90,7 @@ class OrderController extends Controller
         });
         // dd($cartDetails, $subtotal, $user);
         
-        return view('order.index', compact('cartDetails', 'subtotal', 'user'));
+        return Inertia::render('Order/Index', compact('cartDetails', 'subtotal', 'user'));
     }
 
     public function ordersDetails(Request $request)
@@ -154,7 +155,7 @@ class OrderController extends Controller
             }
         }
         
-        return view('order.userOrders', compact('orders', 'statusCounts'));
+        return Inertia::render('Order/UserOrders', compact('orders', 'statusCounts'));
     }
 
     public function storeClientOrder(Request $request)

@@ -35,8 +35,12 @@ Route::post('admin/login', [AuthController::class, 'login'])->name('admin.login'
 Route::post('admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 Route::get('/search', [ProductController::class, 'globalSearch'])->name('search');
 Route::get('/search/integral', [ProductController::class, 'integralSearch'])->name('integralsearch');
-Route::view('/conditionsGenerales', 'condUtilisation')->name('condGen');
-Route::view('/aboutUs', 'aboutUs')->name('aboutUs');
+Route::get('/conditionsGenerales', function () {
+    return \Inertia\Inertia::render('CondUtilisation');
+})->name('condGen');
+Route::get('/aboutUs', function () {
+    return \Inertia\Inertia::render('AboutUs');
+})->name('aboutUs');
 
 
 //fortify mail verification
@@ -46,7 +50,7 @@ use Illuminate\Http\Request;
 
 // Pour afficher la page "vérifie ton email"
 Route::get('/email/verify', function () {
-    return view('auth.verify-email'); // à créer si besoin
+    return \Inertia\Inertia::render('Auth/VerifyEmail');
 })->middleware('auth')->name('verification.notice');
 
 // Pour cliquer sur le lien dans l’email

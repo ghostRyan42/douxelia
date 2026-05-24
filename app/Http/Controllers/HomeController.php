@@ -6,6 +6,7 @@ use App\Enums\Product_status;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class HomeController extends Controller
 {
@@ -68,6 +69,6 @@ class HomeController extends Controller
 
         // dd($topDeal, $promotedProducts);
 
-        return view('home',compact('categories','trendingProducts','newArrivals','featuredProducts','promotedProducts','topDeal'));
+        return Inertia::render('Home', compact('categories','trendingProducts','newArrivals','featuredProducts','promotedProducts','topDeal'));
     }
 }

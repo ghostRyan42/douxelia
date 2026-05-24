@@ -7,6 +7,7 @@ use App\Models\Cart;
 use App\Models\Product;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
 
 class CartController extends Controller
 {
@@ -210,6 +211,6 @@ class CartController extends Controller
             ];
         });
 
-        return view('cart.index', compact('cartDetails', 'subtotal'));
+        return Inertia::render('Cart/Index', compact('cartDetails', 'subtotal'));
     }
 }

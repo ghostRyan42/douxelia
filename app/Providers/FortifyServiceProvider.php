@@ -16,6 +16,7 @@ use Laravel\Fortify\Fortify;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Inertia\Inertia;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -48,11 +49,11 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         Fortify::registerView(function () {
-            return view('auth.register');
+            return Inertia::render('Auth/Register');
         });
 
         Fortify::loginView(function () {
-            return view('auth.login');
+            return Inertia::render('Auth/Login');
         });
 
         Fortify::authenticateUsing(function (Request $request) {

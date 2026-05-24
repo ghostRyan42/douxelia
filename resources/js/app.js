@@ -1,37 +1,13 @@
-/**
- * First we will load all of this project's JavaScript dependencies which
- * includes Vue and other libraries. It is a great starting point when
- * building robust, powerful web applications using Vue and Laravel.
- */
-
 import './bootstrap';
-// import './main';
 import '../sass/custombstrap.scss';
-// import router from './router';
-import { createApp } from 'vue';
-import mitt from 'mitt'
+import { createApp, h } from 'vue';
+import { createInertiaApp } from '@inertiajs/vue3';
+import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import mitt from 'mitt';
 
-/**
- * Next, we will create a fresh Vue application instance. You may then begin
- * registering components with the application instance so they are ready
- * to use in your application's views. An example is included for you.
- */
-
-const app = createApp({
-    data() {
-        return {
-          cartItemsCount: 0 
-        }
-      },
-    methods: {
-        updateCartCount(count) {
-          this.cartItemsCount = count;
-        }
-      }
-});
-
+// Legacy global components kept during transition
 import ExampleComponent from './components/ExampleComponent.vue';
-import HeaderComponent from './components/HeaderComponent.vue'
+import HeaderComponent from './components/HeaderComponent.vue';
 import BannerComposant from './components/BannerComposant.vue';
 import BannerComponent from './components/BannerComponent.vue';
 import SliderComponent from './components/SliderComponent.vue';
@@ -41,38 +17,35 @@ import NotiFireComponent from './components/CartNotificationBadge.vue';
 import ProductDetail from './components/ProductDetail.vue';
 import ResponsiveSliderComponent from './components/ResponsiveSliderComponent.vue';
 
-app.component('example-component', ExampleComponent);
-app.component('header-component',HeaderComponent);
-app.component('header-component-2',HeaderComponent2);
-app.component('banner-component',BannerComposant);
-app.component('banner-component-2',BannerComponent);
-app.component('slider-component',SliderComponent);
-app.component('responsive-slider-component',ResponsiveSliderComponent);
-app.component('product-catalogue',ProductCatalogue);
-app.component('cart-notification',NotiFireComponent);
-app.component('product-single',ProductDetail);
-// app.use(router);
+const emitter = mitt();
+window.$emitter = emitter;
 
-/**
- * The following block of code may be used to automatically register your
- * Vue components. It will recursively scan this directory for the Vue
- * components and automatically register them with their "basename".
- *
- * Eg. ./components/ExampleComponent.vue -> <example-component></example-component>
- */
+createInertiaApp({
+    resolve: (name) =>
+        resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
+    setup({ el, App, props, plugin }) {
+        const app = createApp({ render: () => h(App, props) });
 
-// Object.entries(import.meta.glob('./**/*.vue', { eager: true })).forEach(([path, definition]) => {
-//     app.component(path.split('/').pop().replace(/\.\w+$/, ''), definition.default);
-// });
+        app.use(plugin);
 
-/**
- * Finally, we will attach the application instance to a HTML element with
- * an "id" attribute of "app". This element is included with the "auth"
- * scaffolding. Otherwise, you will need to add an element yourself.
- */
+        // Legacy global components
+        app.component('example-component', ExampleComponent);
+        app.component('header-component', HeaderComponent);
+        app.component('header-component-2', HeaderComponent2);
+        app.component('banner-component', BannerComposant);
+        app.component('banner-component-2', BannerComponent);
+        app.component('slider-component', SliderComponent);
+        app.component('responsive-slider-component', ResponsiveSliderComponent);
+        app.component('product-catalogue', ProductCatalogue);
+        app.component('cart-notification', NotiFireComponent);
+        app.component('product-single', ProductDetail);
 
-const emitter = mitt()
-app.config.globalProperties.$emitter = emitter
-window.$emitter = emitter
+        app.config.globalProperties.$emitter = emitter;
 
-app.mount('#app');
+        app.mount(el);
+    },
+    progress: {
+        color: '#0d6efd',
+    },
+});
+
