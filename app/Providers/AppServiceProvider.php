@@ -24,7 +24,10 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
         $this->app['router']->aliasMiddleware('auth:admin', \App\Http\Middleware\AdminAuth::class);
-        $config = Config::first();
+        // La table peut ne pas encore exister (première installation, migrations en cours).
+        $config = $this->app->runningInConsole() && ! Schema::hasTable('configs')
+            ? null
+            : rescue(fn () => Config::first(), null, false);
 
         View::share('config', $config);
     }

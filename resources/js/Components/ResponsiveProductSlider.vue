@@ -96,8 +96,11 @@
 
 <script setup>
 import { onMounted, ref, computed, onBeforeUnmount, watch } from 'vue';
-import Flickity from 'flickity';
+// Flickity touche `window` au chargement du module : on l'importe donc
+// paresseusement, au montage, pour ne pas casser le rendu SSR.
 import 'flickity/css/flickity.css';
+
+let Flickity = null;
 
 // Props pour accepter les produits
 const props = defineProps({
@@ -224,7 +227,11 @@ const handleResize = () => {
 };
 
 // Initialiser Flickity pour la version mobile
-const initFlickity = () => {
+const initFlickity = async () => {
+  if (!Flickity) {
+    Flickity = (await import('flickity')).default;
+  }
+
   // Attendre que le DOM soit prêt
   setTimeout(() => {
     if (flkty) {

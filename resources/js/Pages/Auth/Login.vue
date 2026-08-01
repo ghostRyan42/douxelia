@@ -1,6 +1,6 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { useForm, usePage, Link } from '@inertiajs/vue3';
+import { Head, useForm, Link } from '@inertiajs/vue3';
 
 defineOptions({ layout: AppLayout });
 
@@ -8,8 +8,6 @@ const props = defineProps({
     errors: Object,
     siteConfig: Object,
 });
-
-const page = usePage();
 
 const form = useForm({
     email: '',
@@ -23,6 +21,8 @@ function submit() {
 </script>
 
 <template>
+    <Head title="Connexion" />
+
     <div class="container py-5">
         <div class="row justify-content-center">
             <div class="col-xl-10 col-lg-11">
@@ -64,7 +64,7 @@ function submit() {
                                         <button type="submit" class="btn btn-primary w-100" :disabled="form.processing">CONNEXION</button>
                                     </div>
                                     <div class="text-center">
-                                        <Link href="/password/reset" class="text-secondary">Mot de passe oublié ?</Link>
+                                        <Link href="/forgot-password" class="text-secondary">Mot de passe oublié ?</Link>
                                     </div>
                                 </form>
 

@@ -1,6 +1,6 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { useForm, usePage } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 
 defineOptions({ layout: AppLayout });
 
@@ -15,6 +15,8 @@ function resend() {
 </script>
 
 <template>
+    <Head title="Vérification de l'e-mail" />
+
     <div class="container d-flex align-items-center justify-content-center min-vh-75 py-5">
         <div class="row w-100 justify-content-center">
             <div class="col-md-8 col-lg-6">

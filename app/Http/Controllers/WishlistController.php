@@ -115,8 +115,22 @@ class WishlistController extends Controller
 
     public function index()
     {
+        return Inertia::render('Favorite/Index', $this->wishlistPayload());
+    }
+
+    /**
+     * Même contenu que index(), mais en JSON — utilisé par le panneau
+     * latéral (offcanvas) qui ne fait pas de navigation Inertia.
+     */
+    public function contents()
+    {
+        return response()->json($this->wishlistPayload());
+    }
+
+    private function wishlistPayload(): array
+    {
         $userId = Auth::id();
-        
+
         // Récupérer les favoris avec les informations des produits
         $favorites = Favorite::where('user_id', $userId)
                     ->with('product')
@@ -134,6 +148,6 @@ class WishlistController extends Controller
                         ];
                     });
         
-        return Inertia::render('Favorite/Index', compact('favorites'));
+        return compact('favorites');
     }
 }

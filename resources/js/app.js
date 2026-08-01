@@ -4,48 +4,43 @@ import { createApp, h } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import mitt from 'mitt';
-
-// Legacy global components kept during transition
-import ExampleComponent from './components/ExampleComponent.vue';
-import HeaderComponent from './components/HeaderComponent.vue';
-import BannerComposant from './components/BannerComposant.vue';
-import BannerComponent from './components/BannerComponent.vue';
-import SliderComponent from './components/SliderComponent.vue';
-import HeaderComponent2 from './components/headerComponent2.vue';
-import ProductCatalogue from './components/productCatalogue.vue';
-import NotiFireComponent from './components/CartNotificationBadge.vue';
-import ProductDetail from './components/ProductDetail.vue';
-import ResponsiveSliderComponent from './components/ResponsiveSliderComponent.vue';
+import { installShopHelpers } from './shop';
 
 const emitter = mitt();
 window.$emitter = emitter;
 
-createInertiaApp({
-    resolve: (name) =>
-        resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
-    setup({ el, App, props, plugin }) {
-        const app = createApp({ render: () => h(App, props) });
+installShopHelpers();
 
-        app.use(plugin);
+const root = document.getElementById('app');
 
-        // Legacy global components
-        app.component('example-component', ExampleComponent);
-        app.component('header-component', HeaderComponent);
-        app.component('header-component-2', HeaderComponent2);
-        app.component('banner-component', BannerComposant);
-        app.component('banner-component-2', BannerComponent);
-        app.component('slider-component', SliderComponent);
-        app.component('responsive-slider-component', ResponsiveSliderComponent);
-        app.component('product-catalogue', ProductCatalogue);
-        app.component('cart-notification', NotiFireComponent);
-        app.component('product-single', ProductDetail);
+// Selon la configuration (et selon que la page vient du SSR ou non), Inertia
+// place les données soit dans `data-page` sur la racine, soit dans un <script>.
+const isInertiaPage = Boolean(root) && (
+    root.dataset.page !== undefined
+    || root.dataset.serverRendered !== undefined
+    || document.querySelector('script[data-page]') !== null
+);
 
-        app.config.globalProperties.$emitter = emitter;
+if (isInertiaPage) {
+    // Inertia page: le layout racine (layouts/inertia.blade.php) a rendu @inertia.
+    createInertiaApp({
+        title: (title) => (title ? `${title} — Douxelia` : 'Douxelia Boutique'),
+        resolve: (name) =>
+            resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
+        setup({ el, App, props, plugin }) {
+            const app = createApp({ render: () => h(App, props) });
 
-        app.mount(el);
-    },
-    progress: {
-        color: '#0d6efd',
-    },
-});
+            app.use(plugin);
+            app.config.globalProperties.$emitter = emitter;
 
+            app.mount(el);
+        },
+        progress: {
+            color: '#0d6efd',
+        },
+    });
+} else if (root) {
+    // Vue "islands" dans Blade (admin + vues non encore migrées) : on monte une app
+    // Vue classique avec les composants globaux, sans passer par Inertia.
+    import('./legacy').then(({ mountLegacyApp }) => mountLegacyApp(root, emitter));
+}

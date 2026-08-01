@@ -117,7 +117,7 @@
                     <label class="d-block mb-2 fw-bold">Taille:</label>
                     <div class="btn-group size-options">
                       <button 
-                        v-for="(size, index) in JSON.parse(product.details.sizes)" 
+                        v-for="(size, index) in productSizes" 
                         :key="index" 
                         type="button" 
                         class="btn btn-outline-secondary me-2 mb-2" 
@@ -134,7 +134,7 @@
                     <label class="d-block mb-2 fw-bold">Couleur:</label>
                     <div class="color-options d-flex flex-wrap">
                       <button 
-                        v-for="(color, index) in JSON.parse(product.details.colors)" 
+                        v-for="(color, index) in productColors" 
                         :key="index" 
                         type="button" 
                         class="color-option me-2 mb-2 rounded-circle"
@@ -290,7 +290,7 @@
                           <td>
                           <div class="d-flex flex-wrap gap-2">
                             <span 
-                            v-for="(size, index) in JSON.parse(product.details.sizes)" 
+                            v-for="(size, index) in productSizes" 
                             :key="index" 
                             class="badge bg-secondary text-white px-3 py-2"
                             >
@@ -304,7 +304,7 @@
                           <td>
                           <div class="d-flex flex-wrap gap-2">
                             <span 
-                            v-for="(color, index) in JSON.parse(product.details.colors)" 
+                            v-for="(color, index) in productColors" 
                             :key="index" 
                             class="badge px-3 py-2" 
                             :style="{ backgroundColor: color }"
@@ -529,6 +529,25 @@
     }
   })
   
+  /**
+   * `sizes` / `colors` sont castés en tableau côté Laravel, mais d'anciens
+   * enregistrements peuvent encore contenir une chaîne JSON : on accepte les deux.
+   */
+  function toList(value) {
+    if (Array.isArray(value)) return value
+    if (typeof value !== 'string' || value.trim() === '') return []
+
+    try {
+      const parsed = JSON.parse(value)
+      return Array.isArray(parsed) ? parsed : []
+    } catch {
+      return []
+    }
+  }
+
+  const productSizes = computed(() => toList(props.product?.details?.sizes))
+  const productColors = computed(() => toList(props.product?.details?.colors))
+
   // State
   const quantity = ref(1)
   const reviewRating = ref(0)
@@ -673,16 +692,15 @@
   
   // Lifecycle hooks
   onMounted(() => {
-    console.log('Product detail component mounted:', props.product)
     const carouselElement = document.getElementById("productCarousel");
     if (carouselElement) {
       carouselInstance = new bootstrap.Carousel(carouselElement);
     }
-    if(props.product.details && props.product.details.sizes.length > 0) {
-      selectedSize.value = JSON.parse(props.product.details.sizes)[0]
+    if (productSizes.value.length > 0) {
+      selectedSize.value = productSizes.value[0]
     }
-    if(props.product.details && props.product.details.colors.length > 0) {
-      selectedColor.value = JSON.parse(props.product.details.colors)[0]
+    if (productColors.value.length > 0) {
+      selectedColor.value = productColors.value[0]
     }
   })
   

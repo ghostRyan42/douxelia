@@ -1,12 +1,22 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
     auth: Object,
 });
 
+const newsletterForm = useForm({ email: '' });
+
+function subscribeNewsletter() {
+    newsletterForm.post('/newsletter/subscribe', {
+        preserveScroll: true,
+        onSuccess: () => newsletterForm.reset('email'),
+    });
+}
+
 function logout() {
-    document.getElementById('logout-form').submit();
+    // Inertia ajoute le jeton CSRF depuis le cookie XSRF-TOKEN.
+    router.post('/logout');
 }
 </script>
 
@@ -59,13 +69,13 @@ function logout() {
                         <template v-if="!auth.isLoggedIn">
                             <h4 class="footer-title position-relative mb-4">Newsletter</h4>
                             <p class="text-light-50 mb-3">Recevez nos offres exclusives et nos dernières nouveautés</p>
-                            <form method="POST" action="/newsletter/subscribe" class="newsletter-form mb-3">
-                                <input type="hidden" name="_token" :value="$page.props.csrf_token">
+                            <form @submit.prevent="subscribeNewsletter" class="newsletter-form mb-3">
                                 <div class="input-group">
-                                    <input type="email" name="email" class="form-control bg-dark text-white border-secondary" placeholder="Votre email" required>
-                                    <button class="btn btn-primary" type="submit">
+                                    <input type="email" v-model="newsletterForm.email" :class="['form-control bg-dark text-white border-secondary', newsletterForm.errors.email ? 'is-invalid' : '']" placeholder="Votre email" required>
+                                    <button class="btn btn-primary" type="submit" :disabled="newsletterForm.processing">
                                         <i class="fas fa-paper-plane"></i>
                                     </button>
+                                    <div v-if="newsletterForm.errors.email" class="invalid-feedback">{{ newsletterForm.errors.email }}</div>
                                 </div>
                                 <div class="form-text text-light-50 small mt-2">
                                     Nous respectons votre vie privée. Désabonnement à tout moment.
@@ -82,9 +92,6 @@ function logout() {
                                 <li class="mb-2"><a class="cursor-pointer open-favorite-sidebar" style="cursor:pointer;">Ma liste de souhaits</a></li>
                                 <li class="mb-2">
                                     <a style="cursor:pointer;" @click.prevent="logout">Déconnexion</a>
-                                    <form id="logout-form" action="/logout" method="POST" class="d-none">
-                                        <input type="hidden" name="_token" :value="$page.props.csrf_token">
-                                    </form>
                                 </li>
                             </ul>
                         </template>

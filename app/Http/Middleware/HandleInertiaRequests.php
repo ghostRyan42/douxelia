@@ -13,6 +13,28 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'layouts.inertia';
 
     /**
+     * Routes pré-rendues côté serveur : uniquement les pages publiques, pour le
+     * SEO. Les pages authentifiées (panier, commandes, favoris) et les écrans
+     * d'authentification restent rendus côté client.
+     */
+    private const SSR_ROUTES = [
+        'home',
+        'product.byCategory',
+        'product.detail',
+        'integralsearch',
+        'condGen',
+        'aboutUs',
+    ];
+
+    public function handle(Request $request, \Closure $next)
+    {
+        config(['inertia.ssr.enabled' => config('inertia.ssr.enabled')
+            && in_array($request->route()?->getName(), self::SSR_ROUTES, true)]);
+
+        return parent::handle($request, $next);
+    }
+
+    /**
      * Determines the current asset version.
      */
     public function version(Request $request): string|null

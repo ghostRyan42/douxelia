@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 
 defineOptions({ layout: AppLayout });
 
@@ -58,6 +58,8 @@ function formatDate(dateStr) {
 </script>
 
 <template>
+    <Head title="Mes commandes" />
+
     <!-- Banner -->
     <section class="py-5" style="background: url('/assets/img/banner/banner_order.jpg') no-repeat center center / cover; color: white; position: relative;">
         <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);"></div>

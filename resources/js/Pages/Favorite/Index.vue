@@ -1,6 +1,6 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 
 defineOptions({ layout: AppLayout });
 
@@ -44,6 +44,8 @@ function addToCart(productId) {
 </script>
 
 <template>
+    <Head title="Mes favoris" />
+
     <div class="container py-5">
         <h2 class="mb-4">Mes Favoris</h2>
 

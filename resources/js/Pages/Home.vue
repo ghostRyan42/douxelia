@@ -1,30 +1,44 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { usePage, Link } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import BannerGrid from '@/Components/BannerGrid.vue';
+import BannerCarousel from '@/Components/BannerCarousel.vue';
+import ProductSlider from '@/Components/ProductSlider.vue';
+import ResponsiveProductSlider from '@/Components/ResponsiveProductSlider.vue';
 
 defineOptions({ layout: AppLayout });
 
 const props = defineProps({
-    categories: Array,
-    featuredProducts: Array,
-    newArrivals: Array,
-    promotedProducts: Array,
-    topDeal: Object,
-    siteConfig: Object,
+    categories: { type: Array, default: () => [] },
+    featuredProducts: { type: Array, default: () => [] },
+    newArrivals: { type: Array, default: () => [] },
+    promotedProducts: { type: Array, default: () => [] },
+    topDeal: { type: Object, default: null },
+    statusMap: { type: Object, default: () => ({}) },
+    siteConfig: { type: Object, default: () => ({}) },
 });
+
+const newsletterForm = useForm({ email: '' });
+
+function subscribeNewsletter() {
+    newsletterForm.post('/newsletter/subscribe', {
+        preserveScroll: true,
+        onSuccess: () => newsletterForm.reset('email'),
+    });
+}
 
 const countdown = ref({ days: '00', hours: '00', minutes: '00', seconds: '00', expired: false });
 let countdownTimer = null;
-
-const showSlider = computed(() => {
-    return !props.siteConfig || props.siteConfig.lastest_prods === '1' || props.siteConfig.lastest_prods === '2';
-});
 
 onMounted(() => {
     if (props.topDeal) {
         startCountdown();
     }
+});
+
+onUnmounted(() => {
+    if (countdownTimer) clearInterval(countdownTimer);
 });
 
 function startCountdown() {
@@ -68,17 +82,18 @@ function getConfig(key, fallback) {
 </script>
 
 <template>
+    <Head title="Accueil">
+        <meta name="description" content="Douxelia Boutique : nouveautés, promotions et sélections de la semaine, livrées chez vous.">
+    </Head>
+
     <!-- Banner Area -->
     <section class="banner-area py-0 pb-0" style="background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);">
-        <template v-if="featuredProducts.length <= 1">
-            <banner-component-2 :products="JSON.stringify(featuredProducts)" :status-map="'{}'"></banner-component-2>
-        </template>
-        <template v-else-if="siteConfig?.first_banner === '1'">
-            <banner-component :products="JSON.stringify(featuredProducts)" :status-map="'{}'"></banner-component>
-        </template>
-        <template v-else>
-            <banner-component-2 :products="JSON.stringify(featuredProducts)" :status-map="'{}'"></banner-component-2>
-        </template>
+        <BannerGrid
+            v-if="featuredProducts.length > 1 && String(siteConfig?.first_banner) === '1'"
+            :products="featuredProducts"
+            :status-map="statusMap"
+        />
+        <BannerCarousel v-else :products="featuredProducts" :status-map="statusMap" />
     </section>
 
     <!-- Features Area -->
@@ -163,8 +178,9 @@ function getConfig(key, fallback) {
                 </div>
             </div>
             <div class="row d-flex justify-content-center g-4">
-                <responsive-slider-component v-if="siteConfig?.lastest_prods === '2'" :products="JSON.stringify(newArrivals)"></responsive-slider-component>
-                <slider-component v-else :products="JSON.stringify(newArrivals)"></slider-component>
+                <ResponsiveProductSlider v-if="String(siteConfig?.lastest_prods) === '2'" :products="newArrivals" />
+                <ProductSlider v-else-if="newArrivals.length === 4" :products="newArrivals" />
+                <ResponsiveProductSlider v-else :products="newArrivals" />
             </div>
         </div>
     </section>
@@ -286,13 +302,13 @@ function getConfig(key, fallback) {
                             <p class="text-muted mb-4">Nos meilleures offres sont temporairement indisponibles. Revenez bientôt!</p>
                             <div class="mt-4 pt-3 border-top" v-if="!$page.props.auth.isLoggedIn">
                                 <p class="small mb-3">Soyez informé(e) en premier des prochaines promotions</p>
-                                <form method="POST" action="/newsletter/subscribe" class="row g-2 justify-content-center">
-                                    <input type="hidden" name="_token" :value="$page.props.csrf_token">
+                                <form @submit.prevent="subscribeNewsletter" class="row g-2 justify-content-center">
                                     <div class="col-md-7">
-                                        <input name="email" type="email" class="form-control" placeholder="Votre email" required>
+                                        <input v-model="newsletterForm.email" type="email" class="form-control" :class="{ 'is-invalid': newsletterForm.errors.email }" placeholder="Votre email" required>
+                                        <div v-if="newsletterForm.errors.email" class="invalid-feedback">{{ newsletterForm.errors.email }}</div>
                                     </div>
                                     <div class="col-md-auto">
-                                        <button type="submit" class="btn btn-primary w-100">M'alerter</button>
+                                        <button type="submit" class="btn btn-primary w-100" :disabled="newsletterForm.processing">M'alerter</button>
                                     </div>
                                 </form>
                             </div>

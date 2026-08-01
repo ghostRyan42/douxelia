@@ -1,21 +1,51 @@
 <script setup>
-import { ref } from 'vue';
+import { computed } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
 defineOptions({ layout: AppLayout });
 
 const props = defineProps({
-    cartDetails: Array,
-    subtotal: Number,
-    user: Object,
+    cartDetails: { type: Array, default: () => [] },
+    subtotal: { type: Number, default: 0 },
+    user: { type: Object, default: null },
 });
 
-const page = usePage();
-const termsAccepted = ref(false);
+const SHIPPING_FEE = 1500;
+
+const COMMUNES = [
+    'Abobo', 'Adjamé', 'Attécoubé', 'Cocody', 'Plateau', 'Koumassi',
+    'Marcory', 'Port-Bouët', 'Treichville', 'Yopougon', 'Songon', 'Bingerville',
+];
+
+const total = computed(() => Number(props.subtotal) + SHIPPING_FEE);
+
+const form = useForm({
+    coupon_code: '',
+    last_name: props.user?.last_name ?? '',
+    name: props.user?.name ?? '',
+    company_name: props.user?.details?.company_name ?? '',
+    phone: props.user?.details?.phone ?? '',
+    email: props.user?.email ?? '',
+    country: "Côte d'Ivoire",
+    city: 'Abidjan',
+    commune: props.user?.details?.address_line2 ?? '',
+    address_line1: props.user?.details?.address_line1 ?? '',
+    order_notes: props.user?.details?.order_notes ?? '',
+    total_amount: total.value,
+    paymentMethod: 'cash_on_delivery',
+    terms_accepted: false,
+});
+
+function submit() {
+    form.total_amount = total.value;
+    form.post('/order/storeClient');
+}
 </script>
 
 <template>
+    <Head title="Validation de commande" />
+
     <section class="py-5 pt-0 bg-light">
         <section class="banner-area organic-breadcrumb bg-light mb-4">
             <div class="w-100 position-relative" style="height: 300px;">
@@ -26,7 +56,7 @@ const termsAccepted = ref(false);
                         <nav class="d-flex align-items-center">
                             <Link href="/home" class="text-white text-decoration-none">Accueil<span class="mx-2">></span></Link>
                             <Link href="/product/bycategory" class="text-white text-decoration-none">Boutique<span class="mx-2">></span></Link>
-                            <Link href="/cart" class="text-white text-decoration-none">Panier<span class="mx-2">></span></Link>
+                            <Link href="/cart/details" class="text-white text-decoration-none">Panier<span class="mx-2">></span></Link>
                             <a class="text-white text-decoration-none">Validation</a>
                         </nav>
                     </div>
@@ -35,8 +65,7 @@ const termsAccepted = ref(false);
         </section>
 
         <div class="container">
-            <form method="POST" action="/order/store" id="form">
-                <input type="hidden" name="_token" :value="$page.props.csrf_token">
+            <form @submit.prevent="submit" id="form">
 
                 <!-- Coupon -->
                 <div class="card shadow-sm mb-4">
@@ -46,7 +75,7 @@ const termsAccepted = ref(false);
                                 <p class="mb-md-0 text-primary">Vous avez un coupon ? <a href="#" class="text-decoration-none">Cliquez ici pour saisir votre code</a></p>
                             </div>
                             <div class="col-md-5 mt-3 mt-md-0">
-                                <input type="text" name="coupon_code" class="form-control form-control-lg" placeholder="Entrez votre code coupon">
+                                <input type="text" v-model="form.coupon_code" class="form-control form-control-lg" placeholder="Entrez votre code coupon">
                             </div>
                             <div class="col-md-2 mt-3 mt-md-0">
                                 <button type="button" class="btn btn-primary text-white w-100 py-2">APPLIQUER</button>
@@ -66,50 +95,54 @@ const termsAccepted = ref(false);
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label fw-bold">Prénom <span class="text-danger">*</span></label>
-                                        <input name="last_name" type="text" :value="user?.last_name ?? ''" class="form-control" required>
+                                        <input name="last_name" type="text" v-model="form.last_name" :class="['form-control', form.errors.last_name ? 'is-invalid' : '']" required>
+                                        <div v-if="form.errors.last_name" class="invalid-feedback">{{ form.errors.last_name }}</div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-bold">Nom <span class="text-danger">*</span></label>
-                                        <input name="name" type="text" :value="user?.name ?? ''" class="form-control" required>
+                                        <input name="name" type="text" v-model="form.name" :class="['form-control', form.errors.name ? 'is-invalid' : '']" required>
+                                        <div v-if="form.errors.name" class="invalid-feedback">{{ form.errors.name }}</div>
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label fw-bold">Nom de l'entreprise</label>
-                                        <input name="company_name" type="text" :value="user?.details?.company_name ?? ''" class="form-control">
+                                        <input name="company_name" type="text" v-model="form.company_name" class="form-control">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-bold">Numéro de téléphone <span class="text-danger">*</span></label>
-                                        <input name="phone" type="tel" :value="user?.details?.phone ?? ''" class="form-control" required>
+                                        <input name="phone" type="tel" v-model="form.phone" :class="['form-control', form.errors.phone ? 'is-invalid' : '']" required>
+                                        <div v-if="form.errors.phone" class="invalid-feedback">{{ form.errors.phone }}</div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-bold">Adresse e-mail <span class="text-danger">*</span></label>
-                                        <input type="email" name="email" :value="user?.email ?? ''" class="form-control" required readonly>
+                                        <input type="email" name="email" v-model="form.email" class="form-control" required readonly>
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label fw-bold">Pays</label>
                                         <select class="form-select" disabled><option selected>Côte d'Ivoire</option></select>
-                                        <input type="hidden" name="country" value="Côte d'Ivoire">
+                                        
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-bold">Ville <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" name="city" required value="Abidjan" readonly>
+                                        <input type="text" class="form-control" name="city" v-model="form.city" required readonly>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-bold">Commune</label>
-                                        <select name="commune" class="form-select">
-                                            <option>Sélectionnez une commune</option>
-                                            <option v-for="commune in ['Abobo','Adjamé','Attécoubé','Cocody','Plateau','Koumassi','Marcory','Port-Bouët','Treichville','Yopougon','Songon','Bingerville']" :key="commune" :selected="user?.details?.address_line2 === commune">{{ commune }}</option>
+                                        <select name="commune" v-model="form.commune" class="form-select">
+                                            <option value="">Sélectionnez une commune</option>
+                                            <option v-for="commune in COMMUNES" :key="commune" :value="commune">{{ commune }}</option>
                                         </select>
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label fw-bold">Adresse<span class="text-danger">*</span></label>
-                                        <input type="text" name="address_line1" :value="user?.details?.address_line1 ?? ''" class="form-control" required>
+                                        <input type="text" name="address_line1" v-model="form.address_line1" :class="['form-control', form.errors.address_line1 ? 'is-invalid' : '']" required>
+                                        <div v-if="form.errors.address_line1" class="invalid-feedback">{{ form.errors.address_line1 }}</div>
                                     </div>
                                 </div>
                                 <hr class="my-4">
                                 <h4 class="mb-3 text-secondary">Détails de livraison</h4>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Notes de commande</label>
-                                    <textarea class="form-control" name="order_notes" rows="3" placeholder="Notes concernant votre commande">{{ user?.details?.order_notes ?? '' }}</textarea>
+                                    <textarea class="form-control" name="order_notes" v-model="form.order_notes" rows="3" placeholder="Notes concernant votre commande"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -133,26 +166,25 @@ const termsAccepted = ref(false);
                                 </ul>
                                 <ul class="list-group mb-4">
                                     <li class="list-group-item d-flex justify-content-between align-items-center">Sous-total<span>{{ subtotal }}</span></li>
-                                    <li class="list-group-item d-flex justify-content-between align-items-center">Livraison<span>Tarif fixe: 1 500 FCFA</span></li>
-                                    <li class="list-group-item d-flex justify-content-between align-items-center fw-bold">Total<span class="text-primary">{{ subtotal + 1500 }} FCFA</span></li>
-                                    <input type="hidden" name="total_amount" :value="subtotal + 1500">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">Livraison<span>Tarif fixe: {{ SHIPPING_FEE.toLocaleString('fr-FR') }} FCFA</span></li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center fw-bold">Total<span class="text-primary">{{ total.toLocaleString('fr-FR') }} FCFA</span></li>
                                 </ul>
                                 <div class="card mb-3">
                                     <div class="card-body">
                                         <div class="form-check">
-                                            <input checked class="form-check-input" value="cash_on_delivery" type="radio" name="paymentMethod" id="checkPayment">
+                                            <input class="form-check-input" value="cash_on_delivery" type="radio" v-model="form.paymentMethod" name="paymentMethod" id="checkPayment">
                                             <label class="form-check-label fw-bold" for="checkPayment">Paiement en espèce</label>
                                         </div>
                                         <p class="mt-2 mb-0 small text-muted">Vous allez payez directement à la livraison.</p>
                                     </div>
                                 </div>
                                 <div class="form-check mb-4">
-                                    <input class="form-check-input" type="checkbox" id="termsConditions" name="terms_accepted" v-model="termsAccepted" required>
+                                    <input class="form-check-input" type="checkbox" id="termsConditions" name="terms_accepted" v-model="form.terms_accepted" required>
                                     <label class="form-check-label" for="termsConditions">
                                         J'ai lu et j'accepte les <a href="/conditionsGenerales" class="text-decoration-none">conditions générales*</a>
                                     </label>
                                 </div>
-                                <button type="submit" :disabled="!termsAccepted" class="btn btn-primary w-100 btn-lg py-3">VALIDER LA COMMANDE</button>
+                                <button type="submit" :disabled="!form.terms_accepted || form.processing" class="btn btn-primary w-100 btn-lg py-3">VALIDER LA COMMANDE</button>
                             </div>
                         </div>
                     </div>

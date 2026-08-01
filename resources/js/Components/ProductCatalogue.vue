@@ -88,78 +88,107 @@
             </ul>
           </div>
 
-          <!-- Product Filters -->
-          <div class="card sidebar-filter mt-4 shadow-sm">
-            <div class="card-header bg-primary text-white">
+          <!-- Product Filters (configurés côté admin) -->
+          <div v-if="filters.length" class="card sidebar-filter mt-4 shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
               <h5 class="mb-0">Filtres de produits</h5>
+              <button
+                v-if="hasActiveFilters"
+                @click="resetFilters"
+                class="btn btn-sm btn-light"
+                type="button"
+              >
+                Effacer
+              </button>
             </div>
             <div class="card-body">
-              <!-- Brands Filter -->
-              <div class="mb-3">
-                <h6 class="card-subtitle mb-2 text-muted">Marques</h6>
-                <div class="form-check" 
-                  v-for="brand in brands" 
-                  :key="brand.id"
-                >
-                  <input 
-                    class="form-check-input" 
-                    type="radio" 
-                    :id="brand.slug" 
-                    name="brand"
-                    v-model="selectedBrand"
-                    :value="brand.slug"
+              <div v-for="filter in filters" :key="filter.key" class="mb-4">
+                <h6 class="card-subtitle mb-2 text-muted">{{ filter.label }}</h6>
+
+                <!-- Liste de valeurs (couleur, taille, disponibilité, statut, personnalisé) -->
+                <template v-if="filter.type === 'options'">
+                  <div
+                    class="form-check"
+                    v-for="option in filter.options"
+                    :key="`${filter.key}-${option.value}`"
                   >
-                  <label class="form-check-label" :for="brand.slug">
-                    {{ brand.name }}
-                    <small class="text-muted">({{ brand.productCount }})</small>
+                    <input
+                      class="form-check-input"
+                      :type="filter.multiple ? 'checkbox' : 'radio'"
+                      :id="`${filter.key}-${option.value}`"
+                      :name="filter.key"
+                      :value="option.value"
+                      :checked="isOptionSelected(filter, option.value)"
+                      @change="toggleOption(filter, option.value)"
+                    >
+                    <label class="form-check-label" :for="`${filter.key}-${option.value}`">
+                      {{ option.label }}
+                      <small v-if="option.count !== null && option.count !== undefined" class="text-muted">({{ option.count }})</small>
+                    </label>
+                  </div>
+                </template>
+
+                <!-- Note minimale -->
+                <template v-else-if="filter.type === 'rating'">
+                  <div
+                    class="form-check"
+                    v-for="option in filter.options"
+                    :key="`${filter.key}-${option.value}`"
+                  >
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      :id="`${filter.key}-${option.value}`"
+                      :name="filter.key"
+                      :value="option.value"
+                      :checked="isOptionSelected(filter, option.value)"
+                      @change="toggleOption(filter, option.value)"
+                    >
+                    <label class="form-check-label" :for="`${filter.key}-${option.value}`">
+                      {{ option.label }}
+                      <small v-if="option.count !== null && option.count !== undefined" class="text-muted">({{ option.count }})</small>
+                    </label>
+                  </div>
+                </template>
+
+                <!-- Interrupteur (promotions) -->
+                <div v-else-if="filter.type === 'toggle'" class="form-check form-switch">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    :id="filter.key"
+                    :checked="activeFilters[filter.key] === true"
+                    @change="toggleSwitch(filter)"
+                  >
+                  <label class="form-check-label" :for="filter.key">
+                    Uniquement les articles en promotion
+                    <small v-if="filter.count" class="text-muted">({{ filter.count }})</small>
                   </label>
                 </div>
-              </div>
 
-              <!-- Color Filter -->
-              <div class="mb-3">
-                <h6 class="card-subtitle mb-2 text-muted">Couleur</h6>
-                <div class="form-check" 
-                  v-for="color in colors" 
-                  :key="color.id"
-                >
-                  <input 
-                    class="form-check-input" 
-                    type="radio" 
-                    :id="color.slug" 
-                    name="color"
-                    v-model="selectedColor"
-                    :value="color.slug"
+                <!-- Fourchette de prix -->
+                <template v-else-if="filter.type === 'range'">
+                  <input
+                    type="range"
+                    class="form-range"
+                    :min="filter.min"
+                    :max="filter.max"
+                    :step="filter.step"
+                    :value="activeFilters[filter.key] ?? filter.max"
+                    @input="setRange(filter, $event.target.value)"
                   >
-                  <label class="form-check-label" :for="color.slug">
-                    {{ color.name }}
-                    <small class="text-muted">({{ color.productCount }})</small>
-                  </label>
-                </div>
+                  <div class="d-flex justify-content-between">
+                    <span>{{ filter.min }}f</span>
+                    <span class="fw-bold">{{ activeFilters[filter.key] ?? filter.max }}f</span>
+                    <span>{{ filter.max }}f</span>
+                  </div>
+                </template>
               </div>
 
-              <!-- Price Range Filter -->
-              <div>
-                <h6 class="card-subtitle mb-2 text-muted">Fourchette de prix</h6>
-                <input 
-                  type="range" 
-                  class="form-range" 
-                  v-model.number="priceRange" 
-                  :min="minPrice" 
-                  :max="maxPrice" 
-                  step="10"
-                >
-                <div class="d-flex justify-content-between">
-                  <span>{{ minPrice }}f</span>
-                  <span>{{ priceRange }}f</span>
-                  <span>{{ maxPrice }}f</span>
-                </div>
-              </div>
-              
               <!-- Apply filters button (mobile only) -->
-              <button 
-                @click="toggleSidebar" 
-                class="btn btn-primary w-100 mt-4 d-md-none"
+              <button
+                @click="toggleSidebar"
+                class="btn btn-primary w-100 mt-2 d-md-none"
               >
                 Appliquer les filtres
               </button>
@@ -214,10 +243,10 @@
               class="col"
             >
               <div class="card h-100 product-card shadow-sm">
-                <img 
-                  :src="product.image_url ?? product.image" 
+                <img
+                  :src="product.image_url ?? product.image"
                   :alt="product.name"
-                  @click.prevent="addToCart(product)" 
+                  @click.prevent="openProduct(product)"
                   class="card-img-top cursor-pointer object-fit-cover"
                 >
                 <div class="card-body">
@@ -233,14 +262,15 @@
                 </div>
                 <div class="card-footer bg-transparent">
                   <div class="d-flex  justify-content-between">
-                    <button 
-                      class="btn btn-sm btn-outline-primary" 
-                      @click.prevent="addToCart(product)"
+                    <button
+                      class="btn btn-sm btn-outline-primary"
+                      @click.prevent="openProduct(product)"
                     >
                       <i class="fas fa-shopping-bag me-1"></i><span class="d-lg-inline d-md-none d-sm-inline">Ajouter au panier</span>
                     </button>
-                    <button 
-                      :data-product-id="product.id" 
+                    <button
+                      :data-product-id="product.id"
+                      @click.prevent="toggleWishlist(product, $event)"
                       :class="{'btn btn-sm btn-outline-secondary toggle-wishlist-btn':true,'in-wishlist':product.is_favorite}"
                     >
                       <i  :class=" {'me-1':true, 'fas fa-heart': product.is_favorite , 'far fa-heart' : !product.is_favorite} "></i>
@@ -310,6 +340,7 @@
   
 <script setup>
   import { ref, computed, onMounted, onUnmounted } from 'vue'
+  import { router } from '@inertiajs/vue3'
   
   // Props
   const props = defineProps({
@@ -321,34 +352,142 @@
       type: Array,
       default: () => []
     },
+    /**
+     * Filtres calculés côté serveur à partir des produits, selon la
+     * configuration de l'admin (voir App\Services\CatalogFilterService).
+     */
+    filters: {
+      type: Array,
+      default: () => []
+    },
     isLoggedIn: {
       type: Boolean,
       default: false
     }
   })
-  
+
   // State
-  const selectedBrand = ref(null)
-  const selectedColor = ref(null)
-  const priceRange = ref(100000)
   const sortOption = ref('default')
   const pageSize = ref(12)
   const currentPage = ref(1)
   const isSidebarOpen = ref(false)
   const seletedCateg = ref(null)
-  
-  // Brands and Colors (default data)
-  const brands = ref([
-    { id: 1, name: 'Apple', slug: 'apple', productCount: 29 },
-    { id: 2, name: 'Asus', slug: 'asus', productCount: 29 },
-    // Add more brands
-  ])
-  
-  const colors = ref([
-    { id: 1, name: 'Noir', slug: 'black', productCount: 29 },
-    { id: 2, name: 'Cuir Noir', slug: 'black-leather', productCount: 29 },
-    // Add more colors
-  ])
+
+  /**
+   * Valeurs sélectionnées, indexées par clé de filtre.
+   * options -> tableau de valeurs, toggle -> booléen, range/rating -> nombre.
+   */
+  const activeFilters = ref({})
+
+  const hasActiveFilters = computed(() =>
+    props.filters.some(filter => {
+      const value = activeFilters.value[filter.key]
+
+      if (Array.isArray(value)) return value.length > 0
+      // Un curseur de prix laissé au maximum ne filtre rien.
+      if (filter.type === 'range') return value !== undefined && value < filter.max
+
+      return value !== null && value !== undefined && value !== false
+    })
+  )
+
+  function slugify(value) {
+    return String(value ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+  }
+
+  function detailValues(product, attribute) {
+    const values = product?.details?.[attribute]
+    if (!Array.isArray(values)) return []
+
+    return values
+      .map(value => (typeof value === 'object' && value !== null ? value.name ?? value.label ?? '' : value))
+      .map(slugify)
+      .filter(Boolean)
+  }
+
+  function isOptionSelected(filter, value) {
+    const current = activeFilters.value[filter.key]
+    return filter.multiple && filter.type === 'options'
+      ? Array.isArray(current) && current.includes(value)
+      : current === value
+  }
+
+  function toggleOption(filter, value) {
+    if (filter.multiple && filter.type === 'options') {
+      const current = Array.isArray(activeFilters.value[filter.key]) ? [...activeFilters.value[filter.key]] : []
+      const index = current.indexOf(value)
+      index === -1 ? current.push(value) : current.splice(index, 1)
+      activeFilters.value = { ...activeFilters.value, [filter.key]: current }
+    } else {
+      const next = activeFilters.value[filter.key] === value ? null : value
+      activeFilters.value = { ...activeFilters.value, [filter.key]: next }
+    }
+    currentPage.value = 1
+  }
+
+  function toggleSwitch(filter) {
+    activeFilters.value = { ...activeFilters.value, [filter.key]: !activeFilters.value[filter.key] }
+    currentPage.value = 1
+  }
+
+  function setRange(filter, value) {
+    activeFilters.value = { ...activeFilters.value, [filter.key]: Number(value) }
+    currentPage.value = 1
+  }
+
+  /** Un produit passe-t-il un filtre donné ? */
+  function matchesFilter(product, filter) {
+    const selected = activeFilters.value[filter.key]
+
+    switch (filter.source) {
+      case 'color':
+      case 'size': {
+        if (!Array.isArray(selected) || selected.length === 0) return true
+        const values = detailValues(product, filter.source === 'color' ? 'colors' : 'sizes')
+        return selected.some(value => values.includes(value))
+      }
+
+      case 'price': {
+        if (selected === null || selected === undefined) return true
+        return parseFloat(product.reduce_price ?? product.price) <= Number(selected)
+      }
+
+      case 'availability': {
+        const values = Array.isArray(selected) ? selected : (selected ? [selected] : [])
+        if (values.length === 0) return true
+        const inStock = Number(product.stock ?? 0) > 0
+        return values.includes(inStock ? 'in-stock' : 'out-of-stock')
+      }
+
+      case 'promotion':
+        return selected !== true || parseFloat(product.reduce_price ?? product.price) < parseFloat(product.price)
+
+      case 'rating':
+        return !selected || Number(product.rating ?? 0) >= Number(selected)
+
+      case 'product_status': {
+        const values = Array.isArray(selected) ? selected : (selected ? [selected] : [])
+        return values.length === 0 || values.includes(product.product_status)
+      }
+
+      case 'custom': {
+        // Filtre libre : on recherche le libellé dans le nom / la description.
+        const values = Array.isArray(selected) ? selected : (selected ? [selected] : [])
+        if (values.length === 0) return true
+        const haystack = slugify(`${product.name ?? ''} ${product.description ?? ''} ${product.details?.about ?? ''}`)
+        return values.some(value => haystack.includes(value))
+      }
+
+      default:
+        return true
+    }
+  }
 
   const currentBannerImg = computed(() => {
     if (seletedCateg.value && seletedCateg.value.image) {
@@ -364,44 +503,31 @@
     return 'Produits Par Catégorie'
   })
   
-  // Price range
-  const minPrice = ref(0)
-  const maxPrice = ref(10000000)
-  
   // Get all products from all categories
   const allProducts = computed(() => {
-    let products = []
+    const products = []
+    const seen = new Set()
+
     props.categories.forEach(category => {
-      if (category.products && Array.isArray(category.products)) {
-        products = products.concat(category.products)
-      }
+      if (!Array.isArray(category.products)) return
+
+      category.products.forEach(product => {
+        if (seen.has(product.id)) return
+        seen.add(product.id)
+        products.push(product)
+      })
     })
-    maxPrice.value = products.length > 0 
-        ? Math.max(...products.map(item => item.price)) 
-        : 0
-    priceRange.value = maxPrice.value
+
     return products
   })
-  
+
   // Computed Properties
   const filteredProducts = computed(() => {
+    const products = seletedCateg.value != null
+      ? (seletedCateg.value.products || [])
+      : allProducts.value
 
-    let products = allProducts.value;
-      if (seletedCateg.value != null && window.location.hash !== '') {
-        products = seletedCateg.value.products || [];
-      }
-
-    return products.filter(product => {
-     
-      const brandMatch = !selectedBrand.value || product.brand === selectedBrand.value
-      
-      const colorMatch = !selectedColor.value || product.color === selectedColor.value
-      
-      const productPrice = parseFloat(product.reduce_price || product.price)
-      const priceMatch = productPrice <= priceRange.value
-  
-      return brandMatch && colorMatch && priceMatch
-    })
+    return products.filter(product => props.filters.every(filter => matchesFilter(product, filter)))
   })
   
   const sortedProducts = computed(() => {
@@ -466,14 +592,21 @@
     }
   }
   
-  function addToCart(product) {
-    // if (props.isLoggedIn) {
-      window.location.replace(`/product/detail/${product.slug}`)
-    // } else {
-    //   requireLogin()
-    // }
+  // Le catalogue n'expose pas les options (taille/couleur) : on renvoie vers la
+  // fiche produit, où l'ajout au panier se fait avec les bonnes options.
+  function openProduct(product) {
+    router.visit(`/product/detail/${product.slug}`)
   }
-  
+
+  function toggleWishlist(product, event) {
+    if (!props.isLoggedIn) {
+      window.requireLogin?.()
+      return
+    }
+
+    window.toggleWishlist?.(product.id, event.currentTarget)
+  }
+
   
   function toggleSidebar() {
     isSidebarOpen.value = !isSidebarOpen.value
@@ -482,9 +615,7 @@
   
   // Optional: Reset filters
   function resetFilters() {
-    selectedBrand.value = null
-    selectedColor.value = null
-    priceRange.value = maxPrice.value
+    activeFilters.value = {}
     sortOption.value = 'default'
     pageSize.value = 12
     currentPage.value = 1
@@ -492,11 +623,10 @@
   
   // Lifecycle
   onMounted(() => {
-    console.log(props.categories)
     window.addEventListener('resize', handleResize)
-    let seletedCategslug = window.location.hash.replace('#', '')
-    if(seletedCategslug){
-      seletedCateg.value = props.categories.find(item=>item.slug === seletedCategslug) ?? null
+    const seletedCategslug = window.location.hash.replace('#', '')
+    if (seletedCategslug) {
+      seletedCateg.value = props.categories.find(item => item.slug === seletedCategslug) ?? null
     }
   })
   

@@ -440,6 +440,17 @@
                     <span class="toggle-text text-base">Reviews</span>
                 </a>
 
+                <a href="{{ route('catalog-filters.index') }}"
+                    class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
+             {{ request()->routeIs('catalog-filters.*') ? 'bg-indigo-700' : '' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 12.414V19a1 1 0 01-.553.894l-4 2A1 1 0 019 21v-8.586L3.293 6.707A1 1 0 013 6V4z" />
+                    </svg>
+                    <span class="toggle-text text-base">Filtres catalogue</span>
+                </a>
+
                 <a href="{{ route('configurations.index') }}"
                     class="flex items-center py-3 px-4 text-white hover:bg-indigo-700 transition-colors duration-200
              {{ request()->routeIs('configurations.index') ? 'bg-indigo-700' : '' }}">

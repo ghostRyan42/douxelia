@@ -21,6 +21,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
+use App\Services\CatalogFilterService;
 
 class ProductController extends Controller
 {
@@ -277,10 +278,17 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Produit supprimé avec succès.');
     }
 
-    public function byCategory()
+    public function byCategory(CatalogFilterService $catalogFilters)
     {
-        $categories = Category::with('products')->get();
-        return Inertia::render('Product/ByCategory', compact('categories'));
+        // `details` est chargé en plus : il porte les tailles et couleurs dont
+        // les filtres dynamiques du catalogue ont besoin.
+        $categories = Category::with('products.details')->get();
+
+        $filters = $catalogFilters->build(
+            $categories->flatMap->products->unique('id')->values()
+        );
+
+        return Inertia::render('Product/ByCategory', compact('categories', 'filters'));
     }
 
     public function byDetail($slug)

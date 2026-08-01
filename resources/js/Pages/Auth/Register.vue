@@ -1,6 +1,6 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { useForm, Link } from '@inertiajs/vue3';
+import { Head, useForm, Link } from '@inertiajs/vue3';
 
 defineOptions({ layout: AppLayout });
 
@@ -18,6 +18,8 @@ function submit() {
 </script>
 
 <template>
+    <Head title="Créer un compte" />
+
     <div class="container py-5">
         <div class="row justify-content-center">
             <div class="col-xl-10 col-lg-11">

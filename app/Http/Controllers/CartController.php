@@ -186,8 +186,22 @@ class CartController extends Controller
 
     public function index()
     {
+        return Inertia::render('Cart/Index', $this->cartPayload());
+    }
 
-        $userId = Auth::id(); 
+    /**
+     * Même contenu que index(), mais en JSON — utilisé par le panneau
+     * latéral (offcanvas) qui ne fait pas de navigation Inertia.
+     */
+    public function contents()
+    {
+        return response()->json($this->cartPayload());
+    }
+
+    private function cartPayload(): array
+    {
+
+        $userId = Auth::id();
 
         $cartItems = Cart::where('user_id', $userId)->with('product')->get();
 
@@ -211,6 +225,6 @@ class CartController extends Controller
             ];
         });
 
-        return Inertia::render('Cart/Index', compact('cartDetails', 'subtotal'));
+        return compact('cartDetails', 'subtotal');
     }
 }

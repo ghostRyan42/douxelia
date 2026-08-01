@@ -868,7 +868,7 @@ import {
 } from '@heroicons/vue/24/outline'
 import { ChevronDownIcon, BellIcon } from '@heroicons/vue/20/solid'
 import axios from 'axios'
-import CartNotificationBadge from './CartNotificationBadge.vue'
+import CartNotificationBadge from '@/Components/CartBadge.vue'
 
 const products = [
   { name: 'Nouveautés', description: 'Découvrez nos derniers produits', href: '/#nouveaute', icon: FingerPrintIcon },
@@ -1116,51 +1116,51 @@ const fetchNotifications = async () => {
     }
   };
 
+// Ces écouteurs sont enregistrés au montage uniquement : `window` et `document`
+// n'existent pas pendant le rendu serveur (SSR).
+const onDocumentClick = (e) => {
+  const notifMobileContainer = document.querySelector('.notification-component');
+  const notifButton = e.target.closest('.notification-bell-mobile');
+  if (showMobileNotifications.value && notifMobileContainer && !notifMobileContainer.contains(e.target) && !notifButton) {
+    showMobileNotifications.value = false;
+  }
+
+  const searchContainer = document.querySelector('.search-container')
+  if (searchContainer && !searchContainer.contains(e.target)) {
+    showPreview.value = false
+  }
+  handleClickOutside(e);
+}
+
+// Gestion de la fermeture du menu lors du redimensionnement de l'écran
+const onWindowResize = () => {
+  if (window.innerWidth >= 1024 && mobileMenuOpen.value) {
+    closeMobileMenu()
+  }
+}
+
 onMounted(() => {
   fetchCartItems()
-  notifications.value=props.notifications
+  notifications.value = props.notifications
+
   window.$emitter?.on('cart:updated', (count) => {
-      cartItemsCount.value = parseInt(count)
+    cartItemsCount.value = parseInt(count)
   })
 
   window.$emitter?.on('notifications:updated', () => {
     fetchNotifications();
   });
 
-  document.addEventListener('click', (e) => {
-    const notifMobileContainer = document.querySelector('.notification-component');
-    const notifButton = e.target.closest('.notification-bell-mobile');
-    if (showMobileNotifications.value && notifMobileContainer && !notifMobileContainer.contains(e.target) && !notifButton) {
-      showMobileNotifications.value = false;
-    }
-  });
-
-
-  })
-  
-  // Gestion de la fermeture du menu lors du redimensionnement de l'écran
-  window.addEventListener('resize', () => {
-    if (window.innerWidth >= 1024 && mobileMenuOpen.value) {
-      closeMobileMenu()
-    }
-  })
-  
-  // Click outside to close search preview
-  document.addEventListener('click', (e) => {
-    const searchContainer = document.querySelector('.search-container')
-    if (searchContainer && !searchContainer.contains(e.target)) {
-      showPreview.value = false
-    }
-    handleClickOutside(e);
-  })
-
-
+  document.addEventListener('click', onDocumentClick)
+  window.addEventListener('resize', onWindowResize)
+})
 
 // Nettoyage des écouteurs d'événements
 onUnmounted(() => {
-  window.removeEventListener('resize', closeMobileMenu)
+  window.removeEventListener('resize', onWindowResize)
+  document.removeEventListener('click', onDocumentClick)
   window.$emitter?.off('cart:updated')
-  document.removeEventListener('click', () => {})
+  window.$emitter?.off('notifications:updated')
   clearTimeout(searchTimeout.value)
 })
 </script>

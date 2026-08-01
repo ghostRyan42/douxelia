@@ -2,8 +2,11 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
-        "dev": "vite"
+        "build": "vite build && vite build --ssr",
+        "build:client": "vite build",
+        "build:ssr": "vite build --ssr",
+        "dev": "vite",
+        "ssr:serve": "node bootstrap/ssr/ssr.js"
     },
     "devDependencies": {
         "@popperjs/core": "^2.11.6",
@@ -28,7 +31,6 @@
         "flickity": "^3.0.0",
         "mitt": "^3.0.1",
         "openai": "^4.91.1",
-        "vue-router": "^4.5.0",
         "ziggy-js": "^2.6.2"
     }
 }

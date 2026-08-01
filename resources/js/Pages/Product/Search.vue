@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 
 defineOptions({ layout: AppLayout });
 
@@ -21,11 +21,18 @@ function setFilter(filter) {
 }
 
 function submitSearch() {
-    router.get('/search', { q: searchInput.value });
+    // `/search` renvoie du JSON (suggestions du header) : la page de résultats
+    // complète est servie par `/search/integral`.
+    router.get('/search/integral', { q: searchInput.value });
 }
 </script>
 
 <template>
+    <Head :title="`Recherche : ${searchQuery}`">
+        <meta name="description" :content="`${totalResults} résultat(s) pour « ${searchQuery} » dans la boutique Douxelia.`">
+        <meta name="robots" content="noindex, follow">
+    </Head>
+
     <div class="bg-gray-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div class="border-b border-gray-200 pb-6">

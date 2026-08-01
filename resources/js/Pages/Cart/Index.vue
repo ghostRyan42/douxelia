@@ -1,7 +1,6 @@
 <script setup>
-import { ref } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 
 defineOptions({ layout: AppLayout });
 
@@ -10,15 +9,13 @@ const props = defineProps({
     subtotal: Number,
 });
 
-const page = usePage();
-
 function updateQuantity(itemId, action) {
     const item = props.cartDetails.find(i => i.id === itemId);
     if (!item) return;
     let newQty = action === 'increase' ? item.quantity + 1 : Math.max(1, item.quantity - 1);
     if (newQty === item.quantity) return;
 
-    window.axios.post('/cart/updateQuantity', { cart_id: itemId, quantity: newQty })
+    window.axios.post('/cart/update-quantity', { cart_id: itemId, quantity: newQty })
         .then(res => {
             if (res.data.success) {
                 router.reload({ only: ['cartDetails', 'subtotal'] });
@@ -54,6 +51,8 @@ function removeItem(itemId) {
 </script>
 
 <template>
+    <Head title="Mon panier" />
+
     <div v-if="cartDetails.length > 0" class="container py-5">
         <h2 class="mb-4">Votre Panier</h2>
         <div class="cart-items">
@@ -92,7 +91,7 @@ function removeItem(itemId) {
             </div>
             <div class="d-grid gap-2">
                 <Link href="/product/bycategory" class="btn btn-primary"><i class="fas fa-shopping-bag me-2"></i>Continuer mes achats</Link>
-                <Link href="/order/place" class="btn btn-outline-primary"><i class="fas fa-credit-card me-2"></i>Commander</Link>
+                <Link href="/order/check-out" class="btn btn-outline-primary"><i class="fas fa-credit-card me-2"></i>Commander</Link>
             </div>
         </div>
     </div>

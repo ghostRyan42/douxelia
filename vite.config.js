@@ -23,13 +23,21 @@ export default defineConfig({
                     base: null,
                     includeAbsolute: false,
                 },
+                compilerOptions: {
+                    // <l-bouncy> vient de la librairie `ldrs` chargée en CDN.
+                    isCustomElement: (tag) => tag.startsWith('l-'),
+                },
             },
         }),
     ],
     resolve: {
-        alias: {
-            vue: 'vue/dist/vue.esm-bundler.js',
-            '@': path.resolve(__dirname, 'resources/js'),
-        },
+        alias: [
+            // Alias exact : `vue/server-renderer` et consorts doivent continuer
+            // à se résoudre normalement (sinon le build SSR échoue).
+            // Le build avec compilateur est nécessaire pour les vues Blade
+            // restantes, qui montent Vue sur du HTML déjà présent dans le DOM.
+            { find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' },
+            { find: '@', replacement: path.resolve(__dirname, 'resources/js') },
+        ],
     },
 });

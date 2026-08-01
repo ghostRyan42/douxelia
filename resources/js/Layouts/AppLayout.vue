@@ -1,7 +1,9 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { usePage, Link } from '@inertiajs/vue3';
+import AppHeader from '@/Components/Header.vue';
 import AppFooter from '@/Components/Footer.vue';
+import CartOffcanvas from '@/Components/CartOffcanvas.vue';
 
 const page = usePage();
 const auth = computed(() => page.props.auth);
@@ -44,14 +46,12 @@ function showFlashMessages(flashData) {
             <l-bouncy size="45" speed="1.95" color="#0d6efd"></l-bouncy>
         </div>
 
-        <div id="app">
+        <div>
             <!-- Header -->
-            <header-component-2
-                v-if="auth.isLoggedIn"
-                :notifications="JSON.stringify(auth.notifications)"
-                :is-loged-in="JSON.stringify(true)"
-            ></header-component-2>
-            <header-component-2 v-else></header-component-2>
+            <AppHeader
+                :is-loged-in="auth.isLoggedIn"
+                :notifications="auth.notifications || []"
+            />
 
             <main class="py-4 my-auto pt-0">
                 <!-- Email verification alert -->
@@ -59,7 +59,7 @@ function showFlashMessages(flashData) {
                     v-if="auth.isLoggedIn && auth.user && !auth.user.email_verified_at"
                     class="alert email-verification-alert alert-warning text-center mb-0"
                 >
-                    ⚠️ Veuillez <a href="/email/verify">vérifier votre adresse email</a> pour accéder à toutes les fonctionnalités.
+                    ⚠️ Veuillez <Link href="/email/verify">vérifier votre adresse email</Link> pour accéder à toutes les fonctionnalités.
                 </div>
 
                 <!-- Page slot -->
@@ -69,22 +69,8 @@ function showFlashMessages(flashData) {
                 <AppFooter :auth="auth" />
             </main>
 
-            <!-- Cart Offcanvas -->
-            <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
-                <div class="offcanvas-header border-bottom">
-                    <h5 class="offcanvas-title" id="cartOffcanvasLabel"></h5>
-                    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-                </div>
-                <div class="offcanvas-body p-0">
-                    <div id="cart-content" class="h-100 d-flex flex-column">
-                        <div class="text-center py-5">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Chargement...</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- Panier / favoris (panneau latéral) -->
+            <CartOffcanvas v-if="auth.isLoggedIn" />
         </div>
     </div>
 </template>

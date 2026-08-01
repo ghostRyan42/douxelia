@@ -14,6 +14,7 @@ use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ConfigurationController;
+use App\Http\Controllers\CatalogFilterController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PromotionController;
 
@@ -82,12 +83,14 @@ Route::middleware(['auth:web'/*,'verified'*/])->group(function () {
     Route::post('/cart/update-quantity', 'App\Http\Controllers\CartController@updateQuantity')->name('cart.update-quantity');
     Route::get('/cart/count', 'App\Http\Controllers\CartController@count')->name('cart.count');
     Route::get('/cart/details', 'App\Http\Controllers\CartController@index')->name('cart.index');
+    Route::get('/cart/contents', 'App\Http\Controllers\CartController@contents')->name('cart.contents');
 
     // Favoris
     Route::post('/wishlist/add', 'App\Http\Controllers\WishlistController@add')->name('wishlist.add');
     Route::post('/wishlist/remove', 'App\Http\Controllers\WishlistController@remove')->name('wishlist.remove');
     Route::get('/wishlist/check', 'App\Http\Controllers\WishlistController@check')->name('wishlist.check');
     Route::get('/wishlist/details', 'App\Http\Controllers\WishlistController@index')->name('wishlist.index');
+    Route::get('/wishlist/contents', 'App\Http\Controllers\WishlistController@contents')->name('wishlist.contents');
 
     //commandes
     Route::get('/order/check-out', [OrderController::class, 'clientOrder'])->name('order.client');
@@ -131,6 +134,11 @@ Route::middleware(['admin'/*,'verified'*/])->prefix('admin')->group(function () 
 
     Route::post('promotions/toggle/{id}', [PromotionController::class, 'toggle'])->name('admin.promotions.toggle');
     Route::patch('/users/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggleStatus');
+    // Filtres dynamiques du catalogue
+    Route::resource('catalog-filters', CatalogFilterController::class)->except(['show']);
+    Route::post('catalog-filters/{catalog_filter}/toggle', [CatalogFilterController::class, 'toggle'])->name('catalog-filters.toggle');
+    Route::post('catalog-filters/restore-defaults', [CatalogFilterController::class, 'restoreDefaults'])->name('catalog-filters.restore-defaults');
+
     Route::get('configurations', [ConfigurationController::class, 'index'])->name('configurations.index');
     Route::post('configurations/update-all', [ConfigurationController::class, 'updateAll'])->name('configurations.updateAll');
     Route::get('/disposition-preview/{disposition}', [ConfigurationController::class, 'getDispositionPreview']);

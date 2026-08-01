@@ -69,6 +69,9 @@ class HomeController extends Controller
 
         // dd($topDeal, $promotedProducts);
 
-        return Inertia::render('Home', compact('categories','trendingProducts','newArrivals','featuredProducts','promotedProducts','topDeal'));
+        $statusMap = collect(Product_status::cases())
+            ->mapWithKeys(fn ($statut) => [$statut->value => $statut->label()]);
+
+        return Inertia::render('Home', compact('categories','trendingProducts','newArrivals','featuredProducts','promotedProducts','topDeal','statusMap'));
     }
 }

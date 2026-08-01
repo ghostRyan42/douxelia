@@ -1,11 +1,15 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { Link } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 
 defineOptions({ layout: AppLayout });
 </script>
 
 <template>
+    <Head title="Qui sommes-nous">
+        <meta name="description" content="Découvrez l'histoire, les valeurs et l'équipe de Douxelia Boutique.">
+    </Head>
+
     <div class="container py-5">
         <div class="row justify-content-center">
             <div class="col-xl-10 col-lg-11">

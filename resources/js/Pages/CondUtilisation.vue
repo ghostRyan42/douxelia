@@ -1,5 +1,6 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
+import { Head } from '@inertiajs/vue3';
 
 defineOptions({ layout: AppLayout });
 
@@ -7,6 +8,10 @@ const today = new Date().toLocaleDateString('fr-FR');
 </script>
 
 <template>
+    <Head title="Conditions générales d'utilisation">
+        <meta name="description" content="Conditions générales d'utilisation de la boutique en ligne Douxelia.">
+    </Head>
+
     <div class="container py-5">
         <div class="row justify-content-center">
             <div class="col-xl-10 col-lg-11">
