@@ -11,6 +11,9 @@ jobs:
     name: PHPUnit (SQLite)
     runs-on: ubuntu-latest
 
+    # Volontairement sans `env:` au niveau du job : les variables de shell
+    # priment sur phpunit.xml, ce qui priverait les tests de la base en mémoire.
+    # La configuration SQLite est donc écrite dans .env, pour artisan uniquement.
     steps:
       - uses: actions/checkout@v4
 
@@ -20,13 +23,19 @@ jobs:
           extensions: pdo, pdo_sqlite, sqlite3, mbstring, bcmath, intl
           coverage: none
 
-      - name: Installer les dépendances PHP
-        run: composer install --prefer-dist --no-interaction --no-progress
-
+      # Préparé avant `composer install` : le script post-autoload-dump
+      # (`package:discover`) démarre l'application.
       - name: Préparer l'environnement
         run: |
           cp .env.example .env
-          php artisan key:generate
+          sed -i 's|^DB_CONNECTION=.*|DB_CONNECTION=sqlite|' .env
+          sed -i 's|^DB_DATABASE=.*|DB_DATABASE=database/database.sqlite|' .env
+          touch database/database.sqlite
+
+      - name: Installer les dépendances PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - run: php artisan key:generate
 
       - run: ./vendor/bin/phpunit --testsuite=Unit
       - run: ./vendor/bin/phpunit --testsuite=Feature
@@ -50,6 +59,8 @@ jobs:
           --health-timeout=5s
           --health-retries=10
 
+    # Ces variables priment sur celles de .env et de phpunit.xml : la suite de
+    # non-régression est donc bien rejouée sur MySQL.
     env:
       DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
@@ -67,13 +78,13 @@ jobs:
           extensions: pdo, pdo_mysql, mbstring, bcmath, intl
           coverage: none
 
+      - name: Préparer l'environnement
+        run: cp .env.example .env
+
       - name: Installer les dépendances PHP
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Préparer l'environnement
-        run: |
-          cp .env.example .env
-          php artisan key:generate
+      - run: php artisan key:generate
 
       # Rejoue toutes les migrations sur MySQL : c'est le garde-fou qui empêche
       # qu'une migration ne fonctionne que sur SQLite (ou l'inverse).

@@ -24,10 +24,16 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
         $this->app['router']->aliasMiddleware('auth:admin', \App\Http\Middleware\AdminAuth::class);
-        // La table peut ne pas encore exister (première installation, migrations en cours).
-        $config = $this->app->runningInConsole() && ! Schema::hasTable('configs')
-            ? null
-            : rescue(fn () => Config::first(), null, false);
+
+        // La base peut être injoignable au démarrage : première installation,
+        // migrations en cours, ou `composer install` qui déclenche
+        // `package:discover` avant qu'un .env ne soit en place. Y compris
+        // `Schema::hasTable()` lève dans ce cas : tout doit être protégé.
+        $config = rescue(
+            fn () => Schema::hasTable('configs') ? Config::first() : null,
+            null,
+            false
+        );
 
         View::share('config', $config);
     }
