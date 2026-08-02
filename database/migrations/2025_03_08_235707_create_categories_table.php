@@ -12,7 +12,10 @@ return new class extends Migration {
             $table->string('name')->unique();
             $table->string('slug')->unique();
             $table->text('description')->nullable();
-            $table->string('image')->unique();
+            // L'image est facultative : CategoryController@store crée la
+            // catégorie avant de lui associer une image. En NOT NULL, toute
+            // création sans image échouait (sur MySQL strict comme sur SQLite).
+            $table->string('image')->nullable()->unique();
             $table->timestamps();
         });
     }

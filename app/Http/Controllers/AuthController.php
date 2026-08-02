@@ -72,9 +72,16 @@ class AuthController extends Controller
     }
 
     // Méthode de déconnexion
-    public function logout()
+    public function logout(Request $request)
     {
-        Auth::guard('admin')->logout();
-        return redirect()->route('admin.login');
+        // La connexion admin passe par `Auth::login()` (garde `web`) : déconnecter
+        // la garde `admin` ne fermait donc aucune session, et `admin.login` est la
+        // route POST — c'est le formulaire qu'il faut afficher.
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('admin.login.form');
     }
 }

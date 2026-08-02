@@ -18,7 +18,9 @@ return new class extends Migration
             $table->decimal('price', 10, 2);
             $table->integer('stock')->default(0);
             $table->string('code')->unique(); 
-            $table->string('status')->default('inactive')->change();
+            // `change()` n'a pas de sens dans un `create` : sur SQLite la colonne
+            // n'était tout simplement pas créée.
+            $table->string('status')->default('inactive');
             $table->timestamps();
         });
     }

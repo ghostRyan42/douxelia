@@ -23,8 +23,8 @@
             </tr>
         </table>
 
-        <a href="{{ route('admin.promotions.edit', $promotion->id) }}" class="btn btn-warning">Modifier</a>
-        <form action="{{ route('admin.promotions.destroy', $promotion->id) }}" method="POST" style="display:inline;">
+        <a href="{{ route('promotions.edit', $promotion->id) }}" class="btn btn-warning">Modifier</a>
+        <form action="{{ route('promotions.destroy', $promotion->id) }}" method="POST" style="display:inline;">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-danger">Supprimer</button>

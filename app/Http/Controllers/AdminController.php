@@ -11,6 +11,8 @@ use App\Models\Order;
 use App\Models\Category;
 use App\Models\Review;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
 {
@@ -61,19 +63,19 @@ class AdminController extends Controller
 
         // ========== DONNÉES POUR AMCHARTS ==========
 
-        // Données d'inscriptions par mois pour l'année courante
-        $inscriptionsParMois = User::selectRaw('MONTH(created_at) as month, COUNT(*) as count')
-            ->whereYear('created_at', now()->year)
-            ->groupBy('month')
-            ->orderBy('month')
-            ->pluck('count', 'month');
+        // Données d'inscriptions par mois pour l'année courante.
+        // Le regroupement est fait en PHP : MONTH() / DAY() n'existent pas sur
+        // tous les moteurs (SQLite notamment).
+        $inscriptionsParMois = $this->countByPeriod(
+            User::whereYear('created_at', now()->year)->pluck('created_at'),
+            'n'
+        );
 
         // Données de commandes par mois pour l'année courante
-        $commandesParMois = Order::selectRaw('MONTH(created_at) as month, COUNT(*) as count')
-            ->whereYear('created_at', now()->year)
-            ->groupBy('month')
-            ->orderBy('month')
-            ->pluck('count', 'month');
+        $commandesParMois = $this->countByPeriod(
+            Order::whereYear('created_at', now()->year)->pluck('created_at'),
+            'n'
+        );
 
         // Préparer les données pour amCharts (format JavaScript)
         $chartData = [];
@@ -115,25 +117,23 @@ class AdminController extends Controller
         $year = now()->year;
 
         // Données d'inscriptions par jour
-        $inscriptionsParJour = User::whereYear('created_at', $year)
-            ->whereMonth('created_at', $month)
-            ->selectRaw('DAY(created_at) as day, COUNT(*) as count')
-            ->groupBy('day')
-            ->pluck('count', 'day');
+        $inscriptionsParJour = $this->countByPeriod(
+            User::whereYear('created_at', $year)->whereMonth('created_at', $month)->pluck('created_at'),
+            'j'
+        );
 
         // Données de commandes par jour
-        $commandesParJour = Order::whereYear('created_at', $year)
-            ->whereMonth('created_at', $month)
-            ->selectRaw('DAY(created_at) as day, COUNT(*) as count')
-            ->groupBy('day')
-            ->pluck('count', 'day');
+        $commandesParJour = $this->countByPeriod(
+            Order::whereYear('created_at', $year)->whereMonth('created_at', $month)->pluck('created_at'),
+            'j'
+        );
 
         // Données de revenus par jour
         $revenueParJour = Order::whereYear('created_at', $year)
             ->whereMonth('created_at', $month)
-            ->selectRaw('DAY(created_at) as day, SUM(total_price) as total')
-            ->groupBy('day')
-            ->pluck('total', 'day');
+            ->get(['created_at', 'total_price'])
+            ->groupBy(fn ($order) => (int) $order->created_at->format('j'))
+            ->map(fn ($orders) => $orders->sum('total_price'));
 
         // Calculer le nombre de jours dans le mois
         $daysInMonth = Carbon::create($year, $month, 1)->daysInMonth;
@@ -163,9 +163,43 @@ class AdminController extends Controller
             'today_users' => User::whereDate('created_at', $today)->count(),
             'today_orders' => Order::whereDate('created_at', $today)->count(),
             'today_revenue' => Order::whereDate('created_at', $today)->sum('total_price'),
-            'online_users' => User::where('last_activity', '>=', now()->subMinutes(5))->count(),
+            'online_users' => $this->onlineUsers(),
         ];
 
         return response()->json($stats);
+    }
+
+    /**
+     * Utilisateurs actifs sur les 5 dernières minutes.
+     *
+     * La table `users` ne porte pas de colonne `last_activity` : l'information
+     * se trouve dans la table de sessions (driver `database`).
+     */
+    private function onlineUsers(): int
+    {
+        if (config('session.driver') !== 'database' || ! Schema::hasTable(config('session.table', 'sessions'))) {
+            return 0;
+        }
+
+        return DB::table(config('session.table', 'sessions'))
+            ->whereNotNull('user_id')
+            ->where('last_activity', '>=', now()->subMinutes(5)->getTimestamp())
+            ->distinct()
+            ->count('user_id');
+    }
+
+    /**
+     * Compte des enregistrements par mois ('n') ou par jour ('j'), calculé en
+     * PHP pour rester compatible avec tous les moteurs de base de données.
+     *
+     * @param  \Illuminate\Support\Collection<int, \Illuminate\Support\Carbon>  $dates
+     * @return \Illuminate\Support\Collection<int, int>
+     */
+    private function countByPeriod($dates, string $format)
+    {
+        return $dates
+            ->filter()
+            ->groupBy(fn ($date) => (int) Carbon::parse($date)->format($format))
+            ->map(fn ($group) => $group->count());
     }
 }

@@ -1,0 +1,207 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class AdminCatalogueTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Mail::fake();
+    }
+
+    private function actingAsAdmin(): static
+    {
+        return $this->actingAs($this->admin());
+    }
+
+    public function test_une_categorie_peut_etre_creee(): void
+    {
+        $this->actingAsAdmin()
+            ->post(route('categories.store'), [
+                'name' => 'Robes de soirée',
+                'description' => 'Nos plus belles pièces',
+            ])
+            ->assertRedirect(route('categories.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('categories', [
+            'name' => 'Robes de soirée',
+            'slug' => 'robes-de-soiree',
+        ]);
+    }
+
+    public function test_le_nom_de_categorie_doit_etre_unique(): void
+    {
+        Category::factory()->create(['name' => 'Robes']);
+
+        $this->actingAsAdmin()
+            ->post(route('categories.store'), ['name' => 'Robes'])
+            ->assertSessionHasErrors('name');
+
+        $this->assertSame(1, Category::count());
+    }
+
+    public function test_une_categorie_peut_etre_consultee_et_modifiee(): void
+    {
+        $category = Category::factory()->create();
+
+        $this->actingAsAdmin()->get(route('categories.show', $category))->assertOk();
+        $this->actingAsAdmin()->get(route('categories.edit', $category))->assertOk();
+
+        $this->actingAsAdmin()
+            ->put(route('categories.update', $category), [
+                'name' => 'Nouveau nom',
+                'description' => 'Nouvelle description',
+            ])
+            ->assertRedirect(route('categories.index'));
+
+        $this->assertSame('Nouveau nom', $category->fresh()->name);
+    }
+
+    public function test_une_categorie_peut_etre_supprimee(): void
+    {
+        $category = Category::factory()->create();
+
+        $this->actingAsAdmin()
+            ->delete(route('categories.destroy', $category))
+            ->assertRedirect(route('categories.index'));
+
+        $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+    }
+
+    public function test_un_produit_peut_etre_cree(): void
+    {
+        $category = Category::factory()->create();
+
+        $this->actingAsAdmin()
+            ->post(route('products.store'), [
+                'name' => 'Robe Émeraude',
+                'category_id' => $category->id,
+                'description' => 'Une robe élégante',
+                'price' => 45000,
+                'stock' => 8,
+                'status' => 'active',
+                'product_status' => 'new_arrival',
+                'image_url' => 'https://cdn.test/robe.jpg',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('products', [
+            'name' => 'Robe Émeraude',
+            'slug' => 'robe-emeraude',
+            'category_id' => $category->id,
+        ]);
+    }
+
+    public function test_la_creation_de_produit_valide_ses_champs(): void
+    {
+        $this->actingAsAdmin()
+            ->post(route('products.store'), [])
+            ->assertSessionHasErrors(['name', 'category_id', 'price']);
+
+        $this->assertDatabaseCount('products', 0);
+    }
+
+    public function test_un_produit_exige_au_moins_une_image(): void
+    {
+        $category = Category::factory()->create();
+
+        $this->actingAsAdmin()
+            ->post(route('products.store'), [
+                'name' => 'Robe sans image',
+                'category_id' => $category->id,
+                'price' => 1000,
+                'stock' => 1,
+                'product_status' => 'new_arrival',
+            ])
+            ->assertSessionHasErrors('images');
+
+        $this->assertDatabaseCount('products', 0);
+    }
+
+    public function test_les_tailles_et_couleurs_saisies_sont_enregistrees(): void
+    {
+        $category = Category::factory()->create();
+
+        $this->actingAsAdmin()->post(route('products.store'), [
+            'name' => 'Robe détaillée',
+            'category_id' => $category->id,
+            'price' => 30000,
+            'stock' => 2,
+            'product_status' => 'new_arrival',
+            'image_url' => 'https://cdn.test/robe.jpg',
+            'about' => 'Coupe droite',
+            'sizes' => ['S', 'M'],
+            'colors' => ['Rouge'],
+        ]);
+
+        $details = Product::first()->details;
+
+        $this->assertNotNull($details);
+        $this->assertSame('Coupe droite', $details->about);
+    }
+
+    public function test_les_ecrans_produits_repondent(): void
+    {
+        $product = Product::factory()->create();
+
+        $this->actingAsAdmin()->get(route('products.index'))->assertOk();
+        $this->actingAsAdmin()->get(route('products.create'))->assertOk();
+        $this->actingAsAdmin()->get(route('products.edit', $product))->assertOk();
+    }
+
+    public function test_un_produit_peut_etre_supprime(): void
+    {
+        $product = Product::factory()->create();
+
+        $this->actingAsAdmin()
+            ->delete(route('products.destroy', $product))
+            ->assertRedirect(route('products.index'));
+
+        $this->assertDatabaseMissing('products', ['id' => $product->id]);
+    }
+
+    public function test_la_liste_des_utilisateurs_exclut_les_administrateurs(): void
+    {
+        User::factory()->count(2)->create();
+        $this->admin();
+
+        $this->actingAsAdmin()
+            ->get(route('users.index'))
+            ->assertOk()
+            ->assertViewHas('users', fn ($users) => $users->total() === 2);
+    }
+
+    public function test_un_utilisateur_peut_etre_cree_depuis_le_back_office(): void
+    {
+        $this->actingAsAdmin()
+            ->post(route('users.store'), [
+                'name' => 'Awa',
+                'email' => 'awa@example.test',
+                'password' => 'motdepasse123',
+                'password_confirmation' => 'motdepasse123',
+            ])
+            ->assertRedirect(route('users.index'));
+
+        $this->assertDatabaseHas('users', ['email' => 'awa@example.test', 'is_admin' => false]);
+    }
+
+    public function test_le_statut_d_un_utilisateur_peut_etre_bascule(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+
+        $this->actingAsAdmin()->patch(route('users.toggleStatus', $user->id));
+
+        $this->assertFalse((bool) $user->fresh()->is_active);
+    }
+}

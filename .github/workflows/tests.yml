@@ -1,0 +1,107 @@
+name: Tests
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  # Suite complète sur SQLite (rapide) : unitaires, fonctionnels, non-régression.
+  tests:
+    name: PHPUnit (SQLite)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_sqlite, sqlite3, mbstring, bcmath, intl
+          coverage: none
+
+      - name: Installer les dépendances PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Préparer l'environnement
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - run: ./vendor/bin/phpunit --testsuite=Unit
+      - run: ./vendor/bin/phpunit --testsuite=Feature
+      - run: ./vendor/bin/phpunit --testsuite=Regression
+
+  # Les migrations doivent aussi passer sur le moteur de production.
+  migrations-mysql:
+    name: Migrations + non-régression (MySQL)
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: douxelia_test
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: douxelia_test
+      DB_USERNAME: root
+      DB_PASSWORD: root
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, mbstring, bcmath, intl
+          coverage: none
+
+      - name: Installer les dépendances PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Préparer l'environnement
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # Rejoue toutes les migrations sur MySQL : c'est le garde-fou qui empêche
+      # qu'une migration ne fonctionne que sur SQLite (ou l'inverse).
+      - name: Jouer les migrations
+        run: php artisan migrate --force
+
+      - name: Vérifier le retour arrière
+        run: php artisan migrate:rollback --force --step=100
+
+      - name: Rejouer à neuf
+        run: php artisan migrate:fresh --force
+
+      - name: Suite de non-régression sur MySQL
+        run: ./vendor/bin/phpunit --testsuite=Regression
+
+  # Le front doit continuer à compiler, SSR compris.
+  build:
+    name: Build Vite + SSR
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build:client
+      - run: npm run build:ssr

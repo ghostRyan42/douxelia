@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -15,7 +16,10 @@ return new class extends Migration {
             $table->string('phone')->nullable();
             $table->string('address_line1')->nullable();
             $table->string('address_line2')->nullable();
-            $table->string('country')->default("Côte d\'Ivoire");
+            // Laravel n'échappe pas les valeurs par défaut : une apostrophe doit
+            // être doublée dans une expression brute (syntaxe SQL standard,
+            // acceptée aussi bien par MySQL que par SQLite).
+            $table->string('country')->default(DB::raw("'Côte d''Ivoire'"));
             $table->string('city')->default("Abidjan");
             $table->text('order_notes')->nullable();
 

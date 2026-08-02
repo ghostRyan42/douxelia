@@ -83,19 +83,21 @@ class CatalogFilter extends Model
     public static function configured()
     {
         $stored = rescue(
-            fn () => self::query()->where('is_active', true)->orderBy('position')->orderBy('id')->get(),
-            collect(),
+            fn () => self::query()->orderBy('position')->orderBy('id')->get(),
+            null,
             false
         );
 
-        if ($stored->isEmpty()) {
+        // Repli sur les défauts uniquement si l'admin n'a jamais rien configuré :
+        // désactiver explicitement tous les filtres doit tous les masquer.
+        if ($stored === null || $stored->isEmpty()) {
             return collect(self::defaults())->map(fn ($filter) => array_merge($filter, [
                 'options' => null,
                 'is_active' => true,
             ]));
         }
 
-        return $stored->map(fn (self $filter) => [
+        return $stored->where('is_active', true)->values()->map(fn (self $filter) => [
             'key' => $filter->key,
             'label' => $filter->label,
             'source' => $filter->source,

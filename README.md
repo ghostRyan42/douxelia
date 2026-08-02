@@ -26,6 +26,45 @@ An elegant e-commerce platform built with Laravel for the Douxelia Boutique onli
 ![Admin Dashboard](docs/screenshots/admin-dashboard.png)
 *Administrative interface for managing the store*
 
+## Tests
+
+La suite tourne sur une base **SQLite en mémoire**, recréée (et donc vidée) avant
+chaque test via `RefreshDatabase`. Aucun service externe n'est requis : les mails
+et les appels HTTP sont simulés.
+
+```bash
+composer test              # toute la suite
+composer test:unit         # modèles, services, enums
+composer test:feature      # parcours client, admin et système (HTTP)
+composer test:regression   # non-régression des fonctions essentielles
+```
+
+| Suite | Contenu |
+| --- | --- |
+| `tests/Unit` | Modèles (prix promotionnel, notes, favoris), `CatalogFilterService`, configuration des filtres, enums |
+| `tests/Feature/Public` | Accueil, catalogue, fiche produit, recherche, pages statiques |
+| `tests/Feature/Client` | Inscription, connexion, mot de passe, panier, favoris, commandes, avis |
+| `tests/Feature/Admin` | Contrôle d'accès, tableau de bord, CRUD catalogue/commandes/contenus, filtres, génération IA |
+| `tests/Feature/System` | Notifications internes, newsletter, messages de contact, campagnes e-mail |
+| `tests/Regression` | Routes essentielles, parcours de bout en bout, intégrité du front Inertia, schéma et portabilité des migrations |
+
+### Non-régression
+
+`tests/Regression` est le garde-fou entre deux versions. Il vérifie notamment que :
+
+- chaque page publique, client et admin répond et rend le bon composant Inertia ;
+- les routes nommées historiques existent toujours ;
+- les parcours complets (achat, favoris, annulation, mise en promotion,
+  configuration des filtres) fonctionnent de bout en bout ;
+- chaque `Inertia::render()` a son composant Vue et chaque import Vue résout ;
+- les migrations restent exécutables sur SQLite **et** MySQL.
+
+### Intégration continue
+
+`.github/workflows/tests.yml` rejoue à chaque push : la suite complète sur SQLite,
+les migrations (aller, retour, à neuf) plus la non-régression sur MySQL 8, et le
+build Vite client + SSR.
+
 ---
 
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>

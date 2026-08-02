@@ -128,11 +128,7 @@ class CatalogFilterService
         $labels = [];
 
         foreach ($products as $product) {
-            $values = $product->details?->{$attribute};
-
-            if (! is_array($values)) {
-                continue;
-            }
+            $values = $this->toList($product->details?->{$attribute});
 
             foreach ($values as $value) {
                 $label = is_array($value) ? ($value['name'] ?? $value['label'] ?? reset($value)) : $value;
@@ -149,6 +145,26 @@ class CatalogFilterService
         }
 
         return $this->toOptions($counts, $labels);
+    }
+
+    /**
+     * `sizes` / `colors` sont castés en tableau, mais l'admin les enregistre
+     * via `json_encode()` : la valeur relue est alors une chaîne JSON. On
+     * accepte les deux formes pour ne perdre aucune valeur de filtre.
+     */
+    private function toList(mixed $value): array
+    {
+        if (is_array($value)) {
+            return $value;
+        }
+
+        if (! is_string($value) || trim($value) === '') {
+            return [];
+        }
+
+        $decoded = json_decode($value, true);
+
+        return is_array($decoded) ? $decoded : [];
     }
 
     private function countByAvailability(Collection $products): array
