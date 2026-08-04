@@ -10,97 +10,38 @@ use App\Models\User;
 use App\Models\Order;
 use App\Models\Category;
 use App\Models\Review;
+use App\Services\CommerceMetrics;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
 {
-    public function dashboard()
+    /**
+     * Fenêtres proposées par le sélecteur de période.
+     */
+    private const PERIODS = [7 => '7 jours', 30 => '30 jours', 90 => '90 jours', 365 => '12 mois'];
+
+    public function dashboard(Request $request)
     {
-        // Compter les éléments de chaque table pour ce mois
-        $totalProducts = Product::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->count();
+        $days = (int) $request->query('days', 30);
+        $days = array_key_exists($days, self::PERIODS) ? $days : 30;
 
-        $totalUsers = User::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->count();
+        $metrics = CommerceMetrics::lastDays($days);
 
-        $totalCategories = Category::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->count();
-
-        $totalReviews = Review::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->count();
-
-        // Récupérer les 10 derniers produits
-        $products = Product::latest()->limit(10)->get();
-
-        // Somme des prix des commandes pour ce mois
-        $totalRevenue = Order::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->sum('total_price');
-
-        // Gains mensuels pour l'année en cours
-        $monthlyEarnings = [];
-        for ($month = 1; $month <= 12; $month++) {
-            $earnings = Order::whereMonth('created_at', $month)
-                ->whereYear('created_at', now()->year)
-                ->sum('total_price');
-
-            $monthlyEarnings[] = $earnings ?: 0;
-        }
-
-        // Nombre total de commandes pour ce mois
-        $totalDeals = Order::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->count();
-
-        // Récupérer les 5 dernières commandes triées par date de création
-        $recentOrders = Order::orderBy('created_at', 'desc')->take(5)->get();
-
-        // ========== DONNÉES POUR AMCHARTS ==========
-
-        // Données d'inscriptions par mois pour l'année courante.
-        // Le regroupement est fait en PHP : MONTH() / DAY() n'existent pas sur
-        // tous les moteurs (SQLite notamment).
-        $inscriptionsParMois = $this->countByPeriod(
-            User::whereYear('created_at', now()->year)->pluck('created_at'),
-            'n'
-        );
-
-        // Données de commandes par mois pour l'année courante
-        $commandesParMois = $this->countByPeriod(
-            Order::whereYear('created_at', now()->year)->pluck('created_at'),
-            'n'
-        );
-
-        // Préparer les données pour amCharts (format JavaScript)
-        $chartData = [];
-        for ($i = 1; $i <= 12; $i++) {
-            $chartData[] = [
-                'date' => Carbon::create(now()->year, $i, 1)->timestamp * 1000,
-                'inscriptions' => $inscriptionsParMois[$i] ?? 0,
-                'commandes' => $commandesParMois[$i] ?? 0,
-                'revenue' => $monthlyEarnings[$i - 1]
-            ];
-        }
-
-
-        return view('admin.dashboard', compact(
-            'totalProducts',
-            'totalUsers',
-            'totalCategories',
-            'products',
-            'totalRevenue',
-            'totalDeals',
-            'recentOrders',
-            'totalReviews',
-            'monthlyEarnings',
-            'chartData'
-        ));
+        return view('admin.dashboard', [
+            'days' => $days,
+            'periods' => self::PERIODS,
+            'summary' => $metrics->summary(),
+            'dailyRevenue' => $metrics->dailyRevenue(),
+            'topProducts' => $metrics->topProducts(),
+            'revenueByCategory' => $metrics->revenueByCategory(),
+            'orderFunnel' => $metrics->orderFunnel(),
+            'lowStock' => $metrics->lowStock(),
+            'stagnantProducts' => $metrics->stagnantProducts(),
+            'poorlyRated' => $metrics->poorlyRatedProducts(),
+            'recentOrders' => Order::with('user')->latest()->take(8)->get(),
+        ]);
     }
 
     /**

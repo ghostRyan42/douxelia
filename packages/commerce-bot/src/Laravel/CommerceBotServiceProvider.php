@@ -9,6 +9,7 @@ use Douxelia\CommerceBot\Contracts\ConversationStore;
 use Douxelia\CommerceBot\Contracts\DescriptionWriter;
 use Douxelia\CommerceBot\Contracts\ImageEnhancer;
 use Douxelia\CommerceBot\Contracts\MediaStorePort;
+use Douxelia\CommerceBot\Contracts\MetricsPort;
 use Douxelia\CommerceBot\Contracts\TelegramGateway;
 use Douxelia\CommerceBot\Laravel\Adapters\CacheConversationStore;
 use Douxelia\CommerceBot\Laravel\Adapters\ConfigAdminDirectory;
@@ -63,11 +64,13 @@ final class CommerceBotServiceProvider extends ServiceProvider
         $this->app->bindIf(DescriptionWriter::class, NullDescriptionWriter::class);
 
         $this->app->singleton(Bot::class, function ($app): Bot {
-            if (! $app->bound(CatalogPort::class)) {
-                throw new RuntimeException(
-                    'Aucune implémentation de '.CatalogPort::class.' n\'est liée. '
-                    .'L\'application hôte doit fournir la sienne, par exemple dans un AppServiceProvider.'
-                );
+            foreach ([CatalogPort::class, MetricsPort::class] as $port) {
+                if (! $app->bound($port)) {
+                    throw new RuntimeException(
+                        "Aucune implémentation de {$port} n'est liée. "
+                        ."L'application hôte doit fournir la sienne, par exemple dans un AppServiceProvider."
+                    );
+                }
             }
 
             return new Bot(
@@ -78,6 +81,7 @@ final class CommerceBotServiceProvider extends ServiceProvider
                 $app->make(ConversationStore::class),
                 $app->make(ImageEnhancer::class),
                 $app->make(DescriptionWriter::class),
+                $app->make(MetricsPort::class),
             );
         });
     }

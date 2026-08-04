@@ -1,523 +1,443 @@
 @extends('layouts.admin')
 
+@php
+    /**
+     * Rendu d'une évolution : positive en vert, négative en rouge, et rien
+     * plutôt qu'un pourcentage trompeur quand la période précédente est vide.
+     */
+    $trend = function (?float $change): array {
+        if ($change === null) {
+            return ['label' => 'nouveau', 'class' => 'text-blue-600 bg-blue-50'];
+        }
+
+        if (abs($change) < 0.05) {
+            return ['label' => 'stable', 'class' => 'text-gray-500 bg-gray-100'];
+        }
+
+        return [
+            'label' => ($change > 0 ? '+' : '').number_format($change, 1, ',', ' ').' %',
+            'class' => $change > 0 ? 'text-emerald-700 bg-emerald-50' : 'text-red-700 bg-red-50',
+        ];
+    };
+
+    $money = fn ($value) => number_format((float) $value, 0, ',', ' ').' F';
+@endphp
+
 @section('content')
-    <!-- AmCharts Resources -->
     <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
     <script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/percent.js"></script>
     <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
 
-    <!-- Chart.js pour le graphique des gains -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
     <div class="bg-gray-50 max-w-7xl mx-auto p-4 sm:p-6">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
-            <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Bienvenue de nouveau, {{ Auth::user()->name ?? '' }}!
-            </h1>
-            <div class="mt-4 sm:mt-0">
-                <button id="refreshStats"
-                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm transition-colors">
-                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
-                        </path>
-                    </svg>
-                    Actualiser
-                </button>
+
+        {{-- En-tête et sélecteur de période --}}
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2 gap-4">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-gray-800">
+                    Bonjour {{ Auth::user()->name ?? '' }}
+                </h1>
+                <p class="text-gray-500 text-sm mt-1">
+                    Du {{ \Carbon\Carbon::parse($summary['period']['from'])->translatedFormat('j F') }}
+                    au {{ \Carbon\Carbon::parse($summary['period']['to'])->translatedFormat('j F Y') }},
+                    comparé aux {{ $summary['period']['days'] }} jours précédents.
+                </p>
+            </div>
+
+            <div class="inline-flex rounded-lg border border-gray-200 bg-white overflow-hidden">
+                @foreach ($periods as $value => $label)
+                    <a href="{{ route('admin.dashboard', ['days' => $value]) }}"
+                       class="px-3 py-2 text-sm transition-colors text-decoration-none
+                              {{ $days === $value ? 'bg-indigo-600 text-white' : 'text-gray-600 hover:bg-gray-50' }}">
+                        {{ $label }}
+                    </a>
+                @endforeach
             </div>
         </div>
 
-        <p class="text-gray-600 mb-6">Voici ce qui se passe dans votre boutique aujourd'hui.</p>
+        {{-- Aujourd'hui, rafraîchi sans recharger la page --}}
+        <div class="mt-6 bg-white rounded-xl shadow-sm border border-gray-100 px-5 py-3 flex flex-wrap items-center gap-x-8 gap-y-2">
+            <span class="text-xs font-semibold uppercase tracking-wide text-gray-400">Aujourd'hui</span>
+            <span class="text-sm text-gray-600">Commandes <b id="todayOrders" class="text-gray-900">—</b></span>
+            <span class="text-sm text-gray-600">Chiffre <b id="todayRevenue" class="text-gray-900">—</b></span>
+            <span class="text-sm text-gray-600">Inscriptions <b id="todayUsers" class="text-gray-900">—</b></span>
+            <span class="text-sm text-gray-600">En ligne <b id="onlineUsers" class="text-gray-900">—</b></span>
+            <button id="refreshToday" class="ml-auto text-xs text-indigo-600 hover:text-indigo-800">Actualiser</button>
+        </div>
 
-        <!-- Stats Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-8">
-
-            <!-- Total Revenue -->
-            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                <div class="flex justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm font-medium">Total Revenue</p>
-                        <h3 class="text-xl sm:text-2xl font-bold mt-1" id="totalRevenue">{{ number_format($totalRevenue) }}
-                            F CFA</h3>
+        {{-- Indicateurs clés --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 mb-8">
+            @foreach ([
+                ['Chiffre d\'affaires', $money($summary['revenue']), $summary['revenue_change'], 'Commandes annulées exclues'],
+                ['Commandes', number_format($summary['orders'], 0, ',', ' '), $summary['orders_change'], null],
+                ['Panier moyen', $money($summary['average_order_value']), $summary['average_order_value_change'], null],
+                ['Nouveaux clients', number_format($summary['new_customers'], 0, ',', ' '), $summary['new_customers_change'], null],
+            ] as [$label, $value, $change, $hint])
+                @php($t = $trend($change))
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-sm text-gray-500">{{ $label }}</p>
+                    <div class="flex items-baseline gap-3 mt-2">
+                        <span class="text-2xl font-bold text-gray-800">{{ $value }}</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full {{ $t['class'] }}">{{ $t['label'] }}</span>
                     </div>
-                    <div class="text-blue-500">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
+                    @if ($hint)
+                        <p class="text-xs text-gray-400 mt-2">{{ $hint }}</p>
+                    @endif
                 </div>
-                <p class="text-gray-400 text-xs mt-2">Pour ce mois : {{ now()->locale('fr')->isoFormat('MMMM YYYY') }}</p>
+            @endforeach
+        </div>
+
+        {{-- Indicateurs de santé --}}
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+            @foreach ([
+                ['Paniers abandonnés', $summary['abandoned_carts'], 'Ventes récupérables'],
+                ['Taux d\'annulation', number_format($summary['cancellation_rate'], 1, ',', ' ').' %', null],
+                ['Clients fidèles', number_format($summary['repeat_customer_rate'], 1, ',', ' ').' %', 'Ont commandé plusieurs fois'],
+                ['Note moyenne', $summary['average_rating'] > 0 ? number_format($summary['average_rating'], 2, ',', ' ').' / 5' : '—', null],
+                ['Abonnés newsletter', number_format($summary['newsletter_subscribers'], 0, ',', ' '), null],
+            ] as [$label, $value, $hint])
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-xs text-gray-500">{{ $label }}</p>
+                    <p class="text-lg font-semibold text-gray-800 mt-1">{{ $value }}</p>
+                    @if ($hint)
+                        <p class="text-xs text-gray-400 mt-1">{{ $hint }}</p>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+
+        {{-- Évolution du chiffre d'affaires --}}
+        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 mb-8">
+            <h3 class="text-lg font-semibold text-gray-700 mb-1">Chiffre d'affaires et commandes</h3>
+            <p class="text-sm text-gray-500 mb-4">Les colonnes donnent le chiffre d'affaires, la courbe le nombre de commandes.</p>
+            <div id="revenueChart" style="width: 100%; height: 380px;"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            {{-- Répartition par catégorie --}}
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-lg font-semibold text-gray-700 mb-4">Chiffre d'affaires par catégorie</h3>
+                @if (count($revenueByCategory) > 0)
+                    <div id="categoryChart" style="width: 100%; height: 300px;"></div>
+                @else
+                    <p class="text-sm text-gray-400 py-12 text-center">Aucune vente sur la période.</p>
+                @endif
             </div>
 
-            <!-- Total Utilisateurs -->
-            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                <div class="flex justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm font-medium">Total Utilisateurs</p>
-                        <h3 class="text-xl sm:text-2xl font-bold mt-1" id="totalUsers">{{$totalUsers}}</h3>
-                    </div>
-                    <div class="text-indigo-500">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
-                    </div>
-                </div>
-                <p class="text-gray-400 text-xs mt-2">Pour ce mois : {{ now()->locale('fr')->isoFormat('MMMM YYYY') }}</p>
-            </div>
-
-            <!-- Total Commande -->
-            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                <div class="flex justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm font-medium">Total Commandes</p>
-                        <h3 class="text-xl sm:text-2xl font-bold mt-1" id="totalDeals">{{ number_format($totalDeals) }}</h3>
-                    </div>
-                    <div class="text-green-500">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                        </svg>
-                    </div>
-                </div>
-                <p class="text-gray-400 text-xs mt-2">Pour ce mois : {{ now()->locale('fr')->isoFormat('MMMM YYYY') }}</p>
-            </div>
-
-            <!-- Total Categories -->
-            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                <div class="flex justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm font-medium">Total Catégories</p>
-                        <h3 class="text-xl sm:text-2xl font-bold mt-1">{{ number_format($totalCategories) }}</h3>
-                    </div>
-                    <div class="text-yellow-500">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                        </svg>
-                    </div>
-                </div>
-                <p class="text-gray-400 text-xs mt-2">Pour ce mois : {{ now()->locale('fr')->isoFormat('MMMM YYYY') }}</p>
-            </div>
-
-            <!-- Total Produits -->
-            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                <div class="flex justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm font-medium">Total Produits</p>
-                        <h3 class="text-xl sm:text-2xl font-bold mt-1">{{ number_format($totalProducts) }}</h3>
-                    </div>
-                    <div class="text-purple-500">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                        </svg>
-                    </div>
-                </div>
-                <p class="text-gray-400 text-xs mt-2">Pour ce mois : {{ now()->locale('fr')->isoFormat('MMMM YYYY') }}</p>
-            </div>
-
-            <!-- Total Avis -->
-            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                <div class="flex justify-between">
-                    <div>
-                        <p class="text-gray-500 text-sm font-medium">Total Avis</p>
-                        <h3 class="text-xl sm:text-2xl font-bold mt-1">{{ number_format($totalReviews) }}</h3>
-                    </div>
-                    <div class="text-red-500">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                        </svg>
-                    </div>
-                </div>
-                <p class="text-gray-400 text-xs mt-2">Pour ce mois : {{ now()->locale('fr')->isoFormat('MMMM YYYY') }}</p>
+            {{-- Entonnoir des commandes --}}
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-lg font-semibold text-gray-700 mb-1">Où en sont les commandes</h3>
+                <p class="text-sm text-gray-500 mb-4">Une accumulation en « En attente » signale un traitement à relancer.</p>
+                <div id="funnelChart" style="width: 100%; height: 300px;"></div>
             </div>
         </div>
 
-        <!-- Graphique des inscriptions, commandes et revenus -->
-        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 mb-8 hover:shadow-md transition-shadow">
-            <div class="md:flex sm:grid sm:grid-cols-1 justify-between items-center mb-4">
-                <h3 class="text-lg sm:text-sm font-semibold text-gray-700">Inscriptions et Commandes</h3>
-                <div class="flex gap-2 space-x-2">
-                    <select id="monthSelector"
-                        class="text-sm border border-gray-300 rounded px-3 py-1 focus:outline-none focus:border-blue-500">
-                        <option value="0">Toute l'année</option>
-                        <option value="1">Janvier</option>
-                        <option value="2">Février</option>
-                        <option value="3">Mars</option>
-                        <option value="4">Avril</option>
-                        <option value="5">Mai</option>
-                        <option value="6">Juin</option>
-                        <option value="7">Juillet</option>
-                        <option value="8">Août</option>
-                        <option value="9">Septembre</option>
-                        <option value="10">Octobre</option>
-                        <option value="11">Novembre</option>
-                        <option value="12">Décembre</option>
-                    </select>
-                    <button id="toggleChartType"
-                        class="text-sm bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded transition-colors">
-                        Vue journalière
-                    </button>
+        {{-- Ce sur quoi agir --}}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-100 bg-amber-50">
+                    <h3 class="font-semibold text-amber-900">Stock au plus bas</h3>
+                    <p class="text-xs text-amber-700 mt-1">Articles en ligne à réapprovisionner</p>
                 </div>
+                <ul class="divide-y divide-gray-100">
+                    @forelse ($lowStock as $product)
+                        <li class="px-5 py-3 flex justify-between items-center">
+                            <a href="{{ route('products.edit', $product['id']) }}"
+                               class="text-sm text-gray-700 hover:text-indigo-600 text-decoration-none truncate">
+                                {{ $product['name'] }}
+                            </a>
+                            <span class="text-xs px-2 py-1 rounded-full {{ $product['stock'] === 0 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800' }}">
+                                {{ $product['stock'] === 0 ? 'épuisé' : $product['stock'].' restant'.($product['stock'] > 1 ? 's' : '') }}
+                            </span>
+                        </li>
+                    @empty
+                        <li class="px-5 py-8 text-sm text-gray-400 text-center">Aucun article en tension.</li>
+                    @endforelse
+                </ul>
             </div>
-            <div id="chartdiv" style="width: 100%; height: 500px;"></div>
-            <div class="mt-4 text-xs text-gray-500 flex justify-center space-x-6">
-                <div class="flex items-center">
-                    <div class="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
-                    <span>Inscriptions</span>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-100 bg-indigo-50">
+                    <h3 class="font-semibold text-indigo-900">Articles qui stagnent</h3>
+                    <p class="text-xs text-indigo-700 mt-1">En stock, en ligne, mais sans vente</p>
                 </div>
-                <div class="flex items-center">
-                    <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-                    <span>Commandes</span>
+                <ul class="divide-y divide-gray-100">
+                    @forelse ($stagnantProducts as $product)
+                        <li class="px-5 py-3 flex justify-between items-center">
+                            <a href="{{ route('products.edit', $product['id']) }}"
+                               class="text-sm text-gray-700 hover:text-indigo-600 text-decoration-none truncate">
+                                {{ $product['name'] }}
+                            </a>
+                            <span class="text-xs text-gray-500 whitespace-nowrap ml-2">
+                                {{ $product['days_since_sale'] === null ? 'jamais vendu' : 'il y a '.$product['days_since_sale'].' j' }}
+                            </span>
+                        </li>
+                    @empty
+                        <li class="px-5 py-8 text-sm text-gray-400 text-center">Tout le catalogue tourne.</li>
+                    @endforelse
+                </ul>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-100 bg-red-50">
+                    <h3 class="font-semibold text-red-900">Articles mal notés</h3>
+                    <p class="text-xs text-red-700 mt-1">Moyenne inférieure à 3 sur 5</p>
                 </div>
-                {{-- <div class="flex items-center">
-                    <div class="w-3 h-3 bg-orange-500 rounded-full mr-2"></div>
-                    <span>Revenus (F CFA)</span>
-                </div> --}}
+                <ul class="divide-y divide-gray-100">
+                    @forelse ($poorlyRated as $product)
+                        <li class="px-5 py-3 flex justify-between items-center">
+                            <a href="{{ route('products.edit', $product['id']) }}"
+                               class="text-sm text-gray-700 hover:text-indigo-600 text-decoration-none truncate">
+                                {{ $product['name'] }}
+                            </a>
+                            <span class="text-xs text-gray-500 whitespace-nowrap ml-2">
+                                {{ number_format($product['rating'], 1, ',', ' ') }} / 5
+                                ({{ $product['reviews'] }})
+                            </span>
+                        </li>
+                    @empty
+                        <li class="px-5 py-8 text-sm text-gray-400 text-center">Aucun avis négatif.</li>
+                    @endforelse
+                </ul>
             </div>
         </div>
 
-        <!-- Earnings Chart avec Chart.js -->
-        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 mb-8 hover:shadow-md transition-shadow">
-            <h3 class="text-lg font-semibold text-gray-700 mb-4">Évolution des Gains Mensuels</h3>
-            <div class="h-64">
-                <canvas id="monthlyEarningsChart"></canvas>
+        {{-- Meilleures ventes et dernières commandes --}}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-lg font-semibold text-gray-700 mb-4">Meilleures ventes</h3>
+                @if (count($topProducts) > 0)
+                    <div id="topProductsChart" style="width: 100%; height: 320px;"></div>
+                @else
+                    <p class="text-sm text-gray-400 py-12 text-center">Aucune vente sur la période.</p>
+                @endif
             </div>
-        </div>
 
-        <!-- Top Selling Products -->
-        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-semibold text-gray-700">Top produits</h3>
-                <div class="text-sm">
-                    <a href="{{ route('products.index') }}" class="btn btn-dark text-white hover:text-blue-700">Voir
-                        tous</a>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-100">
+                    <h3 class="font-semibold text-gray-700">Dernières commandes</h3>
                 </div>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th scope="col"
-                                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Produit</th>
-                            <th scope="col"
-                                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Catégorie</th>
-                            <th scope="col"
-                                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
-                                Description</th>
-                            <th scope="col"
-                                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock
-                            </th>
-                            <th scope="col"
-                                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">
-                                Code</th>
-                            <th scope="col"
-                                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">
-                                Date</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        @foreach($products as $product)
-                            <tr class="hover:bg-gray-50">
-                                <td class="px-4 py-3">
-                                    <div class="flex items-center">
-                                        <div class="ml-0">
-                                            <div class="text-sm font-medium text-gray-900">{{ $product->name }}</div>
-                                            <div class="text-sm text-gray-500">{{ number_format($product->price) }} F CFA</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3 text-sm text-gray-900">{{ $product->category->name }}</td>
-                                <td class="px-4 py-3 hidden md:table-cell">
-                                    <div
-                                        class="text-sm text-gray-900 max-w-xs truncate hover:whitespace-normal hover:overflow-visible">
-                                        {{ Str::limit($product->description, 100) }}
-                                        @if(strlen($product->description) > 100)
-                                            <button class="text-blue-500 hover:text-blue-700 text-xs ml-1 focus:outline-none"
-                                                onclick="toggleDescription(this, '{{ addslashes($product->description) }}')">
-                                                Voir plus
-                                            </button>
-                                        @endif
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3">
-                                    @if($product->stock > 10)
-                                        <span
-                                            class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                            En stock ({{ $product->stock }})
-                                        </span>
-                                    @elseif($product->stock > 0)
-                                        <span
-                                            class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
-                                            Stock bas ({{ $product->stock }})
-                                        </span>
-                                    @else
-                                        <span
-                                            class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                                            Rupture de stock
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3 text-sm text-gray-900 hidden sm:table-cell">{{ $product->code }}</td>
-                                <td class="px-4 py-3 text-sm text-gray-500 hidden lg:table-cell">
-                                    <div class="flex flex-col">
-                                        <span>{{ $product->created_at->format('d/m/Y') }}</span>
-                                        <span class="text-xs">{{ $product->created_at->format('H:i') }}</span>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                <ul class="divide-y divide-gray-100">
+                    @forelse ($recentOrders as $order)
+                        <li class="px-5 py-3 flex justify-between items-center">
+                            <div class="min-w-0">
+                                <a href="{{ route('orders.show', $order->id) }}"
+                                   class="text-sm text-gray-700 hover:text-indigo-600 text-decoration-none">
+                                    #{{ $order->id }} — {{ $order->user->fullname ?? 'Client supprimé' }}
+                                </a>
+                                <p class="text-xs text-gray-400">{{ $order->created_at->diffForHumans() }}</p>
+                            </div>
+                            <div class="text-right ml-3">
+                                <p class="text-sm font-medium text-gray-800">{{ $money($order->total_price) }}</p>
+                                <p class="text-xs text-gray-500">{{ $order->status->label() }}</p>
+                            </div>
+                        </li>
+                    @empty
+                        <li class="px-5 py-8 text-sm text-gray-400 text-center">Aucune commande.</li>
+                    @endforelse
+                </ul>
             </div>
         </div>
     </div>
 
     <script>
-        // Variables globales
-        let mainChart = null;
-        let chartData = {!! json_encode($chartData) !!};
-        let monthlyEarnings = {!! json_encode($monthlyEarnings) !!};
-        let currentViewType = 'yearly'; // 'yearly' ou 'daily'
+        (function () {
+            const dailyRevenue = @json($dailyRevenue);
+            const revenueByCategory = @json($revenueByCategory);
+            const orderFunnel = @json($orderFunnel);
+            const topProducts = @json($topProducts);
 
-        // Fonction pour basculer la description
-        function toggleDescription(button, fullDescription) {
-            const container = button.parentElement;
-            if (button.textContent === 'Voir moins') {
-                container.querySelector('.full-description').remove();
-                button.textContent = 'Voir plus';
-            } else {
-                const fullTextElement = document.createElement('div');
-                fullTextElement.className = 'full-description mt-2 text-sm text-gray-800 bg-gray-50 p-3 rounded';
-                fullTextElement.textContent = fullDescription;
-                container.appendChild(fullTextElement);
-                button.textContent = 'Voir moins';
-            }
-        }
-
-        // Initialisation d'amCharts
-        am5.ready(function () {
-            createMainChart();
-            createEarningsChart();
-            setupEventListeners();
-        });
-
-        function createMainChart() {
-            var root = am5.Root.new("chartdiv");
-            root.setThemes([am5themes_Animated.new(root)]);
-
-            var chart = root.container.children.push(am5xy.XYChart.new(root, {
-                panX: true,
-                panY: true,
-                wheelX: "panX",
-                wheelY: "zoomX",
-                pinchZoomX: true,
-                paddingLeft: 0
-            }));
-
-            var cursor = chart.set("cursor", am5xy.XYCursor.new(root, { behavior: "none" }));
-            cursor.lineY.set("visible", false);
-
-            var xAxis = chart.xAxes.push(am5xy.DateAxis.new(root, {
-                maxDeviation: 0.5,
-                baseInterval: { timeUnit: "day", count: 1 },
-                renderer: am5xy.AxisRendererX.new(root, {
-                    minGridDistance: 80,
-                    minorGridEnabled: true
-                }),
-                tooltip: am5.Tooltip.new(root, {})
-            }));
-
-            var yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
-                maxDeviation: 1,
-                renderer: am5xy.AxisRendererY.new(root, {})
-            }));
-
-            // Série Inscriptions
-            var seriesInscriptions = chart.series.push(am5xy.SmoothedXLineSeries.new(root, {
-                name: "Inscriptions",
-                xAxis: xAxis,
-                yAxis: yAxis,
-                valueYField: "inscriptions",
-                valueXField: "date",
-                sequencedInterpolation: true,
-                tooltip: am5.Tooltip.new(root, {
-                    labelText: "Inscriptions: {valueY}"
-                })
-            }));
-            seriesInscriptions.set("stroke", am5.color("#3B82F6"));
-
-            // Série Commandes
-            var seriesCommandes = chart.series.push(am5xy.SmoothedXLineSeries.new(root, {
-                name: "Commandes",
-                xAxis: xAxis,
-                yAxis: yAxis,
-                valueYField: "commandes",
-                valueXField: "date",
-                sequencedInterpolation: true,
-                tooltip: am5.Tooltip.new(root, {
-                    labelText: "Commandes: {valueY}"
-                })
-            }));
-            seriesCommandes.set("stroke", am5.color("#10B981"));
-
-            // Série Revenus (axe Y secondaire)
-            // var yAxisRevenue = chart.yAxes.push(am5xy.ValueAxis.new(root, {
-            //     renderer: am5xy.AxisRendererY.new(root, {
-            //         opposite: true
-            //     })
-            // }));
-
-            // var seriesRevenue = chart.series.push(am5xy.SmoothedXLineSeries.new(root, {
-            //     name: "Revenus",
-            //     xAxis: xAxis,
-            //     yAxis: yAxisRevenue,
-            //     valueYField: "revenue",
-            //     valueXField: "date",
-            //     sequencedInterpolation: true,
-            //     tooltip: am5.Tooltip.new(root, {
-            //         labelText: "Revenus: {valueY} F CFA"
-            //     })
-            // }));
-            // seriesRevenue.set("stroke", am5.color("#F59E0B"));
-
-            // Charger les données
-            seriesInscriptions.data.setAll(chartData);
-            seriesCommandes.data.setAll(chartData);
-            // seriesRevenue.data.setAll(chartData);
-
-            // Animations
-            seriesInscriptions.appear(1000);
-            seriesCommandes.appear(1000);
-            // seriesRevenue.appear(1000);
-            chart.appear(1000, 100);
-
-            // Stocker la référence
-            mainChart = {
-                root: root,
-                chart: chart,
-                seriesInscriptions: seriesInscriptions,
-                seriesCommandes: seriesCommandes,
-                // seriesRevenue: seriesRevenue
+            // Palette des statuts : les couleurs viennent de l'enum OrderStatus.
+            const statusColours = {
+                yellow: 0xf59e0b, gray: 0x9ca3af, green: 0x10b981,
+                blue: 0x3b82f6, teal: 0x14b8a6, red: 0xef4444,
             };
-        }
 
-        function createEarningsChart() {
-            const ctx = document.getElementById('monthlyEarningsChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
-                    datasets: [{
-                        label: 'Gains (F CFA)',
-                        data: monthlyEarnings,
-                        borderColor: '#8B5CF6',
-                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                        borderWidth: 3,
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function (value) {
-                                    return new Intl.NumberFormat('fr-FR').format(value) + ' F';
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        function setupEventListeners() {
-            // Sélecteur de mois
-            document.getElementById('monthSelector').addEventListener('change', function () {
-                const selectedMonth = parseInt(this.value);
-                if (selectedMonth === 0) {
-                    // Afficher les données annuelles
-                    updateChart(chartData);
-                    currentViewType = 'yearly';
-                } else {
-                    // Charger les données journalières
-                    loadDailyData(selectedMonth);
-                }
+            am5.ready(function () {
+                buildRevenueChart();
+                buildCategoryChart();
+                buildFunnelChart();
+                buildTopProductsChart();
             });
 
-            // Bouton bascule type de vue
-            document.getElementById('toggleChartType').addEventListener('click', function () {
-                const monthSelect = document.getElementById('monthSelector');
-                if (currentViewType === 'yearly') {
-                    monthSelect.value = new Date().getMonth() + 1;
-                    loadDailyData(new Date().getMonth() + 1);
-                } else {
-                    monthSelect.value = 0;
-                    updateChart(chartData);
-                    currentViewType = 'yearly';
-                    this.textContent = 'Vue journalière';
-                }
-            });
+            loadToday();
+            document.getElementById('refreshToday')?.addEventListener('click', loadToday);
+            // Le chiffre du jour bouge pendant qu'on regarde la page.
+            setInterval(loadToday, 60000);
 
-            // Bouton actualiser
-            document.getElementById('refreshStats').addEventListener('click', function () {
-                refreshRealTimeStats();
-            });
-        }
-
-        function loadDailyData(month) {
-            fetch(`/admin/dashboard/daily-data/${month}`)
-                .then(response => response.json())
-                .then(data => {
-                    updateChart(data);
-                    currentViewType = 'daily';
-                    document.getElementById('toggleChartType').textContent = 'Vue annuelle';
+            function loadToday() {
+                fetch(@json(route('admin.dashboard.realtime-stats')), {
+                    headers: { 'Accept': 'application/json' },
+                    credentials: 'same-origin',
                 })
-                .catch(error => {
-                    console.error('Erreur lors du chargement des données journalières:', error);
-                    alert('Erreur lors du chargement des données');
-                });
-        }
+                    .then((response) => response.ok ? response.json() : Promise.reject(response.status))
+                    .then((stats) => {
+                        const format = (n) => new Intl.NumberFormat('fr-FR').format(n ?? 0);
 
-        function updateChart(data) {
-            if (mainChart) {
-                mainChart.seriesInscriptions.data.setAll(data);
-                mainChart.seriesCommandes.data.setAll(data);
-                // mainChart.seriesRevenue.data.setAll(data);
+                        document.getElementById('todayOrders').textContent = format(stats.today_orders);
+                        document.getElementById('todayRevenue').textContent = format(stats.today_revenue) + ' F';
+                        document.getElementById('todayUsers').textContent = format(stats.today_users);
+                        document.getElementById('onlineUsers').textContent = format(stats.online_users);
+                    })
+                    .catch(() => {
+                        // Un bandeau indisponible ne doit pas gêner la lecture du reste.
+                    });
             }
-        }
 
-        function refreshRealTimeStats() {
-            fetch('/admin/dashboard/realtime-stats')
-                .then(response => response.json())
-                .then(data => {
-                    // Mettre à jour les statistiques en temps réel
-                    console.log('Stats temps réel:', data);
-                    // Ici tu peux mettre à jour les cards avec les nouvelles données
-                })
-                .catch(error => {
-                    console.error('Erreur lors de l\'actualisation:', error);
-                });
-        }
+            function rootFor(id) {
+                const root = am5.Root.new(id);
+                root.setThemes([am5themes_Animated.new(root)]);
+                root._logo?.dispose();
+                return root;
+            }
+
+            /**
+             * Chiffre d'affaires en colonnes, commandes en courbe sur un second
+             * axe : les deux échelles n'ont rien à voir.
+             */
+            function buildRevenueChart() {
+                const root = rootFor('revenueChart');
+
+                const chart = root.container.children.push(am5xy.XYChart.new(root, {
+                    panX: false, panY: false, wheelX: 'none', wheelY: 'none',
+                    layout: root.verticalLayout,
+                }));
+
+                const xAxis = chart.xAxes.push(am5xy.DateAxis.new(root, {
+                    baseInterval: { timeUnit: 'day', count: 1 },
+                    renderer: am5xy.AxisRendererX.new(root, { minGridDistance: 50 }),
+                    tooltip: am5.Tooltip.new(root, {}),
+                }));
+
+                const revenueAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
+                    renderer: am5xy.AxisRendererY.new(root, {}),
+                    min: 0,
+                }));
+
+                const orderAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
+                    renderer: am5xy.AxisRendererY.new(root, { opposite: true }),
+                    min: 0,
+                    syncWithAxis: revenueAxis,
+                }));
+
+                const revenue = chart.series.push(am5xy.ColumnSeries.new(root, {
+                    name: "Chiffre d'affaires",
+                    xAxis, yAxis: revenueAxis,
+                    valueYField: 'revenue', valueXField: 'timestamp',
+                    fill: am5.color(0x4f46e5), stroke: am5.color(0x4f46e5),
+                    tooltip: am5.Tooltip.new(root, { labelText: "{valueY.formatNumber('#,###')} F" }),
+                }));
+                revenue.columns.template.setAll({ cornerRadiusTL: 3, cornerRadiusTR: 3, width: am5.percent(60) });
+
+                const orders = chart.series.push(am5xy.LineSeries.new(root, {
+                    name: 'Commandes',
+                    xAxis, yAxis: orderAxis,
+                    valueYField: 'orders', valueXField: 'timestamp',
+                    stroke: am5.color(0x10b981),
+                    tooltip: am5.Tooltip.new(root, { labelText: '{valueY} commande(s)' }),
+                }));
+                orders.strokes.template.setAll({ strokeWidth: 2 });
+
+                revenue.data.setAll(dailyRevenue);
+                orders.data.setAll(dailyRevenue);
+
+                const legend = chart.children.push(am5.Legend.new(root, { centerX: am5.p50, x: am5.p50 }));
+                legend.data.setAll(chart.series.values);
+
+                chart.set('cursor', am5xy.XYCursor.new(root, { behavior: 'none', xAxis }));
+            }
+
+            function buildCategoryChart() {
+                if (!document.getElementById('categoryChart')) return;
+
+                const root = rootFor('categoryChart');
+
+                const chart = root.container.children.push(am5percent.PieChart.new(root, {
+                    layout: root.verticalLayout,
+                    innerRadius: am5.percent(55),
+                }));
+
+                const series = chart.series.push(am5percent.PieSeries.new(root, {
+                    valueField: 'revenue',
+                    categoryField: 'category',
+                    alignLabels: false,
+                }));
+
+                series.labels.template.setAll({ text: '{category}\n{share} %', textType: 'circular', radius: 12 });
+                series.slices.template.set('tooltipText', "{category} : {value.formatNumber('#,###')} F ({share} %)");
+                series.data.setAll(revenueByCategory);
+            }
+
+            function buildFunnelChart() {
+                const root = rootFor('funnelChart');
+
+                const chart = root.container.children.push(am5xy.XYChart.new(root, {
+                    panX: false, panY: false, wheelX: 'none', wheelY: 'none',
+                }));
+
+                const yAxis = chart.yAxes.push(am5xy.CategoryAxis.new(root, {
+                    categoryField: 'label',
+                    renderer: am5xy.AxisRendererY.new(root, { minGridDistance: 20 }),
+                }));
+
+                const xAxis = chart.xAxes.push(am5xy.ValueAxis.new(root, {
+                    renderer: am5xy.AxisRendererX.new(root, {}),
+                    min: 0,
+                }));
+
+                const series = chart.series.push(am5xy.ColumnSeries.new(root, {
+                    xAxis, yAxis,
+                    valueXField: 'count', categoryYField: 'label',
+                    tooltip: am5.Tooltip.new(root, { labelText: '{valueX} commande(s)' }),
+                }));
+
+                series.columns.template.setAll({ cornerRadiusBR: 4, cornerRadiusTR: 4, height: am5.percent(65) });
+                // Chaque statut garde la couleur que lui donne le domaine.
+                series.columns.template.adapters.add('fill', (fill, target) =>
+                    am5.color(statusColours[target.dataItem?.dataContext?.color] ?? 0x6b7280));
+
+                yAxis.data.setAll(orderFunnel);
+                series.data.setAll(orderFunnel);
+            }
+
+            function buildTopProductsChart() {
+                if (!document.getElementById('topProductsChart')) return;
+
+                const root = rootFor('topProductsChart');
+
+                const chart = root.container.children.push(am5xy.XYChart.new(root, {
+                    panX: false, panY: false, wheelX: 'none', wheelY: 'none',
+                }));
+
+                // Le plus vendu en haut.
+                const data = [...topProducts].reverse();
+
+                const yAxis = chart.yAxes.push(am5xy.CategoryAxis.new(root, {
+                    categoryField: 'name',
+                    renderer: am5xy.AxisRendererY.new(root, { minGridDistance: 15 }),
+                }));
+                yAxis.get('renderer').labels.template.setAll({ maxWidth: 140, oversizedBehavior: 'truncate' });
+
+                const xAxis = chart.xAxes.push(am5xy.ValueAxis.new(root, {
+                    renderer: am5xy.AxisRendererX.new(root, {}),
+                    min: 0,
+                }));
+
+                const series = chart.series.push(am5xy.ColumnSeries.new(root, {
+                    xAxis, yAxis,
+                    valueXField: 'revenue', categoryYField: 'name',
+                    fill: am5.color(0x4f46e5),
+                    tooltip: am5.Tooltip.new(root, {
+                        labelText: "{valueX.formatNumber('#,###')} F — {quantity} vendu(s)",
+                    }),
+                }));
+
+                series.columns.template.setAll({ cornerRadiusBR: 4, cornerRadiusTR: 4, height: am5.percent(70) });
+
+                yAxis.data.setAll(data);
+                series.data.setAll(data);
+            }
+        })();
     </script>
 @endsection

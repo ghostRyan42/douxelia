@@ -8,6 +8,7 @@ use Douxelia\CommerceBot\Contracts\ConversationStore;
 use Douxelia\CommerceBot\Contracts\DescriptionWriter;
 use Douxelia\CommerceBot\Contracts\ImageEnhancer;
 use Douxelia\CommerceBot\Contracts\MediaStorePort;
+use Douxelia\CommerceBot\Contracts\MetricsPort;
 use Douxelia\CommerceBot\Contracts\TelegramGateway;
 use Douxelia\CommerceBot\Conversation\Conversation;
 use Douxelia\CommerceBot\Conversation\Step;
@@ -34,6 +35,7 @@ final class Bot
         private readonly ConversationStore $conversations,
         private readonly ImageEnhancer $enhancer,
         private readonly DescriptionWriter $descriptions,
+        private readonly MetricsPort $metrics,
     ) {
     }
 
@@ -97,6 +99,7 @@ final class Bot
             'nouveau' => $this->startProduct($update),
             'annuler' => $this->cancel($update),
             'recherche' => $this->search($update),
+            'chiffres' => $this->sendMetrics($update),
             default => $this->telegram->sendMessage(
                 $update->chatId,
                 "Commande inconnue. /aide pour la liste.",
@@ -113,6 +116,7 @@ final class Bot
         {$greeting}
 
         /nouveau — créer un produit à partir d'une photo
+        /chiffres — activité des 30 derniers jours
         /recherche <mots> — retrouver un produit
         /annuler — abandonner l'opération en cours
         /aide — ce message
@@ -137,6 +141,15 @@ final class Bot
         $this->conversations->forget($update->chatId);
 
         $this->telegram->sendMessage($update->chatId, 'Opération annulée.');
+    }
+
+    private function sendMetrics(Update $update): void
+    {
+        // `/chiffres 7` restreint la fenêtre ; 30 jours par défaut.
+        $argument = trim(substr((string) $update->text, strlen('/chiffres')));
+        $days = is_numeric($argument) ? max(1, (int) $argument) : 30;
+
+        $this->telegram->sendMessage($update->chatId, $this->metrics->snapshot($days)->toTelegramSummary());
     }
 
     private function search(Update $update): void

@@ -8,6 +8,7 @@ use Douxelia\CommerceBot\Support\PassthroughImageEnhancer;
 use Douxelia\CommerceBot\Telegram\Update;
 use Douxelia\CommerceBot\Tests\Support\FakeCatalog;
 use Douxelia\CommerceBot\Tests\Support\FakeMediaStore;
+use Douxelia\CommerceBot\Tests\Support\FakeMetrics;
 use Douxelia\CommerceBot\Tests\Support\InMemoryStore;
 use Douxelia\CommerceBot\Tests\Support\SpyTelegram;
 use Douxelia\CommerceBot\Tests\Support\StaticAdmins;
@@ -19,6 +20,7 @@ class BotTest extends TestCase
     private SpyTelegram $telegram;
     private InMemoryStore $store;
     private FakeMediaStore $media;
+    private FakeMetrics $metrics;
     private Bot $bot;
     private int $updateId = 0;
 
@@ -28,6 +30,7 @@ class BotTest extends TestCase
         $this->telegram = new SpyTelegram();
         $this->store = new InMemoryStore();
         $this->media = new FakeMediaStore();
+        $this->metrics = new FakeMetrics();
 
         $this->bot = new Bot(
             $this->catalog,
@@ -37,6 +40,7 @@ class BotTest extends TestCase
             $this->store,
             new PassthroughImageEnhancer(),
             new NullDescriptionWriter(),
+            $this->metrics,
         );
     }
 
@@ -344,5 +348,31 @@ class BotTest extends TestCase
         $this->bot->handle($this->text('/recherche'));
 
         $this->assertTrue($this->telegram->saidSomethingContaining('Précisez'));
+    }
+
+    // --- chiffres -----------------------------------------------------------
+
+    public function test_la_commande_chiffres_renvoie_le_recapitulatif(): void
+    {
+        $this->bot->handle($this->text('/chiffres'));
+
+        $this->assertSame(30, $this->metrics->requestedDays);
+        $this->assertTrue($this->telegram->saidSomethingContaining("Chiffre d'affaires"));
+        $this->assertTrue($this->telegram->saidSomethingContaining('Robe Émeraude'));
+    }
+
+    public function test_la_fenetre_des_chiffres_est_reglable(): void
+    {
+        $this->bot->handle($this->text('/chiffres 7'));
+
+        $this->assertSame(7, $this->metrics->requestedDays);
+    }
+
+    public function test_les_articles_qui_stagnent_sont_signales_dans_les_chiffres(): void
+    {
+        $this->bot->handle($this->text('/chiffres'));
+
+        $this->assertTrue($this->telegram->saidSomethingContaining('Sac oublié'));
+        $this->assertTrue($this->telegram->saidSomethingContaining('jamais vendu'));
     }
 }
