@@ -59,6 +59,17 @@ composer test:regression   # non-régression des fonctions essentielles
 - chaque `Inertia::render()` a son composant Vue et chaque import Vue résout ;
 - les migrations restent exécutables sur SQLite **et** MySQL.
 
+## Déploiement
+
+L'application est déployée en conteneurs derrière le nginx de l'hôte : voir
+[`deploy/README.md`](deploy/README.md) pour l'installation, les variables
+GitLab à définir et la procédure de retour arrière.
+
+```bash
+./deploy.sh <tag>                      # sur le serveur
+./deploy.sh <tag> --skip-migrations    # retour arrière
+```
+
 ### Intégration continue
 
 `.github/workflows/tests.yml` rejoue à chaque push : la suite complète sur SQLite,

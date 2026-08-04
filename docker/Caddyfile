@@ -1,0 +1,25 @@
+{
+	# Nginx est déjà en frontal sur l'hôte et gère TLS : ce serveur ne parle
+	# donc que HTTP, sur le réseau Docker interne.
+	auto_https off
+	frankenphp
+	log {
+		output stdout
+		format console
+	}
+}
+
+:80 {
+	root * /app/public
+	encode zstd gzip
+
+	# Assets versionnés par Vite : leur nom change à chaque build, on peut
+	# donc les mettre en cache agressivement.
+	@build path /build/*
+	header @build Cache-Control "public, max-age=31536000, immutable"
+
+	# Le proxy de l'hôte transmet l'IP réelle du visiteur.
+	header -Server
+
+	php_server
+}

@@ -1,0 +1,172 @@
+# Pipeline GitLab : tests → construction des images → déploiement continu.
+#
+# Calibré pour des runners partagés gitlab.com, où les minutes de calcul et le
+# stockage du registry sont comptés :
+#   - les branches de travail ne déclenchent que la suite SQLite (rapide) ;
+#   - le job MySQL ne tourne que sur les demandes de fusion et sur `main` ;
+#   - les images ne sont construites et poussées que depuis `main`.
+
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  APP_IMAGE: $CI_REGISTRY_IMAGE/app
+  SSR_IMAGE: $CI_REGISTRY_IMAGE/ssr
+  DOCKER_BUILDKIT: '1'
+  GIT_DEPTH: '20'
+
+# ---------------------------------------------------------------------------
+# Base commune aux jobs PHP
+# ---------------------------------------------------------------------------
+.php:
+  image: php:8.3-cli-alpine
+  cache:
+    key:
+      files:
+        - composer.lock
+    paths:
+      - vendor/
+  before_script:
+    - apk add --no-cache git unzip curl
+    - curl -sSLf -o /usr/local/bin/install-php-extensions
+        https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions
+    - chmod +x /usr/local/bin/install-php-extensions
+    - install-php-extensions pdo_mysql pdo_sqlite bcmath intl zip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --prefer-dist --no-interaction --no-progress
+    - cp .env.example .env
+    - php artisan key:generate
+
+# ---------------------------------------------------------------------------
+# Tests
+# ---------------------------------------------------------------------------
+
+# Base SQLite en mémoire, fournie par phpunit.xml. On ne définit surtout aucune
+# variable DB_* ici : elle primerait sur phpunit.xml et priverait les tests de
+# la base en mémoire.
+tests:sqlite:
+  extends: .php
+  stage: test
+  script:
+    - ./vendor/bin/phpunit --testsuite=Unit
+    - ./vendor/bin/phpunit --testsuite=Feature
+    - ./vendor/bin/phpunit --testsuite=Regression
+
+# Les migrations doivent aussi passer sur le moteur de production. Ces
+# variables-ci priment volontairement sur phpunit.xml.
+migrations:mysql:
+  extends: .php
+  stage: test
+  services:
+    - name: mysql:8.0
+      alias: mysql
+  variables:
+    MYSQL_DATABASE: douxelia_test
+    MYSQL_ROOT_PASSWORD: root
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_PORT: '3306'
+    DB_DATABASE: douxelia_test
+    DB_USERNAME: root
+    DB_PASSWORD: root
+  script:
+    - php artisan migrate --force
+    - php artisan migrate:rollback --force --step=100
+    - php artisan migrate:fresh --force
+    - ./vendor/bin/phpunit --testsuite=Regression
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# ---------------------------------------------------------------------------
+# Construction des images
+# ---------------------------------------------------------------------------
+build:images:
+  stage: build
+  image: docker:27-cli
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: '/certs'
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_VERIFY: '1'
+    DOCKER_CERT_PATH: '/certs/client'
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    # `--cache-from` sur le tag précédent : les couches vendor/ et node_modules
+    # ne sont reconstruites que si composer.lock ou package-lock.json bougent.
+    - docker pull "$APP_IMAGE:latest" || true
+    - docker pull "$SSR_IMAGE:latest" || true
+
+    - docker build
+        --target app
+        --cache-from "$APP_IMAGE:latest"
+        --build-arg BUILDKIT_INLINE_CACHE=1
+        -t "$APP_IMAGE:$CI_COMMIT_SHORT_SHA"
+        -t "$APP_IMAGE:latest"
+        .
+
+    - docker build
+        --target ssr
+        --cache-from "$SSR_IMAGE:latest"
+        --build-arg BUILDKIT_INLINE_CACHE=1
+        -t "$SSR_IMAGE:$CI_COMMIT_SHORT_SHA"
+        -t "$SSR_IMAGE:latest"
+        .
+
+    - docker push "$APP_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$APP_IMAGE:latest"
+    - docker push "$SSR_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$SSR_IMAGE:latest"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# ---------------------------------------------------------------------------
+# Déploiement
+# ---------------------------------------------------------------------------
+# Variables à définir dans Settings → CI/CD → Variables :
+#   SSH_PRIVATE_KEY  (type « File », protégée)  clé de l'utilisateur de déploiement
+#   SSH_KNOWN_HOSTS  (type « File »)            sortie de `ssh-keyscan <hôte>`
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_PATH
+deploy:production:
+  stage: deploy
+  image: alpine:3.20
+  environment:
+    name: production
+    url: https://douxeliaboutique.com
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - cp "$SSH_KNOWN_HOSTS" ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+    - cp "$SSH_PRIVATE_KEY" ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+  script:
+    # Le script de déploiement vit sur le serveur (voir deploy/deploy.sh) :
+    # le job CI ne fait que l'appeler avec le tag à installer.
+    - ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST"
+        "cd '$DEPLOY_PATH' && ./deploy.sh '$CI_COMMIT_SHORT_SHA'"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# Retour à une version précédente, sans repasser par un build.
+# Renseigner ROLLBACK_TAG au lancement du job.
+rollback:production:
+  stage: deploy
+  image: alpine:3.20
+  environment:
+    name: production
+    url: https://douxeliaboutique.com
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - cp "$SSH_KNOWN_HOSTS" ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+    - cp "$SSH_PRIVATE_KEY" ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+  script:
+    - test -n "$ROLLBACK_TAG" || { echo 'ROLLBACK_TAG est requis'; exit 1; }
+    - ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST"
+        "cd '$DEPLOY_PATH' && ./deploy.sh '$ROLLBACK_TAG' --skip-migrations"
+  when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

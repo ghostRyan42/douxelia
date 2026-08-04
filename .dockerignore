@@ -1,0 +1,35 @@
+# Le contexte de build doit rester léger : tout ce qui suit est soit
+# reconstruit dans l'image, soit sans objet en production.
+
+.git
+.github
+.gitlab-ci.yml
+
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+bootstrap/ssr
+bootstrap/cache/*.php
+
+# Les secrets ne doivent jamais entrer dans une image.
+.env
+.env.*
+!.env.example
+
+storage/app/public/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+database/*.sqlite*
+
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+
+docs
+*.md
+!README.md

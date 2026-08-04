@@ -1,0 +1,81 @@
+# Pile de production. Se dépose sur le serveur à côté d'un fichier `.env`
+# (jamais dans l'image) et d'un `.env.deploy` fournissant REGISTRY_IMAGE,
+# IMAGE_TAG, APP_PORT et les identifiants MySQL.
+#
+#   docker compose pull
+#   docker compose run --rm --no-deps app php artisan migrate --force
+#   docker compose up -d
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      # 8 Go de RAM sur la machine : on laisse largement de quoi respirer.
+      - --innodb-buffer-pool-size=512M
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-douxelia}
+      MYSQL_USER: ${DB_USERNAME:-douxelia}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est requis}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD est requis}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-p${DB_ROOT_PASSWORD}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  app:
+    image: ${REGISTRY_IMAGE}/app:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Nom de service Docker : le SSR n'est jamais exposé hors du réseau.
+      INERTIA_SSR_URL: http://ssr:13714
+    # Liaison sur la boucle locale uniquement : c'est le nginx de l'hôte qui
+    # expose le service au monde extérieur.
+    ports:
+      - '127.0.0.1:${APP_PORT:-8080}:80'
+    volumes:
+      - storage-public:/app/storage/app/public
+      - storage-logs:/app/storage/logs
+    healthcheck:
+      # Route fournie par Laravel (`health: '/up'` dans bootstrap/app.php).
+      test: ['CMD', 'curl', '-fsS', 'http://localhost/up']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    depends_on:
+      db:
+        condition: service_healthy
+      ssr:
+        condition: service_started
+
+  ssr:
+    image: ${REGISTRY_IMAGE}/ssr:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    # Aucun port publié : seul le réseau interne y accède.
+    expose:
+      - '13714'
+
+  worker:
+    image: ${REGISTRY_IMAGE}/app:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+    volumes:
+      - storage-public:/app/storage/app/public
+      - storage-logs:/app/storage/logs
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  storage-public:
+  storage-logs:
