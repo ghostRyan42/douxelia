@@ -30,6 +30,13 @@ export default defineConfig({
             },
         }),
     ],
+    ssr: {
+        // Tout est empaqueté dans bootstrap/ssr/ssr.js : le serveur de rendu
+        // n'a alors besoin d'aucun node_modules à l'exécution, ce qui donne une
+        // image de conteneur minuscule et supprime tout risque de dérive de
+        // version entre le bundle et ses dépendances.
+        noExternal: true,
+    },
     resolve: {
         alias: [
             // Alias exact : `vue/server-renderer` et consorts doivent continuer

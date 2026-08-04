@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    /*
+     * Génération assistée des descriptions produits et catégories.
+     *
+     * La clé doit être lue via config() et non env() : en production
+     * `config:cache` est actif et `env()` y renvoie null hors fichiers de
+     * configuration.
+     */
+    'openrouter' => [
+        'key' => env('OPENROUTER_API_KEY'),
+        'url' => env('OPENROUTER_URL', 'https://openrouter.ai/api/v1/chat/completions'),
+        'model' => env('OPENROUTER_MODEL', 'deepseek/deepseek-chat-v3-0324:free'),
+    ],
+
 ];

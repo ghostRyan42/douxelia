@@ -15,13 +15,7 @@ class AIserviceController extends Controller
 
         $prompt = "Rédige une description commerciale attractive pour un produit appelé \"$productName\" dans la catégorie \"$category\".";
 
-        $response = Http::withToken(env('OPENROUTER_API_KEY'))->withOptions(['verify' => false])
-            ->post('https://openrouter.ai/api/v1/chat/completions', [
-                'model' => 'deepseek/deepseek-chat-v3-0324:free',
-                'messages' => [
-                    ['role' => 'user', 'content' => $prompt]
-                ],
-            ]);
+        $response = $this->ask($prompt);
 
             if ($response->successful()) {
                 $description = $response->json()['choices'][0]['message']['content'] ?? 'Pas de description générée';
@@ -37,13 +31,7 @@ class AIserviceController extends Controller
 
         $prompt = "Rédige une description commerciale intéressante et assez concise et pas trop longue pour une catégorie appélée \"$category\", sans emoji.";
 
-        $response = Http::withToken(env('OPENROUTER_API_KEY'))->withOptions(['verify' => false])
-            ->post('https://openrouter.ai/api/v1/chat/completions', [
-                'model' => 'deepseek/deepseek-chat-v3-0324:free',
-                'messages' => [
-                    ['role' => 'user', 'content' => $prompt]
-                ],
-            ]);
+        $response = $this->ask($prompt);
 
         if ($response->successful()) {
             $description = $response->json()['choices'][0]['message']['content'] ?? 'Pas de description générée';
@@ -53,4 +41,19 @@ class AIserviceController extends Controller
         }
     }
 
+    /**
+     * Un seul point d'appel au fournisseur : la configuration est lue via
+     * config() pour rester valide quand `config:cache` est actif.
+     */
+    private function ask(string $prompt)
+    {
+        return Http::withToken(config('services.openrouter.key'))
+            ->withOptions(['verify' => false])
+            ->post(config('services.openrouter.url'), [
+                'model' => config('services.openrouter.model'),
+                'messages' => [
+                    ['role' => 'user', 'content' => $prompt],
+                ],
+            ]);
+    }
 }
