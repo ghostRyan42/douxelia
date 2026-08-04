@@ -149,6 +149,35 @@ class AdminCatalogueTest extends TestCase
 
         $this->assertNotNull($details);
         $this->assertSame('Coupe droite', $details->about);
+        $this->assertSame(['S', 'M'], $details->sizes);
+        $this->assertSame(['Rouge'], $details->colors);
+    }
+
+    public function test_les_tailles_saisies_alimentent_les_filtres_de_la_boutique(): void
+    {
+        $category = Category::factory()->create();
+
+        foreach ([['Rouge', 'S'], ['Bleu', 'M']] as $i => [$color, $size]) {
+            $this->actingAsAdmin()->post(route('products.store'), [
+                'name' => "Robe {$i}",
+                'category_id' => $category->id,
+                'price' => 30000,
+                'stock' => 2,
+                'product_status' => 'new_arrival',
+                'image_url' => 'https://cdn.test/robe.jpg',
+                'sizes' => [$size],
+                'colors' => [$color],
+            ]);
+        }
+
+        $filters = $this->get(route('product.byCategory'))->viewData('page')['props']['filters'];
+        $couleur = collect($filters)->firstWhere('key', 'couleur');
+
+        $this->assertNotNull($couleur, 'Le filtre couleur devrait être alimenté par les produits créés en back-office.');
+        $this->assertSame(
+            ['Bleu', 'Rouge'],
+            collect($couleur['options'])->pluck('label')->sort()->values()->all()
+        );
     }
 
     public function test_les_ecrans_produits_repondent(): void

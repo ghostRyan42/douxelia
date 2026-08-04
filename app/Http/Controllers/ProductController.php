@@ -134,8 +134,8 @@ class ProductController extends Controller
                 ProductDetails::create([
                     'product_id' => $product->id,
                     'about' => $request->about,
-                    'sizes' => $request->has('sizes') ? json_encode($request->sizes) : null,
-                    'colors' => $request->has('colors') ? json_encode($request->colors) : null,
+                    'sizes' => $request->input('sizes'),
+                    'colors' => $request->input('colors'),
                 ]);
             }
 
@@ -245,15 +245,15 @@ class ProductController extends Controller
             if($prod_details){
                 $prod_details->update([
                     'about' => $request->filled('about') ? $request->about : $prod_details->about,
-                    'sizes' => $request->has('sizes') ? json_encode($request->sizes) : $prod_details->sizes,
-                    'colors' => $request->has('colors') ? json_encode($request->colors) : $prod_details->colors,
+                    'sizes' => $request->has('sizes') ? $request->input('sizes') : $prod_details->sizes,
+                    'colors' => $request->has('colors') ? $request->input('colors') : $prod_details->colors,
                 ]);
             }else{
                 ProductDetails::create([
                     'product_id' => $product->id,
                     'about' => $request->about,
-                    'sizes' => $request->has('sizes') ? json_encode($request->sizes) : null,
-                    'colors' => $request->has('colors') ? json_encode($request->colors) : null,
+                    'sizes' => $request->input('sizes'),
+                    'colors' => $request->input('colors'),
                 ]);
             }
         }
