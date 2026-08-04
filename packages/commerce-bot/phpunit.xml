@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="../../vendor/autoload.php"
+         colors="true"
+>
+    <!--
+        Le cœur du package se teste sans Laravel : les ports sont remplacés par
+        des doubles en mémoire. C'est ce qui garantit qu'il reste extractible.
+    -->
+    <testsuites>
+        <testsuite name="CommerceBot">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+        <exclude>
+            <directory>src/Laravel</directory>
+        </exclude>
+    </source>
+</phpunit>

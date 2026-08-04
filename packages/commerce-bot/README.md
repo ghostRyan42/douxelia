@@ -1,0 +1,111 @@
+# douxelia/commerce-bot
+
+Administration d'une boutique depuis Telegram : l'admin envoie une photo,
+répond à quelques questions, et valide. Le produit est créé en brouillon.
+
+## Ce que le module sait — et ce qu'il ignore
+
+Le bot ne connaît **rien** du schéma de la boutique. Il appelle
+`CatalogPort::describe()` au début de chaque création, et construit son
+questionnaire à partir de ce que l'hôte déclare. Une boutique de prêt-à-porter
+qui expose « tailles » et « couleurs » et une épicerie qui expose « contenance »
+et « date limite » utilisent le même code.
+
+C'est la seule chose à retenir pour l'intégrer ailleurs : implémenter
+`CatalogPort`.
+
+## Installation dans une application Laravel
+
+Le service provider est découvert automatiquement. Tout est fourni par défaut
+sauf le catalogue, que l'hôte doit lier :
+
+```php
+// AppServiceProvider::register()
+$this->app->bind(CatalogPort::class, MonAdaptateurCatalogue::class);
+
+// Facultatif : rédaction assistée, retouche des images
+$this->app->bind(DescriptionWriter::class, MonRedacteur::class);
+$this->app->bind(ImageEnhancer::class, MonDetourage::class);
+```
+
+Sans liaison de `CatalogPort`, la résolution du bot lève une exception
+explicite plutôt que d'échouer plus loin.
+
+### Configuration
+
+```dotenv
+TELEGRAM_BOT_TOKEN=…
+TELEGRAM_WEBHOOK_SECRET=…              # chaîne aléatoire de votre choix
+TELEGRAM_ADMINS=123456:Awa,987654:Bilal
+```
+
+Puis déclarer le webhook auprès de Telegram :
+
+```bash
+curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+  -d "url=https://votre-domaine/commerce-bot/telegram" \
+  -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
+```
+
+Telegram renvoie ce secret dans l'en-tête `X-Telegram-Bot-Api-Secret-Token` à
+chaque appel : c'est la seule chose qui le distingue d'un inconnu ayant trouvé
+l'URL. Sans secret configuré, le webhook refuse tout.
+
+## Commandes
+
+| Commande | Effet |
+| --- | --- |
+| `/nouveau` | Démarre une création de produit |
+| `/recherche <mots>` | Retrouve un produit |
+| `/annuler` | Abandonne la saisie en cours |
+| `/aide` | Rappel des commandes |
+
+Pendant la saisie, `-` passe un champ facultatif.
+
+## Garanties
+
+- **Aucune publication automatique.** Le produit est créé dans le statut de
+  brouillon déclaré par l'hôte. La mise en ligne demande un appui explicite.
+- **Rien n'est écrit avant validation.** Tant que l'admin n'a pas appuyé sur un
+  bouton du récapitulatif, la base n'est pas touchée.
+- **Liste d'autorisation obligatoire.** Un bot Telegram est trouvable : hors de
+  `TELEGRAM_ADMINS`, aucune commande n'est exécutée.
+- **Idempotence.** Telegram redélivre les mises à jour et les admins
+  double-tapent : chaque écriture porte une clé, et les mises à jour déjà
+  traitées sont écartées.
+
+## Ports
+
+| Port | Fourni par défaut | Rôle |
+| --- | --- | --- |
+| `CatalogPort` | — *(à implémenter)* | Décrire et écrire le catalogue |
+| `MediaStorePort` | disque Laravel | Ranger les images |
+| `TelegramGateway` | client HTTP | Parler à Telegram |
+| `AdminDirectory` | configuration | Qui a le droit |
+| `ConversationStore` | cache | État entre deux messages |
+| `ImageEnhancer` | passe-plat | Retouche des photos |
+| `DescriptionWriter` | aucun | Suggestion de description |
+
+## Tests
+
+Le cœur se teste sans Laravel, avec des doubles en mémoire — c'est ce qui
+garantit qu'il reste extractible :
+
+```bash
+./vendor/bin/phpunit -c packages/commerce-bot/phpunit.xml
+```
+
+Le pont Laravel et l'adaptateur de l'hôte sont couverts par la suite de
+l'application (`tests/Feature/CommerceBot`).
+
+## Extraction future
+
+Le package est prévu pour vivre dans son propre dépôt une fois le contrat
+stabilisé — typiquement au moment de l'intégrer à une seconde boutique :
+
+```bash
+git subtree split --prefix=packages/commerce-bot -b commerce-bot
+```
+
+Puis remplacer le dépôt `path` du `composer.json` racine par un dépôt `vcs`.
+Le `composer.json` du package, ses namespaces et ses tests partent tels quels.

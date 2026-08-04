@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\CommerceBot\DouxeliaCatalogAdapter;
+use App\CommerceBot\OpenRouterDescriptionWriter;
 use App\Models\Config;
+use Douxelia\CommerceBot\Contracts\CatalogPort;
+use Douxelia\CommerceBot\Contracts\DescriptionWriter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
@@ -14,7 +18,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Le module Telegram ne connaît de la boutique que ces deux contrats ;
+        // c'est ici que Douxelia dit comment ils se réalisent chez elle.
+        $this->app->bind(CatalogPort::class, DouxeliaCatalogAdapter::class);
+        $this->app->bind(DescriptionWriter::class, OpenRouterDescriptionWriter::class);
     }
 
     /**

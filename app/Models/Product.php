@@ -163,8 +163,25 @@ class Product extends Model
         parent::boot();
 
         static::creating(function ($product) {
-            $product->slug = Str::slug($product->name);
+            $product->slug = static::uniqueSlug($product->name);
         });
+    }
+
+    /**
+     * `products.slug` est unique : deux articles peuvent porter le même nom,
+     * pas le même slug. Sans suffixe, la création du second échouait.
+     */
+    public static function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'produit';
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::where('slug', $slug)->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists()) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return $slug;
     }
 
     

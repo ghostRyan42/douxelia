@@ -20,6 +20,24 @@ class ProductModelTest extends TestCase
         $this->assertSame('robe-fleurie-ete', $product->slug);
     }
 
+    public function test_deux_produits_de_meme_nom_recoivent_des_slugs_distincts(): void
+    {
+        // `products.slug` est unique : sans suffixe, la création du second
+        // échouait — depuis le back-office comme depuis le bot.
+        $premier = Product::factory()->create(['name' => 'Robe Fleurie']);
+        $second = Product::factory()->create(['name' => 'Robe Fleurie']);
+        $troisieme = Product::factory()->create(['name' => 'Robe Fleurie']);
+
+        $this->assertSame('robe-fleurie', $premier->slug);
+        $this->assertSame('robe-fleurie-2', $second->slug);
+        $this->assertSame('robe-fleurie-3', $troisieme->slug);
+    }
+
+    public function test_un_nom_sans_caractere_exploitable_recoit_un_slug_de_repli(): void
+    {
+        $this->assertSame('produit', Product::factory()->create(['name' => '???'])->slug);
+    }
+
     public function test_le_prix_reduit_applique_la_promotion_active(): void
     {
         $promotion = Promotion::factory()->create(['reduction_percent' => 25]);

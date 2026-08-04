@@ -103,6 +103,24 @@ class AdminCatalogueTest extends TestCase
         ]);
     }
 
+    public function test_deux_produits_de_meme_nom_peuvent_etre_crees(): void
+    {
+        $category = Category::factory()->create();
+
+        foreach (range(1, 2) as $_) {
+            $this->actingAsAdmin()->post(route('products.store'), [
+                'name' => 'Robe Émeraude',
+                'category_id' => $category->id,
+                'price' => 30000,
+                'stock' => 2,
+                'product_status' => 'new_arrival',
+                'image_url' => 'https://cdn.test/robe.jpg',
+            ])->assertRedirect(route('products.index'));
+        }
+
+        $this->assertSame(2, Product::where('name', 'Robe Émeraude')->count());
+    }
+
     public function test_la_creation_de_produit_valide_ses_champs(): void
     {
         $this->actingAsAdmin()

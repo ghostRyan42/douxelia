@@ -1,0 +1,34 @@
+{
+    "name": "douxelia/commerce-bot",
+    "description": "Administration d'une boutique par Telegram : création de produits assistée, promotions, campagnes.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Douxelia\\CommerceBot\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Douxelia\\CommerceBot\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Douxelia\\CommerceBot\\Laravel\\CommerceBotServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}
