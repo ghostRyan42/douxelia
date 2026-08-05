@@ -56,6 +56,9 @@ l'URL. Sans secret configuré, le webhook refuse tout.
 | Commande | Effet |
 | --- | --- |
 | `/nouveau` | Démarre une création de produit |
+| `/chiffres [jours]` | Activité de la période, 30 jours par défaut |
+| `/suggestions` | Propositions commerciales, chacune justifiée |
+| `/campagne` | Annonce les nouveautés aux abonnés |
 | `/recherche <mots>` | Retrouve un produit |
 | `/annuler` | Abandonne la saisie en cours |
 | `/aide` | Rappel des commandes |
@@ -73,12 +76,33 @@ Pendant la saisie, `-` passe un champ facultatif.
 - **Idempotence.** Telegram redélivre les mises à jour et les admins
   double-tapent : chaque écriture porte une clé, et les mises à jour déjà
   traitées sont écartées.
+- **Les campagnes ne sont jamais expédiées par le bot.** Il déclenche le flux
+  de l'hôte, qui conserve gabarits, jetons de désinscription et cadence.
+
+## Suggestions commerciales
+
+`/suggestions` s'appuie sur des **règles explicites**, pas sur un modèle de
+langage : l'admin doit pouvoir contester une proposition, ce qui suppose de
+savoir d'où elle sort. Chaque proposition porte sa justification.
+
+| Déclencheur | Proposition |
+| --- | --- |
+| Articles en stock sans vente | Remise, d'autant plus forte que l'article dort |
+| Activité qui ne progresse pas | Campagne « nouveautés » |
+| Paniers abandonnés (≥ 3) | Relance des clients déjà décidés |
+| Chiffre en recul de plus de 15 % | Signalement, sans action automatique |
+| Articles en ligne épuisés | Réapprovisionnement |
+
+Un modèle de langage viendra rédiger les messages — pas décider.
 
 ## Ports
 
 | Port | Fourni par défaut | Rôle |
 | --- | --- | --- |
 | `CatalogPort` | — *(à implémenter)* | Décrire et écrire le catalogue |
+| `MetricsPort` | — *(à implémenter)* | Rapporter l'activité |
+| `NewsletterPort` | — *(à implémenter)* | Déclencher les campagnes |
+| `PromotionPort` | — *(à implémenter)* | Créer les promotions |
 | `MediaStorePort` | disque Laravel | Ranger les images |
 | `TelegramGateway` | client HTTP | Parler à Telegram |
 | `AdminDirectory` | configuration | Qui a le droit |

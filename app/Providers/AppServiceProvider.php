@@ -4,11 +4,15 @@ namespace App\Providers;
 
 use App\CommerceBot\DouxeliaCatalogAdapter;
 use App\CommerceBot\DouxeliaMetricsAdapter;
+use App\CommerceBot\DouxeliaNewsletterAdapter;
+use App\CommerceBot\DouxeliaPromotionAdapter;
 use App\CommerceBot\OpenRouterDescriptionWriter;
 use App\Models\Config;
 use Douxelia\CommerceBot\Contracts\CatalogPort;
 use Douxelia\CommerceBot\Contracts\DescriptionWriter;
 use Douxelia\CommerceBot\Contracts\MetricsPort;
+use Douxelia\CommerceBot\Contracts\NewsletterPort;
+use Douxelia\CommerceBot\Contracts\PromotionPort;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
@@ -24,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
         // c'est ici que Douxelia dit comment ils se réalisent chez elle.
         $this->app->bind(CatalogPort::class, DouxeliaCatalogAdapter::class);
         $this->app->bind(MetricsPort::class, DouxeliaMetricsAdapter::class);
+        $this->app->bind(NewsletterPort::class, DouxeliaNewsletterAdapter::class);
+        $this->app->bind(PromotionPort::class, DouxeliaPromotionAdapter::class);
         $this->app->bind(DescriptionWriter::class, OpenRouterDescriptionWriter::class);
     }
 

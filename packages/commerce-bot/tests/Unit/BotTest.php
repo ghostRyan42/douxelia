@@ -9,6 +9,9 @@ use Douxelia\CommerceBot\Telegram\Update;
 use Douxelia\CommerceBot\Tests\Support\FakeCatalog;
 use Douxelia\CommerceBot\Tests\Support\FakeMediaStore;
 use Douxelia\CommerceBot\Tests\Support\FakeMetrics;
+use Douxelia\CommerceBot\Tests\Support\FakeNewsletter;
+use Douxelia\CommerceBot\Tests\Support\FakePromotions;
+use Douxelia\CommerceBot\Suggestions\SuggestionEngine;
 use Douxelia\CommerceBot\Tests\Support\InMemoryStore;
 use Douxelia\CommerceBot\Tests\Support\SpyTelegram;
 use Douxelia\CommerceBot\Tests\Support\StaticAdmins;
@@ -21,6 +24,8 @@ class BotTest extends TestCase
     private InMemoryStore $store;
     private FakeMediaStore $media;
     private FakeMetrics $metrics;
+    private FakeNewsletter $newsletter;
+    private FakePromotions $promotions;
     private Bot $bot;
     private int $updateId = 0;
 
@@ -31,6 +36,8 @@ class BotTest extends TestCase
         $this->store = new InMemoryStore();
         $this->media = new FakeMediaStore();
         $this->metrics = new FakeMetrics();
+        $this->newsletter = new FakeNewsletter();
+        $this->promotions = new FakePromotions();
 
         $this->bot = new Bot(
             $this->catalog,
@@ -41,6 +48,9 @@ class BotTest extends TestCase
             new PassthroughImageEnhancer(),
             new NullDescriptionWriter(),
             $this->metrics,
+            $this->newsletter,
+            $this->promotions,
+            new SuggestionEngine(),
         );
     }
 
@@ -374,5 +384,108 @@ class BotTest extends TestCase
 
         $this->assertTrue($this->telegram->saidSomethingContaining('Sac oublié'));
         $this->assertTrue($this->telegram->saidSomethingContaining('jamais vendu'));
+    }
+
+    // --- campagnes ----------------------------------------------------------
+
+    public function test_la_campagne_annonce_la_taille_de_l_audience_avant_d_envoyer(): void
+    {
+        $this->bot->handle($this->text('/campagne'));
+
+        $this->assertTrue($this->telegram->saidSomethingContaining('12 abonné(s)'));
+        $this->assertTrue($this->telegram->saidSomethingContaining('ne peut pas être rappelé'));
+        $this->assertSame([], $this->newsletter->queued);
+    }
+
+    public function test_aucune_campagne_n_est_proposee_sans_abonne(): void
+    {
+        $this->newsletter->audience = 0;
+
+        $this->bot->handle($this->text('/campagne'));
+
+        $this->assertTrue($this->telegram->saidSomethingContaining('Aucun abonné'));
+    }
+
+    public function test_la_campagne_ne_part_qu_apres_validation(): void
+    {
+        $this->bot->handle($this->text('/campagne'));
+        $this->assertSame([], $this->newsletter->queued);
+
+        $this->bot->handle($this->button('campaign:send'));
+
+        $this->assertCount(1, $this->newsletter->queued);
+        $this->assertSame('Awa', $this->newsletter->queued[0]['by']);
+        $this->assertTrue($this->telegram->saidSomethingContaining("en cours d'envoi"));
+    }
+
+    public function test_annuler_une_campagne_n_envoie_rien(): void
+    {
+        $this->bot->handle($this->text('/campagne'));
+        $this->bot->handle($this->button('campaign:cancel'));
+
+        $this->assertSame([], $this->newsletter->queued);
+    }
+
+    public function test_une_campagne_impossible_est_expliquee_a_l_admin(): void
+    {
+        $this->newsletter->failWith = 'Aucune nouveauté à annoncer.';
+
+        $this->bot->handle($this->text('/campagne'));
+        $this->bot->handle($this->button('campaign:send'));
+
+        $this->assertTrue($this->telegram->saidSomethingContaining('Aucune nouveauté à annoncer.'));
+    }
+
+    public function test_un_bouton_de_campagne_expire_est_signale(): void
+    {
+        $this->bot->handle($this->button('campaign:send'));
+
+        $this->assertContains('Cette proposition a expiré.', $this->telegram->callbackAnswers);
+        $this->assertSame([], $this->newsletter->queued);
+    }
+
+    // --- suggestions commerciales -------------------------------------------
+
+    public function test_les_suggestions_expliquent_ce_qu_elles_proposent(): void
+    {
+        $this->bot->handle($this->text('/suggestions'));
+
+        // FakeMetrics rapporte un article jamais vendu.
+        $this->assertTrue($this->telegram->saidSomethingContaining('Déstocker'));
+        $this->assertTrue($this->telegram->saidSomethingContaining('Sac oublié'));
+        $this->assertTrue($this->telegram->saidSomethingContaining("Rien n'est appliqué sans votre accord."));
+    }
+
+    public function test_aucune_remise_n_est_appliquee_avant_validation(): void
+    {
+        $this->bot->handle($this->text('/suggestions'));
+
+        $this->assertSame([], $this->promotions->created);
+    }
+
+    public function test_valider_une_suggestion_cree_la_promotion(): void
+    {
+        $this->bot->handle($this->text('/suggestions'));
+        $this->bot->handle($this->button('suggestion:apply'));
+
+        $this->assertCount(1, $this->promotions->created);
+        $this->assertSame([2], $this->promotions->created[0]->productIds);
+        $this->assertTrue($this->telegram->saidSomethingContaining('Remise de'));
+    }
+
+    public function test_ecarter_une_suggestion_ne_cree_rien(): void
+    {
+        $this->bot->handle($this->text('/suggestions'));
+        $this->bot->handle($this->button('suggestion:dismiss'));
+
+        $this->assertSame([], $this->promotions->created);
+    }
+
+    public function test_apres_application_la_campagne_est_proposee_comme_suite(): void
+    {
+        $this->bot->handle($this->text('/suggestions'));
+        $this->bot->handle($this->button('suggestion:apply'));
+
+        $this->assertTrue($this->telegram->saidSomethingContaining('/campagne'));
     }
 }

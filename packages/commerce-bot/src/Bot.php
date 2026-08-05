@@ -9,15 +9,19 @@ use Douxelia\CommerceBot\Contracts\DescriptionWriter;
 use Douxelia\CommerceBot\Contracts\ImageEnhancer;
 use Douxelia\CommerceBot\Contracts\MediaStorePort;
 use Douxelia\CommerceBot\Contracts\MetricsPort;
+use Douxelia\CommerceBot\Contracts\NewsletterPort;
+use Douxelia\CommerceBot\Contracts\PromotionPort;
 use Douxelia\CommerceBot\Contracts\TelegramGateway;
 use Douxelia\CommerceBot\Conversation\Conversation;
 use Douxelia\CommerceBot\Conversation\Step;
 use Douxelia\CommerceBot\Data\IncomingImage;
+use Douxelia\CommerceBot\Data\PromotionDraft;
 use Douxelia\CommerceBot\Schema\CatalogSchema;
 use Douxelia\CommerceBot\Schema\FieldDefinition;
 use Douxelia\CommerceBot\Schema\FieldType;
 use Douxelia\CommerceBot\Telegram\Keyboard;
 use Douxelia\CommerceBot\Telegram\Update;
+use Douxelia\CommerceBot\Suggestions\SuggestionEngine;
 
 /**
  * Le bot : reçoit une mise à jour Telegram, décide quoi faire, répond.
@@ -36,6 +40,9 @@ final class Bot
         private readonly ImageEnhancer $enhancer,
         private readonly DescriptionWriter $descriptions,
         private readonly MetricsPort $metrics,
+        private readonly NewsletterPort $newsletter,
+        private readonly PromotionPort $promotions,
+        private readonly SuggestionEngine $suggestions,
     ) {
     }
 
@@ -100,6 +107,8 @@ final class Bot
             'annuler' => $this->cancel($update),
             'recherche' => $this->search($update),
             'chiffres' => $this->sendMetrics($update),
+            'suggestions' => $this->sendSuggestions($update),
+            'campagne' => $this->proposeCampaign($update),
             default => $this->telegram->sendMessage(
                 $update->chatId,
                 "Commande inconnue. /aide pour la liste.",
@@ -117,6 +126,8 @@ final class Bot
 
         /nouveau — créer un produit à partir d'une photo
         /chiffres — activité des 30 derniers jours
+        /suggestions — propositions commerciales, à valider
+        /campagne — annoncer les nouveautés aux abonnés
         /recherche <mots> — retrouver un produit
         /annuler — abandonner l'opération en cours
         /aide — ce message
@@ -150,6 +161,136 @@ final class Bot
         $days = is_numeric($argument) ? max(1, (int) $argument) : 30;
 
         $this->telegram->sendMessage($update->chatId, $this->metrics->snapshot($days)->toTelegramSummary());
+    }
+
+    // -----------------------------------------------------------------------
+    // Suggestions commerciales et campagnes
+    // -----------------------------------------------------------------------
+
+    private function sendSuggestions(Update $update): void
+    {
+        $snapshot = $this->metrics->snapshot(30);
+        $suggestions = $this->suggestions->from($snapshot);
+
+        if ($suggestions === []) {
+            $this->telegram->sendMessage(
+                $update->chatId,
+                "Rien à signaler : l'activité progresse et le catalogue tourne.",
+            );
+
+            return;
+        }
+
+        $lines = ['Propositions à partir des 30 derniers jours :', ''];
+
+        foreach ($suggestions as $index => $suggestion) {
+            $lines[] = ($index + 1).'. '.$suggestion->title;
+            $lines[] = '   '.$suggestion->rationale;
+
+            if ($suggestion->promotion !== null) {
+                $lines[] = '   → remise de '.$suggestion->promotion->discountPercent.' % sur '
+                    .count($suggestion->promotion->productIds).' article(s)';
+            }
+
+            $lines[] = '';
+        }
+
+        $lines[] = 'Rien n\'est appliqué sans votre accord.';
+
+        // La première proposition actionnable porte le bouton : proposer dix
+        // boutons ne ferait qu'obscurcir la décision.
+        $actionable = null;
+
+        foreach ($suggestions as $suggestion) {
+            if ($suggestion->promotion !== null) {
+                $actionable = $suggestion;
+                break;
+            }
+        }
+
+        if ($actionable === null) {
+            $this->telegram->sendMessage($update->chatId, implode("\n", $lines));
+
+            return;
+        }
+
+        $this->conversations->savePending($update->chatId, [
+            'kind' => 'promotion',
+            'promotion' => $actionable->promotion->toArray(),
+        ]);
+
+        $this->telegram->sendMessage(
+            $update->chatId,
+            implode("\n", $lines),
+            Keyboard::make([[
+                ['text' => '✅ Appliquer la remise', 'data' => 'suggestion:apply'],
+                ['text' => '❌ Laisser', 'data' => 'suggestion:dismiss'],
+            ]]),
+        );
+    }
+
+    private function proposeCampaign(Update $update): void
+    {
+        $audience = $this->newsletter->audienceSize();
+
+        if ($audience === 0) {
+            $this->telegram->sendMessage($update->chatId, 'Aucun abonné : il n\'y a personne à qui écrire.');
+
+            return;
+        }
+
+        $this->conversations->savePending($update->chatId, ['kind' => 'campaign']);
+
+        $this->telegram->sendMessage(
+            $update->chatId,
+            "Annoncer les nouveautés à {$audience} abonné(s) ?\n\n"
+            ."L'envoi est progressif et ne peut pas être rappelé une fois lancé.",
+            Keyboard::make([[
+                ['text' => '✅ Envoyer', 'data' => 'campaign:send'],
+                ['text' => '❌ Annuler', 'data' => 'campaign:cancel'],
+            ]]),
+        );
+    }
+
+    private function applySuggestion(Update $update, array $pending): void
+    {
+        $draft = PromotionDraft::fromArray($pending['promotion']);
+
+        $promotionId = $this->promotions->create($draft, 'tg-promo-'.$update->chatId.'-'.$update->id);
+
+        $this->conversations->forgetPending($update->chatId);
+        $this->telegram->answerCallback((string) $update->callbackId, 'Remise appliquée.');
+
+        $this->telegram->sendMessage(
+            $update->chatId,
+            "Remise de {$draft->discountPercent} % appliquée à ".count($draft->productIds)." article(s).\n"
+            .'Utilisez /campagne pour l\'annoncer aux abonnés.',
+        );
+    }
+
+    private function sendCampaign(Update $update): void
+    {
+        try {
+            $campaign = $this->newsletter->queueNewArrivals(
+                $this->admins->nameOf($update->userId) ?? 'Administrateur',
+                'tg-campaign-'.$update->chatId.'-'.$update->id,
+            );
+        } catch (\RuntimeException $e) {
+            $this->conversations->forgetPending($update->chatId);
+            $this->telegram->answerCallback((string) $update->callbackId, 'Envoi impossible.');
+            $this->telegram->sendMessage($update->chatId, $e->getMessage());
+
+            return;
+        }
+
+        $this->conversations->forgetPending($update->chatId);
+        $this->telegram->answerCallback((string) $update->callbackId, 'Campagne lancée.');
+
+        $this->telegram->sendMessage(
+            $update->chatId,
+            "Campagne « {$campaign->subject} » en cours d'envoi vers {$campaign->recipients} abonné(s).\n"
+            .'Les e-mails partent progressivement pour ménager la réputation du domaine.',
+        );
     }
 
     private function search(Update $update): void
@@ -355,8 +496,17 @@ final class Bot
 
     private function handleCallback(Update $update): void
     {
-        $conversation = $this->conversations->find($update->chatId);
         $data = (string) $update->callbackData;
+
+        // Les décisions ponctuelles (remise, campagne) ne passent pas par une
+        // conversation de saisie : elles sont traitées avant.
+        if (str_starts_with($data, 'suggestion:') || str_starts_with($data, 'campaign:')) {
+            $this->handleDecision($update, $data);
+
+            return;
+        }
+
+        $conversation = $this->conversations->find($update->chatId);
 
         if ($conversation === null) {
             $this->telegram->answerCallback((string) $update->callbackId, 'Cette saisie a expiré.');
@@ -376,6 +526,29 @@ final class Bot
             'cancel' => $this->cancelFromButton($update),
             default => $this->telegram->answerCallback((string) $update->callbackId),
         };
+    }
+
+    private function handleDecision(Update $update, string $data): void
+    {
+        $pending = $this->conversations->findPending($update->chatId);
+
+        if ($pending === null) {
+            $this->telegram->answerCallback((string) $update->callbackId, 'Cette proposition a expiré.');
+
+            return;
+        }
+
+        match ($data) {
+            'suggestion:apply' => $this->applySuggestion($update, $pending),
+            'campaign:send' => $this->sendCampaign($update),
+            default => $this->dismissDecision($update),
+        };
+    }
+
+    private function dismissDecision(Update $update): void
+    {
+        $this->conversations->forgetPending($update->chatId);
+        $this->telegram->answerCallback((string) $update->callbackId, 'Laissé de côté.');
     }
 
     private function handleChoiceButton(Update $update, Conversation $conversation, string $data): void

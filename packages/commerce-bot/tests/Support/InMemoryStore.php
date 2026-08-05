@@ -13,6 +13,9 @@ final class InMemoryStore implements ConversationStore
     /** @var array<int, true> */
     private array $handledUpdates = [];
 
+    /** @var array<int, array> */
+    private array $pending = [];
+
     public function find(int $chatId): ?Conversation
     {
         return $this->conversations[$chatId] ?? null;
@@ -37,5 +40,20 @@ final class InMemoryStore implements ConversationStore
         $this->handledUpdates[$updateId] = true;
 
         return true;
+    }
+
+    public function savePending(int $chatId, array $payload): void
+    {
+        $this->pending[$chatId] = $payload;
+    }
+
+    public function findPending(int $chatId): ?array
+    {
+        return $this->pending[$chatId] ?? null;
+    }
+
+    public function forgetPending(int $chatId): void
+    {
+        unset($this->pending[$chatId]);
     }
 }

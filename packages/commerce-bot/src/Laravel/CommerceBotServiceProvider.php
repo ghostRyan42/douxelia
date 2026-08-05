@@ -10,6 +10,8 @@ use Douxelia\CommerceBot\Contracts\DescriptionWriter;
 use Douxelia\CommerceBot\Contracts\ImageEnhancer;
 use Douxelia\CommerceBot\Contracts\MediaStorePort;
 use Douxelia\CommerceBot\Contracts\MetricsPort;
+use Douxelia\CommerceBot\Contracts\NewsletterPort;
+use Douxelia\CommerceBot\Contracts\PromotionPort;
 use Douxelia\CommerceBot\Contracts\TelegramGateway;
 use Douxelia\CommerceBot\Laravel\Adapters\CacheConversationStore;
 use Douxelia\CommerceBot\Laravel\Adapters\ConfigAdminDirectory;
@@ -18,6 +20,7 @@ use Douxelia\CommerceBot\Laravel\Adapters\HttpTelegramGateway;
 use Douxelia\CommerceBot\Laravel\Http\WebhookController;
 use Douxelia\CommerceBot\Support\NullDescriptionWriter;
 use Douxelia\CommerceBot\Support\PassthroughImageEnhancer;
+use Douxelia\CommerceBot\Suggestions\SuggestionEngine;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Filesystem\Factory as FilesystemFactory;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -63,8 +66,15 @@ final class CommerceBotServiceProvider extends ServiceProvider
         $this->app->bindIf(ImageEnhancer::class, PassthroughImageEnhancer::class);
         $this->app->bindIf(DescriptionWriter::class, NullDescriptionWriter::class);
 
+        // Les règles de suggestion sont internes au module ; seuls leurs seuils
+        // se règlent depuis la configuration de l'hôte.
+        $this->app->singleton(SuggestionEngine::class, fn (): SuggestionEngine => new SuggestionEngine(
+            (int) config('commerce-bot.suggestions.minimum_discount', 10),
+            (int) config('commerce-bot.suggestions.maximum_discount', 30),
+        ));
+
         $this->app->singleton(Bot::class, function ($app): Bot {
-            foreach ([CatalogPort::class, MetricsPort::class] as $port) {
+            foreach ([CatalogPort::class, MetricsPort::class, NewsletterPort::class, PromotionPort::class] as $port) {
                 if (! $app->bound($port)) {
                     throw new RuntimeException(
                         "Aucune implémentation de {$port} n'est liée. "
@@ -82,6 +92,9 @@ final class CommerceBotServiceProvider extends ServiceProvider
                 $app->make(ImageEnhancer::class),
                 $app->make(DescriptionWriter::class),
                 $app->make(MetricsPort::class),
+                $app->make(NewsletterPort::class),
+                $app->make(PromotionPort::class),
+                $app->make(SuggestionEngine::class),
             );
         });
     }

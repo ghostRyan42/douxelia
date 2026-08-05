@@ -16,6 +16,7 @@ use App\Mail\PromotionsEmail;
 use App\Models\Newsletter;
 use App\Models\Promotion;
 use App\Models\User;
+use App\Services\NewsletterCampaignService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
@@ -368,98 +369,31 @@ class ProductController extends Controller
     }
 
     // Dans votre contrôleur
+    /**
+     * Campagne « nouveautés ».
+     *
+     * L'envoi est délégué au service : audience unique, cadence maîtrisée,
+     * campagne traçable. Cette méthode existait à l'identique ici et dans
+     * PromotionController.
+     */
     public function sendNewArrivalsEmail()
     {
-        $products = Product::where('product_status', 'new_arrival')
-                        ->limit(6)
-                        ->get();
-        $users = User::where('is_active', true)->whereNot('isNewsLetter', false)->get();
-        $newsletterMails = Newsletter::where('isVerified', true)->get();
-
-
-        $userEmails = $users->pluck('email')->toArray();
-        $newsletterEmails = $newsletterMails->pluck('email')->toArray();
-
-        $mails = collect($userEmails)->merge($newsletterEmails)->unique();
-
-
-        foreach ($mails as $email) {
-            $user = $users->firstWhere('email', $email);
-            $customer_name = $user ? $user->name : 'Cher(e) Client(e)';
-            $subscriber = $newsletterMails->firstWhere('email', $email);
-            $token = $user->newsletter_token ?? ($subscriber->verification_token ?? null);
-            $unsubscribe_url = url('/newsletter/unsubscribe', ['token' => $token]);
-
-            $data = [
-                'customer_name' => $customer_name,
-                'shop_url' => route('product.byCategory'),
-                'unsubscribe_url'=>$unsubscribe_url,
-                'products' => $products->map(function($product) {
-                    return [
-                        'id' => $product->id,
-                        'name' => $product->name,
-                        'price' => $product->reduce_price,
-                        'image_url' => $product->image_url,
-                        'url' => route('product.detail', $product->slug),
-                        'badge' => 'Nouveau'
-                    ];
-                })
-            ];
-
-            Mail::to($email)->send(new NewArrivalsMail($data));
-        }
+        return app(NewsletterCampaignService::class)->queueNewArrivals();
     }
 
 
+
+    /**
+     * Campagne « promotion ».
+     *
+     * Même remarque : l'envoi passe par le service, qui étale les e-mails dans
+     * la file d'attente plutôt que de les émettre en rafale.
+     */
     public function sendPromotionsEmail($id)
     {
-        $promotion = Promotion::with('products')->find($id);
-
-        $products = $promotion->products;
-
-        $users = User::where('is_active', true)->whereNot('isNewsLetter', false)->get();
-        $newsletterMails = Newsletter::where('isVerified', true)->get();
-
-        $userEmails = $users->pluck('email')->toArray();
-        $newsletterEmails = $newsletterMails->pluck('email')->toArray();
-
-        $mails = collect($userEmails)->merge($newsletterEmails)->unique();
-        Log::info(json_encode($mails));
-        $endDate = \Carbon\Carbon::parse($promotion->date_end);
-        foreach ($mails as $email) {
-            $user = $users->firstWhere('email', $email);
-            $customer_name = $user ? $user->name : 'Cher(e) Client(e)';
-            $subscriber = $newsletterMails->firstWhere('email', $email);
-            $token = $user->newsletter_token ?? ($subscriber->verification_token ?? null);
-            $unsubscribe_url = url('/newsletter/unsubscribe', ['token' => $token]);
-
-            $data = [
-                'customer_name' => $customer_name,
-                'shop_url' => route('home').'#promotions_section',
-                'promo_code' => $promotion->libelle,
-                'days' => (int)now()->diffInDays($endDate),
-                'hours' => (int)now()->diffInHours($endDate) % 24,
-                'minutes' => (int)now()->diffInMinutes($endDate) % 60,
-                'reduction' => $promotion->reduction_percent,
-                'unsubscribe_url'=>$unsubscribe_url,
-                'products' => $products->map(function ($product) use($promotion) {
-                    return [
-                        'id' => $product->id,
-                        'name' => $product->name,
-                        'old_price' => $product->price,
-                        'new_price' => $product->reduce_price,
-                        'discount_percentage' => $promotion->reduction_percent,
-                        'savings' => $product->price - $product->reduce_price,
-                        'image_url' => $product->image_url,
-                        'url' => route('product.detail', $product->slug)
-                    ];
-                })
-            ];
-
-
-            Mail::to($email)->send(new PromotionsEmail($data));
-        }
+        return app(NewsletterCampaignService::class)->queuePromotion((int) $id);
     }
+
 }
 
 

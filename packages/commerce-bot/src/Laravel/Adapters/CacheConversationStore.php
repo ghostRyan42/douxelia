@@ -46,8 +46,30 @@ final class CacheConversationStore implements ConversationStore
         return $this->cache->add('commerce-bot:update:'.$updateId, true, now()->addHours(6));
     }
 
+    public function savePending(int $chatId, array $payload): void
+    {
+        $this->cache->put($this->pendingKey($chatId), $payload, now()->addMinutes($this->ttlMinutes));
+    }
+
+    public function findPending(int $chatId): ?array
+    {
+        $payload = $this->cache->get($this->pendingKey($chatId));
+
+        return is_array($payload) ? $payload : null;
+    }
+
+    public function forgetPending(int $chatId): void
+    {
+        $this->cache->forget($this->pendingKey($chatId));
+    }
+
     private function key(int $chatId): string
     {
         return 'commerce-bot:conversation:'.$chatId;
+    }
+
+    private function pendingKey(int $chatId): string
+    {
+        return 'commerce-bot:pending:'.$chatId;
     }
 }

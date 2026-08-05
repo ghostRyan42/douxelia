@@ -66,6 +66,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Suggestions commerciales
+    |--------------------------------------------------------------------------
+    |
+    | Bornes de la remise proposée pour déstocker : en dessous du minimum une
+    | remise n'incite personne, au-dessus du maximum elle abîme la marge.
+    |
+    */
+
+    'suggestions' => [
+        'minimum_discount' => (int) env('COMMERCE_BOT_MIN_DISCOUNT', 10),
+        'maximum_discount' => (int) env('COMMERCE_BOT_MAX_DISCOUNT', 30),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Rangement des images
     |--------------------------------------------------------------------------
     */
