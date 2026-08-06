@@ -2,6 +2,7 @@
 
 namespace Douxelia\CommerceBot\Schema;
 
+use Douxelia\CommerceBot\Support\Words;
 use InvalidArgumentException;
 
 /**
@@ -15,6 +16,10 @@ final class FieldDefinition
 {
     /**
      * @param  list<string>  $options  Valeurs autorisées, pour un champ Choice.
+     * @param  list<string>  $knownValues  Valeurs déjà rencontrées dans la boutique,
+     *                                     pour un champ ValueList. Elles ne restreignent
+     *                                     rien : elles servent d'indice quand l'admin
+     *                                     décrit son produit en une phrase.
      */
     public function __construct(
         public readonly string $key,
@@ -23,6 +28,7 @@ final class FieldDefinition
         public readonly bool $required = false,
         public readonly array $options = [],
         public readonly ?string $hint = null,
+        public readonly array $knownValues = [],
     ) {
         if ($key === '') {
             throw new InvalidArgumentException('La clé d\'un champ ne peut pas être vide.');
@@ -90,15 +96,6 @@ final class FieldDefinition
 
     private function normalise(string $value): string
     {
-        $value = mb_strtolower(trim($value));
-
-        return strtr($value, [
-            'à' => 'a', 'â' => 'a', 'ä' => 'a',
-            'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
-            'î' => 'i', 'ï' => 'i',
-            'ô' => 'o', 'ö' => 'o',
-            'ù' => 'u', 'û' => 'u', 'ü' => 'u',
-            'ç' => 'c',
-        ]);
+        return Words::normalise($value);
     }
 }

@@ -65,6 +65,51 @@ l'URL. Sans secret configuré, le webhook refuse tout.
 
 Pendant la saisie, `-` passe un champ facultatif.
 
+## Écrire au lieu de commander
+
+L'admin peut aussi décrire son produit en une phrase :
+
+> ajoute une robe rouge à 25 000, tailles S et M, couleurs rouge et noir
+
+Ce qui est compris est **affiché immédiatement**, puis pré-remplit le
+brouillon ; le reste est demandé comme d'habitude. Rien ne change au parcours :
+même photo, même récapitulatif, même bouton. Les autres intentions sont
+reconnues de la même façon — « combien j'ai vendu cette semaine ? »,
+« préviens les abonnés », « cherche la robe en lin ».
+
+Le vocabulaire n'est pas codé en dur : un champ se désigne par le premier mot
+de son intitulé et par sa clé. Une épicerie qui déclare « Contenance »
+comprend « contenance 50 » sans que le module connaisse les épiceries.
+
+Un champ `ValueList` peut déclarer ses `knownValues` — les valeurs déjà
+employées dans la boutique. Elles ne restreignent pas la saisie : elles
+distinguent une taille d'un mot voisin dans « tailles S et livraison demain ».
+
+### Et un modèle de langage ?
+
+Par défaut, **aucun** : des règles écrites, gratuites, hors ligne et
+identiques d'un appel à l'autre. Une phrase incomprise renvoie vers les
+commandes plutôt que d'appeler un fournisseur.
+
+L'hôte peut fournir un lecteur de secours, consulté **seulement** si les
+règles échouent :
+
+```php
+$this->app->bind(IntentReader::class, MonLecteurParModele::class);
+```
+
+```dotenv
+COMMERCE_BOT_INTENT_MODEL=true   # false par défaut
+```
+
+Sans cette autorisation explicite, la liaison est ignorée : personne ne se met
+à payer des appels d'inférence — ni à en dépendre — sans l'avoir décidé. Ce
+que le modèle renvoie repasse par le schéma, et ce qui n'y entre pas est jeté.
+Il interprète une phrase ; la création reste suspendue au bouton de l'admin.
+
+`COMMERCE_BOT_INTENT=false` désactive entièrement la lecture des phrases : le
+bot n'accepte alors que les commandes.
+
 ## Garanties
 
 - **Aucune publication automatique.** Le produit est créé dans le statut de
@@ -76,6 +121,9 @@ Pendant la saisie, `-` passe un champ facultatif.
 - **Idempotence.** Telegram redélivre les mises à jour et les admins
   double-tapent : chaque écriture porte une clé, et les mises à jour déjà
   traitées sont écartées.
+- **Un modèle de langage n'écrit jamais en base.** Ce qu'il comprend d'une
+  phrase pré-remplit un brouillon, passe par le filtre du schéma, et s'affiche
+  avant tout enregistrement.
 - **Les campagnes ne sont jamais expédiées par le bot.** Il déclenche le flux
   de l'hôte, qui conserve gabarits, jetons de désinscription et cadence.
 
@@ -109,6 +157,7 @@ Un modèle de langage viendra rédiger les messages — pas décider.
 | `ConversationStore` | cache | État entre deux messages |
 | `ImageEnhancer` | passe-plat | Retouche des photos |
 | `DescriptionWriter` | aucun | Suggestion de description |
+| `IntentReader` | règles écrites | Comprendre une phrase libre |
 
 ## Tests
 

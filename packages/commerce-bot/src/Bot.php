@@ -15,7 +15,10 @@ use Douxelia\CommerceBot\Contracts\TelegramGateway;
 use Douxelia\CommerceBot\Conversation\Conversation;
 use Douxelia\CommerceBot\Conversation\Step;
 use Douxelia\CommerceBot\Data\IncomingImage;
+use Douxelia\CommerceBot\Contracts\IntentReader;
+use Douxelia\CommerceBot\Data\ProductDraft;
 use Douxelia\CommerceBot\Data\PromotionDraft;
+use Douxelia\CommerceBot\Intent\IntentKind;
 use Douxelia\CommerceBot\Schema\CatalogSchema;
 use Douxelia\CommerceBot\Schema\FieldDefinition;
 use Douxelia\CommerceBot\Schema\FieldType;
@@ -43,6 +46,8 @@ final class Bot
         private readonly NewsletterPort $newsletter,
         private readonly PromotionPort $promotions,
         private readonly SuggestionEngine $suggestions,
+        /** Absent, le bot n'accepte que les commandes explicites. */
+        private readonly ?IntentReader $intents = null,
     ) {
     }
 
@@ -77,10 +82,7 @@ final class Bot
         $conversation = $this->conversations->find($update->chatId);
 
         if ($conversation === null) {
-            $this->telegram->sendMessage(
-                $update->chatId,
-                "Envoyez /nouveau pour créer un produit, ou /aide pour la liste des commandes.",
-            );
+            $this->handleFreeText($update);
 
             return;
         }
@@ -92,6 +94,42 @@ final class Bot
                 $update->chatId,
                 'Utilisez les boutons du récapitulatif pour publier, garder en brouillon ou annuler.',
             ),
+        };
+    }
+
+    // -----------------------------------------------------------------------
+    // Phrases libres
+    // -----------------------------------------------------------------------
+
+    /**
+     * Hors conversation, un message qui n'est pas une commande est soumis au
+     * lecteur d'intention. Ce qu'il comprend ne fait que *pré-remplir* : la
+     * suite du parcours, la validation et le bouton final ne changent pas.
+     */
+    private function handleFreeText(Update $update): void
+    {
+        $text = trim((string) $update->text);
+
+        $intent = $text === '' || $this->intents === null
+            ? null
+            : $this->intents->read($text, $this->catalog->describe());
+
+        if ($intent === null) {
+            $this->telegram->sendMessage(
+                $update->chatId,
+                "Envoyez /nouveau pour créer un produit, ou /aide pour la liste des commandes.",
+            );
+
+            return;
+        }
+
+        match ($intent->kind) {
+            IntentKind::CreateProduct => $this->startProduct($update, $intent->values),
+            IntentKind::ShowMetrics => $this->sendMetricsFor($update, $intent->days ?? 30),
+            IntentKind::Search => $this->searchFor($update, (string) $intent->query),
+            IntentKind::Suggestions => $this->sendSuggestions($update),
+            IntentKind::Campaign => $this->proposeCampaign($update),
+            IntentKind::Help => $this->sendHelp($update),
         };
     }
 
@@ -132,18 +170,42 @@ final class Bot
         /annuler — abandonner l'opération en cours
         /aide — ce message
 
+        Vous pouvez aussi écrire simplement : « ajoute une robe rouge à 25 000,
+        tailles S et M ». Ce qui est compris est montré avant toute écriture.
+
         Astuce : envoyez la photo en « fichier » plutôt qu'en « photo » pour
         conserver la résolution d'origine.
         TEXT);
     }
 
-    private function startProduct(Update $update): void
+    /**
+     * @param  array<string, mixed>  $prefilled  Champs déjà compris dans la phrase.
+     */
+    private function startProduct(Update $update, array $prefilled = []): void
     {
-        $this->conversations->save(Conversation::start($update->chatId));
+        $conversation = Conversation::start($update->chatId);
+
+        if ($prefilled !== []) {
+            $conversation = $conversation->withDraft(new ProductDraft($prefilled));
+        }
+
+        $this->conversations->save($conversation);
+
+        if ($prefilled === []) {
+            $this->telegram->sendMessage($update->chatId, 'Nouveau produit. Envoyez la photo principale.');
+
+            return;
+        }
+
+        // Ce qui a été compris est montré tout de suite : une erreur
+        // d'interprétation se voit avant d'aller plus loin, pas au moment de
+        // valider.
+        $recap = implode("\n", $this->recapLines($prefilled, $this->catalog->describe()));
 
         $this->telegram->sendMessage(
             $update->chatId,
-            "Nouveau produit. Envoyez la photo principale.",
+            "Nouveau produit. J'ai retenu :\n{$recap}\n\n"
+            ."Envoyez la photo principale — le reste vous sera demandé. /annuler pour repartir de zéro.",
         );
     }
 
@@ -158,8 +220,12 @@ final class Bot
     {
         // `/chiffres 7` restreint la fenêtre ; 30 jours par défaut.
         $argument = trim(substr((string) $update->text, strlen('/chiffres')));
-        $days = is_numeric($argument) ? max(1, (int) $argument) : 30;
 
+        $this->sendMetricsFor($update, is_numeric($argument) ? max(1, (int) $argument) : 30);
+    }
+
+    private function sendMetricsFor(Update $update, int $days): void
+    {
         $this->telegram->sendMessage($update->chatId, $this->metrics->snapshot($days)->toTelegramSummary());
     }
 
@@ -295,7 +361,12 @@ final class Bot
 
     private function search(Update $update): void
     {
-        $query = trim(substr((string) $update->text, strlen('/recherche')));
+        $this->searchFor($update, trim(substr((string) $update->text, strlen('/recherche'))));
+    }
+
+    private function searchFor(Update $update, string $query): void
+    {
+        $query = trim($query);
 
         if ($query === '') {
             $this->telegram->sendMessage($update->chatId, 'Précisez ce que vous cherchez : /recherche robe rouge');
@@ -340,12 +411,17 @@ final class Bot
         $media = $this->mediaStore->store($this->enhancer->enhance($image))->asMain();
 
         $schema = $this->catalog->describe();
-        $conversation = $conversation
-            ->withDraft($conversation->draft->withMedia($media))
-            ->askFields(array_map(
-                static fn (FieldDefinition $field): string => $field->key,
-                $schema->fields,
-            ));
+        $conversation = $conversation->withDraft($conversation->draft->withMedia($media));
+
+        // Ce que la phrase d'ouverture a déjà renseigné n'est pas redemandé.
+        $remaining = array_values(array_filter(
+            array_map(static fn (FieldDefinition $field): string => $field->key, $schema->fields),
+            static fn (string $key): bool => ! $conversation->draft->has($key),
+        ));
+
+        $conversation = $remaining === []
+            ? $conversation->awaitConfirmation()
+            : $conversation->askFields($remaining);
 
         if ($update->fileIsCompressed) {
             $this->telegram->sendMessage(
@@ -356,8 +432,7 @@ final class Bot
             $this->telegram->sendMessage($update->chatId, 'Photo reçue.');
         }
 
-        $this->conversations->save($conversation);
-        $this->askCurrentField($conversation, $schema);
+        $this->advance($conversation, $schema);
     }
 
     private function receiveFieldAnswer(Update $update, Conversation $conversation): void
@@ -458,6 +533,28 @@ final class Bot
         return $question;
     }
 
+    /**
+     * Les valeurs d'un brouillon, dans l'ordre déclaré par l'hôte.
+     *
+     * @param  array<string, mixed>  $values
+     * @return list<string>
+     */
+    private function recapLines(array $values, CatalogSchema $schema): array
+    {
+        $lines = [];
+
+        foreach ($schema->fields as $field) {
+            if (! array_key_exists($field->key, $values) || $values[$field->key] === null) {
+                continue;
+            }
+
+            $value = $values[$field->key];
+            $lines[] = $field->label.' : '.(is_array($value) ? implode(', ', $value) : $value);
+        }
+
+        return $lines;
+    }
+
     private function rejectionMessage(FieldDefinition $field): string
     {
         return match ($field->type) {
@@ -470,15 +567,7 @@ final class Bot
     private function sendSummary(Conversation $conversation, CatalogSchema $schema): void
     {
         $lines = ['Récapitulatif :', ''];
-
-        foreach ($schema->fields as $field) {
-            if (! $conversation->draft->has($field->key)) {
-                continue;
-            }
-
-            $value = $conversation->draft->get($field->key);
-            $lines[] = $field->label.' : '.(is_array($value) ? implode(', ', $value) : $value);
-        }
+        $lines = [...$lines, ...$this->recapLines($conversation->draft->values, $schema)];
 
         $lines[] = '';
         $lines[] = 'Le produit sera créé en brouillon. Publier le rend visible dans la boutique.';

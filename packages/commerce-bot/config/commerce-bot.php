@@ -81,6 +81,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Compréhension des phrases libres
+    |--------------------------------------------------------------------------
+    |
+    | Des règles écrites lisent les formulations courantes : gratuites, hors
+    | ligne, et toujours identiques d'un appel à l'autre.
+    |
+    | `model_fallback` autorise un second lecteur — fourni par l'hôte, via une
+    | liaison de IntentReader — à reprendre les phrases que les règles n'ont
+    | pas comprises. Désactivé par défaut : personne ne doit se mettre à payer
+    | des appels d'inférence, ni à en dépendre, sans l'avoir décidé.
+    |
+    */
+
+    'intent' => [
+        'enabled' => (bool) env('COMMERCE_BOT_INTENT', true),
+        'model_fallback' => (bool) env('COMMERCE_BOT_INTENT_MODEL', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Rangement des images
     |--------------------------------------------------------------------------
     */

@@ -8,6 +8,9 @@ use Douxelia\CommerceBot\Contracts\CatalogPort;
 use Douxelia\CommerceBot\Contracts\ConversationStore;
 use Douxelia\CommerceBot\Contracts\DescriptionWriter;
 use Douxelia\CommerceBot\Contracts\ImageEnhancer;
+use Douxelia\CommerceBot\Contracts\IntentReader;
+use Douxelia\CommerceBot\Intent\ChainedIntentReader;
+use Douxelia\CommerceBot\Intent\RuleBasedIntentReader;
 use Douxelia\CommerceBot\Contracts\MediaStorePort;
 use Douxelia\CommerceBot\Contracts\MetricsPort;
 use Douxelia\CommerceBot\Contracts\NewsletterPort;
@@ -37,6 +40,13 @@ use RuntimeException;
  */
 final class CommerceBotServiceProvider extends ServiceProvider
 {
+    /**
+     * Le lecteur d'intention effectivement passé au bot — règles seules, ou
+     * règles puis modèle. Il se distingue du contrat `IntentReader`, que
+     * l'hôte lie pour *proposer* un lecteur de secours sans l'imposer.
+     */
+    public const INTENT_READER = 'commerce-bot.intent-reader';
+
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../../config/commerce-bot.php', 'commerce-bot');
@@ -73,6 +83,9 @@ final class CommerceBotServiceProvider extends ServiceProvider
             (int) config('commerce-bot.suggestions.maximum_discount', 30),
         ));
 
+        $this->app->singleton(RuleBasedIntentReader::class);
+        $this->app->singleton(self::INTENT_READER, fn ($app): ?IntentReader => $this->intentReader($app));
+
         $this->app->singleton(Bot::class, function ($app): Bot {
             foreach ([CatalogPort::class, MetricsPort::class, NewsletterPort::class, PromotionPort::class] as $port) {
                 if (! $app->bound($port)) {
@@ -95,8 +108,31 @@ final class CommerceBotServiceProvider extends ServiceProvider
                 $app->make(NewsletterPort::class),
                 $app->make(PromotionPort::class),
                 $app->make(SuggestionEngine::class),
+                $app->make(self::INTENT_READER),
             );
         });
+    }
+
+    /**
+     * Les règles d'abord : gratuites, hors ligne, déterministes.
+     *
+     * Un modèle de langage ne prend le relais que si l'hôte en a lié un *et*
+     * l'a explicitement autorisé. Par défaut, aucun appel d'inférence n'est
+     * déclenché par une phrase d'administrateur.
+     */
+    private function intentReader(mixed $app): ?IntentReader
+    {
+        if (! config('commerce-bot.intent.enabled', true)) {
+            return null;
+        }
+
+        $rules = $app->make(RuleBasedIntentReader::class);
+
+        if (! config('commerce-bot.intent.model_fallback', false) || ! $app->bound(IntentReader::class)) {
+            return $rules;
+        }
+
+        return new ChainedIntentReader($rules, $app->make(IntentReader::class));
     }
 
     public function boot(): void

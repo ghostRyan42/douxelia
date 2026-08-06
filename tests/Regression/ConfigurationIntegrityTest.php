@@ -50,7 +50,7 @@ class ConfigurationIntegrityTest extends TestCase
     {
         $example = (string) file_get_contents($this->basePath('.env.example'));
 
-        foreach (['OPENROUTER_API_KEY', 'INERTIA_SSR_ENABLED', 'INERTIA_SSR_URL'] as $variable) {
+        foreach (['OPENROUTER_API_KEY', 'INERTIA_SSR_ENABLED', 'INERTIA_SSR_URL', 'COMMERCE_BOT_INTENT_MODEL'] as $variable) {
             $this->assertStringContainsString(
                 $variable,
                 $example,

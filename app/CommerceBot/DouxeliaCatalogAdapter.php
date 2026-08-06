@@ -68,12 +68,14 @@ class DouxeliaCatalogAdapter implements CatalogPort
                     label: 'Tailles disponibles',
                     type: FieldType::ValueList,
                     hint: 'Exemple : S, M, L',
+                    knownValues: $this->knownValues('sizes'),
                 ),
                 new FieldDefinition(
                     key: 'colors',
                     label: 'Couleurs disponibles',
                     type: FieldType::ValueList,
                     hint: 'Exemple : Rouge, Bleu marine',
+                    knownValues: $this->knownValues('colors'),
                 ),
             ],
             // Défaut de la table `products` : un produit créé n'est pas visible.
@@ -140,6 +142,37 @@ class DouxeliaCatalogAdapter implements CatalogPort
             ->get()
             ->map(fn (Product $product): ProductRef => $this->toRef($product))
             ->all();
+    }
+
+    /**
+     * Les tailles et couleurs déjà employées dans la boutique.
+     *
+     * Elles ne restreignent pas la saisie : elles servent d'indice au moment
+     * de comprendre une phrase comme « robe rouge, tailles S et M » — sans
+     * elles, rien ne distingue une taille d'un mot voisin.
+     *
+     * @return list<string>
+     */
+    private function knownValues(string $attribute): array
+    {
+        $values = [];
+
+        foreach (ProductDetails::query()->pluck($attribute) as $stored) {
+            foreach (ProductDetails::toList($stored) as $value) {
+                $value = is_array($value) ? ($value['name'] ?? $value['label'] ?? reset($value)) : $value;
+                $value = trim((string) $value);
+
+                if ($value !== '') {
+                    $values[mb_strtolower($value)] = $value;
+                }
+            }
+        }
+
+        ksort($values);
+
+        // Au-delà, la liste n'est plus un indice mais un inventaire : elle
+        // alourdirait chaque interprétation sans rien préciser.
+        return array_slice(array_values($values), 0, 80);
     }
 
     private function saveDetails(Product $product, ProductDraft $draft): void

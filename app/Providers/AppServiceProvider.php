@@ -7,9 +7,11 @@ use App\CommerceBot\DouxeliaMetricsAdapter;
 use App\CommerceBot\DouxeliaNewsletterAdapter;
 use App\CommerceBot\DouxeliaPromotionAdapter;
 use App\CommerceBot\OpenRouterDescriptionWriter;
+use App\CommerceBot\OpenRouterIntentReader;
 use App\Models\Config;
 use Douxelia\CommerceBot\Contracts\CatalogPort;
 use Douxelia\CommerceBot\Contracts\DescriptionWriter;
+use Douxelia\CommerceBot\Contracts\IntentReader;
 use Douxelia\CommerceBot\Contracts\MetricsPort;
 use Douxelia\CommerceBot\Contracts\NewsletterPort;
 use Douxelia\CommerceBot\Contracts\PromotionPort;
@@ -31,6 +33,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(NewsletterPort::class, DouxeliaNewsletterAdapter::class);
         $this->app->bind(PromotionPort::class, DouxeliaPromotionAdapter::class);
         $this->app->bind(DescriptionWriter::class, OpenRouterDescriptionWriter::class);
+
+        // Lecteur de secours pour les phrases que les règles du module ne
+        // comprennent pas. Il n'est consulté que si COMMERCE_BOT_INTENT_MODEL
+        // l'autorise : sans cela, aucune phrase ne déclenche d'appel payant.
+        $this->app->bind(IntentReader::class, OpenRouterIntentReader::class);
     }
 
     /**

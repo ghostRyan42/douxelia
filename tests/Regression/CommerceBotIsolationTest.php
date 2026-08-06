@@ -97,6 +97,29 @@ class CommerceBotIsolationTest extends TestCase
         $this->assertSame(['src/'], array_values($composer['autoload']['psr-4']));
     }
 
+    public function test_la_lecture_des_phrases_reste_hors_ligne_par_defaut(): void
+    {
+        $rules = (string) file_get_contents($this->packagePath('src/Intent/RuleBasedIntentReader.php'));
+
+        // Le lecteur par défaut ne doit rien appeler : c'est ce qui garantit
+        // qu'un bot installé sans clé d'API fonctionne, et qu'une phrase
+        // d'administrateur ne coûte rien tant que personne ne l'a décidé.
+        foreach (['Http', 'curl_', 'file_get_contents', 'fsockopen'] as $forbidden) {
+            $this->assertStringNotContainsString($forbidden, $rules);
+        }
+    }
+
+    public function test_le_recours_a_un_modele_de_langage_est_desactive_par_defaut(): void
+    {
+        $config = (string) file_get_contents($this->packagePath('config/commerce-bot.php'));
+
+        $this->assertMatchesRegularExpression(
+            '/COMMERCE_BOT_INTENT_MODEL\'\s*,\s*false/',
+            $config,
+            'Personne ne doit se mettre à payer des appels d\'inférence sans l\'avoir décidé.',
+        );
+    }
+
     public function test_l_application_fournit_bien_son_implementation_du_catalogue(): void
     {
         // Le seul contrat que le package n'implémente pas lui-même.
