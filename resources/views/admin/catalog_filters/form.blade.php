@@ -78,7 +78,10 @@
                            class="w-32 rounded-md border-gray-300 shadow-sm">
                 </div>
 
-                <div class="mb-4 flex items-center gap-2">
+                {{-- Les champs cachés donnent une valeur à la case décochée : sans eux,
+                     une erreur de validation ferait réapparaître la case cochée. --}}
+                <div class="mb-4 flex items-center gap-2" id="multiple-wrapper">
+                    <input type="hidden" name="is_multiple" value="0">
                     <input type="checkbox" name="is_multiple" id="is_multiple" value="1"
                            @checked(old('is_multiple', $filter->is_multiple ?? true))
                            class="rounded border-gray-300">
@@ -88,6 +91,7 @@
                 </div>
 
                 <div class="mb-6 flex items-center gap-2">
+                    <input type="hidden" name="is_active" value="0">
                     <input type="checkbox" name="is_active" id="is_active" value="1"
                            @checked(old('is_active', $filter->is_active ?? true))
                            class="rounded border-gray-300">
@@ -109,11 +113,17 @@
 
     <script>
         (function () {
+            // Le type de rendu découle de la source : c'est lui qui décide des
+            // réglages qui ont un sens. Une fourchette de prix ne se coche pas.
+            const types = @json(collect($sources)->map(fn ($source) => $source['type']));
+
             const source = document.getElementById('source');
-            const wrapper = document.getElementById('custom-options-wrapper');
+            const options = document.getElementById('custom-options-wrapper');
+            const multiple = document.getElementById('multiple-wrapper');
 
             function sync() {
-                wrapper.style.display = source.value === 'custom' ? '' : 'none';
+                options.style.display = source.value === 'custom' ? '' : 'none';
+                multiple.style.display = types[source.value] === 'options' ? '' : 'none';
             }
 
             source.addEventListener('change', sync);

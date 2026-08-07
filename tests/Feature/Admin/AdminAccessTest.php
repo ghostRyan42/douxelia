@@ -24,6 +24,7 @@ class AdminAccessTest extends TestCase
             'messages' => ['messages.index'],
             'configurations' => ['configurations.index'],
             'filtres catalogue' => ['catalog-filters.index'],
+            'mode d\'emploi' => ['admin.documentation'],
         ];
     }
 

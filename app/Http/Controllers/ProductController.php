@@ -281,9 +281,14 @@ class ProductController extends Controller
 
     public function byCategory(CatalogFilterService $catalogFilters)
     {
+        // Seuls les articles en ligne : un article inactif n'a pas à se voir
+        // dans le catalogue, ni à peupler les valeurs des filtres.
         // `details` est chargé en plus : il porte les tailles et couleurs dont
         // les filtres dynamiques du catalogue ont besoin.
-        $categories = Category::with('products.details')->get();
+        $categories = Category::with([
+            'products' => fn ($query) => $query->where('status', 'active'),
+            'products.details',
+        ])->get();
 
         $filters = $catalogFilters->build(
             $categories->flatMap->products->unique('id')->values()

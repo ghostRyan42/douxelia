@@ -14,6 +14,7 @@ use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ConfigurationController;
+use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\CatalogFilterController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PromotionController;
@@ -143,6 +144,9 @@ Route::middleware(['admin'/*,'verified'*/])->prefix('admin')->group(function () 
     Route::post('configurations/update-all', [ConfigurationController::class, 'updateAll'])->name('configurations.updateAll');
     Route::get('/disposition-preview/{disposition}', [ConfigurationController::class, 'getDispositionPreview']);
     Route::resource('configurations', ConfigurationController::class);
+    // Mode d'emploi de la plateforme, à destination de l'admin.
+    Route::get('documentation', [DocumentationController::class, 'index'])->name('admin.documentation');
+
     Route::post('/generateProdDesc', [AIserviceController::class, 'generateProduitDescription'])->name('ai.prod_desc');
     Route::post('/generateCategDesc', [AIserviceController::class, 'generateCategDescription'])->name('ai.categ_desc');
 

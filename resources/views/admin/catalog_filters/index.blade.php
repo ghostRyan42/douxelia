@@ -1,6 +1,15 @@
 @extends('layouts.admin')
 
+@section('title', 'Filtres du catalogue')
+
 @section('content')
+{{-- Bootstrap colore les liens hors couche : les utilitaires Tailwind ne
+     l'emportent pas. Une règle locale, comme sur le mode d'emploi. --}}
+<style>
+    .doc-lien { color: #4f46e5; }
+    .doc-lien:hover { color: #3730a3; text-decoration: underline; }
+</style>
+
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 bg-white shadow-sm rounded-lg p-4 sm:p-6">
@@ -14,9 +23,12 @@
                 <p class="text-sm text-gray-500 mt-2">
                     Les valeurs proposées aux clients sont calculées automatiquement à partir des produits.
                     Vous choisissez ici <strong>quels filtres afficher</strong>, dans quel ordre et sous quel libellé.
+                    Un filtre proposant moins de deux valeurs est masqué automatiquement —
+                    la colonne « Dans la boutique » indique ce que le client voit à l'instant.
+                    <a href="{{ route('admin.documentation') }}#filtres" class="doc-lien">En savoir plus</a>.
                 </p>
             </div>
-            <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0 whitespace-nowrap">
                 <form action="{{ route('catalog-filters.restore-defaults') }}" method="POST" class="w-full sm:w-auto">
                     @csrf
                     <button type="submit" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-200 transition duration-300 w-full">
@@ -37,12 +49,52 @@
         @endif
 
         @if ($filters->isEmpty())
-            <div class="bg-white shadow-sm rounded-lg p-6 text-center text-gray-600">
-                <p class="mb-2">Aucun filtre enregistré.</p>
-                <p class="text-sm">
-                    La boutique utilise pour l'instant la configuration par défaut :
-                    couleur, taille, prix, disponibilité, promotions et note.
+            <div class="bg-white shadow-sm rounded-lg p-6">
+                <p class="text-gray-800 font-medium mb-1">Aucun filtre enregistré : la configuration par défaut s'applique.</p>
+                <p class="text-sm text-gray-600 mb-4">
+                    Voici ce que la boutique propose en ce moment. Pour modifier un libellé, un ordre
+                    ou retirer un filtre, enregistrez d'abord cette configuration avec
+                    <strong>« Restaurer les filtres par défaut »</strong> : chaque ligne devient alors modifiable.
                 </p>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-xs uppercase text-gray-500 border-b border-gray-200">
+                                <th class="py-2 pr-4">Filtre</th>
+                                <th class="py-2 pr-4">Source des valeurs</th>
+                                <th class="py-2">Dans la boutique</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @foreach (\App\Models\CatalogFilter::defaults() as $default)
+                                @php($rendu = $preview->get($default['key']))
+                                <tr>
+                                    <td class="py-2 pr-4 font-medium text-gray-800">{{ $default['label'] }}</td>
+                                    <td class="py-2 pr-4 text-gray-600">{{ $sources[$default['source']]['label'] ?? $default['source'] }}</td>
+                                    <td class="py-2">
+                                        @if ($rendu === null)
+                                            <span class="text-amber-700">Masqué</span>
+                                            <span class="text-xs text-gray-400">— moins de deux valeurs</span>
+                                        @else
+                                            <span class="text-green-700">Affiché</span>
+                                            @if (isset($rendu['options']))
+                                                <span class="text-xs text-gray-400">— {{ count($rendu['options']) }} valeur(s)</span>
+                                            @elseif ($default['type'] === 'range')
+                                                <span class="text-xs text-gray-400">
+                                                    — de {{ number_format($rendu['min'], 0, ',', ' ') }}
+                                                    à {{ number_format($rendu['max'], 0, ',', ' ') }} F
+                                                </span>
+                                            @elseif (isset($rendu['count']))
+                                                <span class="text-xs text-gray-400">— {{ $rendu['count'] }} article(s)</span>
+                                            @endif
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @else
             <div class="bg-white shadow-sm rounded-lg overflow-hidden">
@@ -56,6 +108,7 @@
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Source des valeurs</th>
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sélection</th>
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">État</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Dans la boutique</th>
                                 <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
                             </tr>
                         </thead>
@@ -80,6 +133,27 @@
                                         <span class="px-2 py-1 text-xs rounded-full {{ $filter->is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">
                                             {{ $filter->is_active ? 'Actif' : 'Inactif' }}
                                         </span>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm">
+                                        @php($rendu = $preview->get($filter->key))
+                                        @if (! $filter->is_active)
+                                            <span class="text-gray-400">—</span>
+                                        @elseif ($rendu === null)
+                                            <span class="text-amber-700">Masqué</span>
+                                            <span class="block text-xs text-gray-400">moins de deux valeurs</span>
+                                        @else
+                                            <span class="text-green-700">Affiché</span>
+                                            <span class="block text-xs text-gray-400">
+                                                @if (isset($rendu['options']))
+                                                    {{ count($rendu['options']) }} valeur(s)
+                                                @elseif ($filter->type === 'range')
+                                                    de {{ number_format($rendu['min'], 0, ',', ' ') }}
+                                                    à {{ number_format($rendu['max'], 0, ',', ' ') }} F
+                                                @else
+                                                    {{ $rendu['count'] ?? '' }} article(s)
+                                                @endif
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="px-4 py-3 text-right">
                                         <div class="flex justify-end gap-2">

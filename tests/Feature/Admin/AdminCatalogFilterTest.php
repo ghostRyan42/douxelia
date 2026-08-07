@@ -110,6 +110,69 @@ class AdminCatalogFilterTest extends TestCase
         $this->assertSame(3, $filter->position);
     }
 
+    public function test_un_filtre_peut_etre_desactive_depuis_le_formulaire(): void
+    {
+        $filter = CatalogFilter::factory()->create(['key' => 'couleur', 'is_active' => true]);
+
+        // Le formulaire envoie « 0 » pour une case décochée : sans cela, une
+        // erreur de validation ferait réapparaître le filtre coché.
+        $this->actingAsAdmin()->put(route('catalog-filters.update', $filter), [
+            'key' => 'couleur',
+            'label' => 'Couleur',
+            'source' => CatalogFilter::SOURCE_COLOR,
+            'is_active' => '0',
+            'is_multiple' => '0',
+        ]);
+
+        $filter->refresh();
+
+        $this->assertFalse($filter->is_active);
+        $this->assertFalse($filter->is_multiple);
+    }
+
+    public function test_l_apercu_dit_ce_que_la_boutique_affiche_vraiment(): void
+    {
+        $category = Category::factory()->create();
+
+        foreach (['Rouge', 'Bleu'] as $couleur) {
+            $product = Product::factory()->create(['category_id' => $category->id]);
+            ProductDetails::factory()->create([
+                'product_id' => $product->id, 'colors' => [$couleur], 'sizes' => ['S'],
+            ]);
+        }
+
+        CatalogFilter::factory()->create(['key' => 'couleur', 'label' => 'Couleur', 'source' => CatalogFilter::SOURCE_COLOR]);
+        // Une seule taille dans tout le catalogue : le filtre existe mais reste
+        // masqué en boutique. L'aperçu doit faire la différence.
+        CatalogFilter::factory()->create(['key' => 'taille', 'label' => 'Taille', 'source' => CatalogFilter::SOURCE_SIZE]);
+
+        $this->actingAsAdmin()
+            ->get(route('catalog-filters.index'))
+            ->assertOk()
+            ->assertSee('Affiché')
+            ->assertSee('2 valeur(s)')
+            ->assertSee('Masqué')
+            ->assertSee('moins de deux valeurs');
+    }
+
+    public function test_l_apercu_ignore_les_articles_hors_ligne(): void
+    {
+        $category = Category::factory()->create();
+
+        $enLigne = Product::factory()->create(['category_id' => $category->id]);
+        ProductDetails::factory()->create(['product_id' => $enLigne->id, 'colors' => ['Rouge']]);
+
+        $brouillon = Product::factory()->inactive()->create(['category_id' => $category->id]);
+        ProductDetails::factory()->create(['product_id' => $brouillon->id, 'colors' => ['Bleu']]);
+
+        CatalogFilter::factory()->create(['key' => 'couleur', 'source' => CatalogFilter::SOURCE_COLOR]);
+
+        // Une seule couleur est réellement en vitrine : le filtre est masqué.
+        $this->actingAsAdmin()
+            ->get(route('catalog-filters.index'))
+            ->assertSee('Masqué');
+    }
+
     public function test_un_filtre_peut_etre_active_et_desactive(): void
     {
         $filter = CatalogFilter::factory()->create(['is_active' => true]);

@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\CatalogFilter;
+use App\Models\Product;
+use App\Services\CatalogFilterService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -11,12 +14,27 @@ use Illuminate\Validation\Rule;
  */
 class CatalogFilterController extends Controller
 {
-    public function index()
+    public function index(CatalogFilterService $catalogFilters)
     {
         $filters = CatalogFilter::orderBy('position')->orderBy('id')->get();
         $sources = CatalogFilter::sources();
 
-        return view('admin.catalog_filters.index', compact('filters', 'sources'));
+        // Ce que la boutique afficherait à l'instant. Un filtre actif peut
+        // rester invisible faute de valeurs : sans cet aperçu, l'admin n'a
+        // aucun moyen de faire la différence avec une configuration ratée.
+        $preview = collect($catalogFilters->build($this->visibleProducts()))->keyBy('key');
+
+        return view('admin.catalog_filters.index', compact('filters', 'sources', 'preview'));
+    }
+
+    /**
+     * Les produits que le catalogue montre réellement.
+     */
+    private function visibleProducts(): Collection
+    {
+        return Product::with(['details', 'reviews', 'activePromotion'])
+            ->where('status', 'active')
+            ->get();
     }
 
     public function create()

@@ -181,6 +181,7 @@ class AdminCatalogueTest extends TestCase
                 'category_id' => $category->id,
                 'price' => 30000,
                 'stock' => 2,
+                'status' => 'active',
                 'product_status' => 'new_arrival',
                 'image_url' => 'https://cdn.test/robe.jpg',
                 'sizes' => [$size],
@@ -196,6 +197,20 @@ class AdminCatalogueTest extends TestCase
             ['Bleu', 'Rouge'],
             collect($couleur['options'])->pluck('label')->sort()->values()->all()
         );
+    }
+
+    public function test_un_article_inactif_reste_hors_du_catalogue(): void
+    {
+        $category = Category::factory()->create();
+
+        Product::factory()->create(['category_id' => $category->id, 'name' => 'Robe en ligne']);
+        Product::factory()->inactive()->create(['category_id' => $category->id, 'name' => 'Brouillon']);
+
+        $categories = $this->get(route('product.byCategory'))->viewData('page')['props']['categories'];
+        $noms = collect($categories)->flatMap(fn ($categorie) => collect($categorie['products'])->pluck('name'));
+
+        $this->assertContains('Robe en ligne', $noms);
+        $this->assertNotContains('Brouillon', $noms, "Un article inactif n'a pas à s'afficher dans la boutique.");
     }
 
     public function test_les_ecrans_produits_repondent(): void

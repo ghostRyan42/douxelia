@@ -151,6 +151,7 @@ class EssentialRoutesTest extends TestCase
             'configurations' => ['/admin/configurations'],
             'filtres catalogue' => ['/admin/catalog-filters'],
             'nouveau filtre' => ['/admin/catalog-filters/create'],
+            "mode d'emploi" => ['/admin/documentation'],
             'connexion admin' => ['/admin/login'],
         ];
     }
@@ -226,7 +227,7 @@ class EssentialRoutesTest extends TestCase
             'reviews.index', 'promotions.index', 'messages.index',
             'admin.promotions.toggle', 'users.toggleStatus',
             'configurations.index', 'configurations.updateAll',
-            'ai.prod_desc', 'ai.categ_desc',
+            'ai.prod_desc', 'ai.categ_desc', 'admin.documentation',
         ];
 
         $registered = collect(app('router')->getRoutes())->map->getName()->filter()->all();
