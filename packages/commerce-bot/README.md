@@ -3,6 +3,10 @@
 Administration d'une boutique depuis Telegram : l'admin envoie une photo,
 répond à quelques questions, et valide. Le produit est créé en brouillon.
 
+Ce document couvre l'usage courant. Pour l'architecture du module, le détail
+des ports, et le fonctionnement interne de la compréhension du langage
+naturel, voir [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
 ## Ce que le module sait — et ce qu'il ignore
 
 Le bot ne connaît **rien** du schéma de la boutique. Il appelle

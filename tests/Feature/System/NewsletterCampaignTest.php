@@ -90,6 +90,12 @@ class NewsletterCampaignTest extends TestCase
 
     public function test_les_envois_sont_etales_selon_la_cadence_configuree(): void
     {
+        // Le calcul du décalage et sa vérification appellent tous deux now() :
+        // sans horloge figée, une exécution un peu lente sous CI chargée peut
+        // glisser d'une fraction de seconde et faire arrondir le premier envoi
+        // à -1 au lieu de 0. Geler le temps rend le calcul exact.
+        $this->freezeTime();
+
         Queue::fake();
         config(['newsletter.rate_per_minute' => 20]); // un envoi toutes les 3 s
         User::factory()->count(3)->create(['isNewsLetter' => true]);
@@ -106,14 +112,14 @@ class NewsletterCampaignTest extends TestCase
 
         sort($delays);
 
-        // Le premier part tout de suite, les suivants sont décalés.
-        $this->assertSame(0, $delays[0]);
-        $this->assertGreaterThan(0, $delays[1]);
-        $this->assertGreaterThan($delays[1], $delays[2]);
+        // Le premier part tout de suite, les suivants toutes les 3 secondes.
+        $this->assertSame([0, 3, 6], $delays);
     }
 
     public function test_une_cadence_plus_lente_etale_davantage(): void
     {
+        $this->freezeTime();
+
         Queue::fake();
         config(['newsletter.rate_per_minute' => 2]); // un envoi toutes les 30 s
         User::factory()->count(2)->create(['isNewsLetter' => true]);
@@ -128,7 +134,7 @@ class NewsletterCampaignTest extends TestCase
             return true;
         });
 
-        $this->assertGreaterThanOrEqual(29, $maxDelay);
+        $this->assertSame(30, $maxDelay);
     }
 
     public function test_une_campagne_sans_destinataire_est_refusee(): void

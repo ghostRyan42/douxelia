@@ -173,6 +173,10 @@ class AdminDashboardTest extends TestCase
 
     public function test_les_donnees_journalieres_restent_exposees_en_json(): void
     {
+        // Deux appels séparés à now() : un mois en cours à cheval sur son
+        // dernier jour verrait la requête et l'attente diverger.
+        $this->freezeTime();
+
         Order::factory()->create(['total_price' => 15000]);
 
         $response = $this->actingAsAdmin()

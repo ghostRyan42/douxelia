@@ -165,6 +165,11 @@ class CommerceMetricsTest extends TestCase
 
     public function test_la_serie_journaliere_place_le_chiffre_au_bon_jour(): void
     {
+        // now() est appelé à la fois pour écrire la commande et pour relire le
+        // bon jour : sans horloge figée, un test qui chevauche minuit entre les
+        // deux appels viserait deux jours différents.
+        $this->freezeTime();
+
         Order::factory()->create(['total_price' => 15000, 'created_at' => now()->subDays(2)->setTime(10, 0)]);
 
         $series = collect($this->metrics(7)->dailyRevenue())->keyBy('date');
