@@ -16,7 +16,9 @@ class CartFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'product_id' => Product::factory(),
+            // Le stock par défaut couvre la quantité : un panier fabriqué doit
+            // être commandable, sinon les tests échouent au hasard du tirage.
+            'product_id' => Product::factory()->state(['stock' => 10]),
             'quantity' => $this->faker->numberBetween(1, 3),
             'size' => null,
             'color' => null,

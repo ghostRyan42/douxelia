@@ -261,9 +261,12 @@
 
                     <div class="mt-5 rounded-lg bg-amber-50 border border-amber-200 p-4">
                         <p class="text-sm text-amber-900">
-                            <strong>À retenir :</strong> le stock n'est pas décrémenté automatiquement
-                            quand une commande est passée. Il est vérifié à l'ajout au panier, puis
-                            c'est à vous de l'ajuster après expédition.
+                            <strong>À retenir :</strong> le stock est retiré quand
+                            <em>vous validez</em> la commande, pas quand le client la passe — une
+                            commande en attente n'immobilise rien. Il est vérifié à l'ajout au panier,
+                            de nouveau au moment de commander, et une dernière fois à la validation :
+                            si la marchandise manque, le statut ne change pas. Une annulation rend
+                            le stock au catalogue.
                             @if ($etat['ruptures'] > 0)
                                 <span class="block mt-1">
                                     Actuellement, {{ $nombre($etat['ruptures']) }} article(s) en ligne
@@ -911,7 +914,7 @@
             effets: [
                 'Tous les administrateurs reçoivent une notification.',
                 "Le client voit sa commande dans son espace, en attente de votre validation.",
-                "Aucun stock n'est retiré : la marchandise n'est pas encore réservée.",
+                "Aucun stock n'est retiré : une commande en attente n'immobilise rien.",
             ],
         },
         processing: {
@@ -919,8 +922,9 @@
             resume: 'Vous confirmez la commande. C\'est le seul changement qui annonce explicitement une validation au client.',
             effets: [
                 'Le client reçoit « votre commande a été validée » sous sa cloche.',
+                'Le stock des articles commandés est retiré du catalogue.',
+                'Si la marchandise manque, la validation est refusée et le statut ne bouge pas.',
                 'La commande entre dans le chiffre d\'affaires du tableau de bord.',
-                'À vous d\'ajuster le stock des articles concernés.',
             ],
         },
         paid: {
@@ -933,7 +937,7 @@
         },
         shipped: {
             titre: 'Expédiée',
-            resume: 'La commande est partie. C\'est le moment naturel pour corriger le stock.',
+            resume: 'La commande est partie. Le stock a déjà été retiré à la validation.',
             effets: [
                 'Le client reçoit une notification de mise à jour.',
                 'Le tableau de bord la compte toujours comme honorée.',
@@ -952,6 +956,7 @@
             resume: 'La commande ne sera pas honorée. Un motif est enregistré au moment de l\'annulation.',
             effets: [
                 'Elle sort du chiffre d\'affaires : les annulations ne sont jamais comptées.',
+                'Le stock retiré revient au catalogue.',
                 'Elle alimente le taux d\'annulation du tableau de bord.',
                 'Un taux qui monte signale souvent un stock affiché faux.',
             ],

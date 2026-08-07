@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Exceptions\InsufficientStock;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -13,11 +14,13 @@ use App\Http\Requests\OrderRequest;
 use App\Models\Cart;
 use App\Models\UserDetails;
 use App\Notifications\CommandeNotification;
+use App\Services\OrderStock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class OrderController extends Controller
@@ -158,7 +161,7 @@ class OrderController extends Controller
         return Inertia::render('Order/UserOrders', compact('orders', 'statusCounts'));
     }
 
-    public function storeClientOrder(Request $request)
+    public function storeClientOrder(Request $request, OrderStock $stock)
     {
         // dd($request->all());
         // dd( PaymentMethod::from($request->paymentMethod));
@@ -182,12 +185,25 @@ class OrderController extends Controller
             'paymentMethod.required' => 'La méthode de payment est requise'
         ]);
 
+        $userId = Auth::id();
+        $user = User::with('cart.product.details')->find($userId);
+
+        if ($user === null || $user->cart->isEmpty()) {
+            return back()->with('error', 'Votre panier est vide.');
+        }
+
+        // Le stock a pu fondre depuis l'ajout au panier, et un article a pu
+        // être retiré de la vente : c'est ici, au dernier moment, que ça se
+        // vérifie. Rien n'est enregistré tant que le panier n'est pas honorable.
+        $shortages = $stock->cartShortages($user->cart);
+
+        if ($shortages !== []) {
+            return back()->with('error', InsufficientStock::describe($shortages));
+        }
+
         DB::beginTransaction();
 
         try {
-            $userId = Auth::id();
-            $user = User::with('cart.product.details')->find($userId);
-
             $userDetails = UserDetails::firstOrNew(['user_id' => $userId]);
             $userDetails->fill($validated);
             $userDetails->address_line2 = $request->commune ?? null;
@@ -266,7 +282,9 @@ class OrderController extends Controller
         // Validation de la commande
         $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
-            'status' => 'required|in:pending,completed,canceled', // Exemple de validation de statut
+            // « completed » figurait ici sans exister dans l'énumération :
+            // la commande enregistrée devenait illisible à l'affichage.
+            'status' => ['required', Rule::in(array_column(OrderStatus::cases(), 'value'))],
             'total_price' => 'required|numeric',
         ]);
 
@@ -288,19 +306,33 @@ class OrderController extends Controller
     
 
     // Mettre à jour une commande existante
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, OrderStock $stock)
     {
-        $order = Order::with('user')->findOrFail($id);
+        $order = Order::with(['user', 'orderItems'])->findOrFail($id);
 
         $validated = $request->validate([
-            'status' => 'required|string',
+            // Le statut vient d'une liste fermée : accepter n'importe quelle
+            // chaîne laissait écrire un statut que l'affichage ne sait pas lire.
+            'status' => ['required', Rule::in(array_column(OrderStatus::cases(), 'value'))],
         ]);
 
-        $order->update($validated);
-        if($request->status==OrderStatus::PROCESSING->value){
-            $order->user->notify( new CommandeNotification($order,'validation_commande'));
-        }else{
-            $order->user->notify( new CommandeNotification($order, 'new_commande'));
+        $status = OrderStatus::from($validated['status']);
+
+        // Le stock suit le statut : retiré quand la commande est honorée, rendu
+        // si elle repasse en attente ou si elle est annulée. Refusé — donc le
+        // statut ne bouge pas — quand la marchandise n'est pas là.
+        try {
+            $stock->syncWith($order, $status);
+        } catch (InsufficientStock $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $order->update(['status' => $status->value]);
+
+        if ($status === OrderStatus::PROCESSING) {
+            $order->user->notify(new CommandeNotification($order, 'validation_commande'));
+        } else {
+            $order->user->notify(new CommandeNotification($order, 'new_commande'));
         }
 
         return redirect()->route('orders.show', $order->id)->with('success', 'Commande mise à jour avec succès.');
@@ -315,13 +347,22 @@ class OrderController extends Controller
         return redirect()->route('orders.index')->with('success', 'Commande supprimée avec succès.');
     }
 
-    public function cancelledOrder(Request $request, $id)
+    public function cancelledOrder(Request $request, $id, OrderStock $stock)
     {
         $request->validate([
             'cancelled_reason'=>'string'
         ]);
 
-        $order = Order::findOrFail($id);
+        $order = Order::with('orderItems')->findOrFail($id);
+
+        // Un identifiant de commande se devine : sans ce contrôle, n'importe
+        // quel client connecté annule la commande d'un autre.
+        abort_unless($order->user_id === Auth::id() || Auth::user()?->is_admin, 403);
+
+        // La marchandise déjà retirée revient au catalogue : sans cela, une
+        // annulation ferait disparaître du stock qui n'a jamais été vendu.
+        $stock->release($order);
+
         $order->status=OrderStatus::from('canceled')->value;
         if($request->has('cancelled_reason')){
             $order->cancelled_reason = $request->cancelled_reason;

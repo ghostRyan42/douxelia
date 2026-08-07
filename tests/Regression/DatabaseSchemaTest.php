@@ -136,6 +136,14 @@ class DatabaseSchemaTest extends TestCase
         }
     }
 
+    public function test_une_commande_porte_la_trace_du_stock_retire(): void
+    {
+        // Sans cette colonne, valider deux fois la même commande retirerait
+        // le stock deux fois.
+        $this->assertTrue(Schema::hasColumn('orders', 'stock_applied_at'));
+        $this->assertNull(Order::factory()->create()->stock_applied_at);
+    }
+
     public function test_la_suppression_d_une_commande_emporte_ses_lignes(): void
     {
         $order = Order::factory()->create();

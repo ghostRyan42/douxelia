@@ -135,6 +135,18 @@
                         </p>
                     </div>
 
+                    <!-- Stock : retiré à la validation, rendu à l'annulation -->
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <p class="text-xs text-gray-500">Stock</p>
+                        <p class="text-gray-800 font-medium">
+                            @if ($order->stock_applied_at)
+                                Retiré le {{ $order->stock_applied_at->locale('fr')->isoFormat('LL à HH:mm') }}
+                            @else
+                                Pas encore retiré du catalogue
+                            @endif
+                        </p>
+                    </div>
+
                     <!-- Méthode de paiement -->
                     <div class="p-3 bg-gray-50 rounded-lg">
                         <p class="text-xs text-gray-500">Méthode de paiement</p>

@@ -553,11 +553,13 @@
     @endif
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Vérifier si des messages de session existent
-            const successMessage = "{{ session('success') }}";
-            const errorMessage = "{{ session('error') }}";
-            const warningMessage = "{{ session('warning') }}";
-            const infoMessage = "{{ session('info') }}";
+            // Vérifier si des messages de session existent.
+            // Encodés en JSON plutôt qu'interpolés dans une chaîne : un message
+            // contenant une apostrophe — « l'article » — s'afficherait échappé.
+            const successMessage = @json(session('success'));
+            const errorMessage = @json(session('error'));
+            const warningMessage = @json(session('warning'));
+            const infoMessage = @json(session('info'));
 
             // Afficher SweetAlert pour le message de succès
             if (successMessage) {

@@ -92,6 +92,9 @@ class CriticalJourneysTest extends TestCase
         $this->assertSame(OrderStatus::PROCESSING, $order->fresh()->status);
         $this->assertSame(1, $client->fresh()->unreadNotifications()->count());
 
+        // La validation engage la marchandise : le stock suit.
+        $this->assertSame(8, $product->fresh()->stock);
+
         // 7. Le client note le produit acheté.
         $this->actingAs($client)
             ->postJson(route('reviews.rating'), ['product_id' => $product->id, 'rating' => 5, 'comment' => 'Parfait'])

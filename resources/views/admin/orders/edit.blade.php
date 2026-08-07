@@ -4,6 +4,28 @@
 <div class=" w-full mx-auto bg-white rounded-lg p-6 shadow-sm">
     <h2 class="text-2xl font-semibold text-gray-700 mb-6">Modifier la commande #{{ $order->id }}</h2>
 
+    {{-- Affiché dans la page, pas seulement en notification : un refus de
+         validation doit se lire même si le script de notification n'a pas
+         chargé, sans quoi l'écran semble n'avoir rien fait. --}}
+    @if (session('error'))
+        <div class="mb-6 rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-800">
+            {{ session('error') }}
+            <span class="block mt-1 text-red-700">
+                Le statut n'a pas été modifié. Ajustez le stock des articles concernés, puis réessayez.
+            </span>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="mb-6 rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-800">
+            <ul class="list-disc list-inside">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <form action="{{ route('orders.update', $order->id) }}" method="POST" class="space-y-6">
         @csrf
         @method('PUT')

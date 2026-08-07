@@ -22,9 +22,12 @@
         <div class="mb-4">
             <label for="status" class="block text-sm font-medium text-gray-600">Statut</label>
             <select name="status" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
-                <option value="pending">En attente</option>
-                <option value="completed">Complétée</option>
-                <option value="canceled">Annulée</option>
+                {{-- Les statuts viennent de l'énumération : « Complétée » n'en a
+                     jamais fait partie, et l'enregistrer rendait la commande
+                     illisible partout où son statut est affiché. --}}
+                @foreach (\App\Enums\OrderStatus::cases() as $status)
+                    <option value="{{ $status->value }}">{{ $status->label() }}</option>
+                @endforeach
             </select>
         </div>
 

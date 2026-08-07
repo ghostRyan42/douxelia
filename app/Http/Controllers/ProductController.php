@@ -299,8 +299,18 @@ class ProductController extends Controller
 
     public function byDetail($slug)
     {
-        $product = Product::with(['reviews.user','images', 'category', 'details' ,'orderItems'])->where('slug', $slug)->get();
-        $similaire = Product::where('category_id', $product[0]->category_id)->where('id', '!=', $product[0]->id)->get();
+        // Un article hors ligne n'a pas de page : sans cela, le lien d'un
+        // brouillon restait valable, et son bouton « ajouter au panier » aussi.
+        $product = Product::with(['reviews.user','images', 'category', 'details' ,'orderItems'])
+            ->where('slug', $slug)
+            ->where('status', 'active')
+            ->get();
+
+        abort_if($product->isEmpty(), 404);
+        $similaire = Product::where('category_id', $product[0]->category_id)
+            ->where('id', '!=', $product[0]->id)
+            ->where('status', 'active')
+            ->get();
         $product[0]->similaires = $similaire;
         return Inertia::render('Product/Detail', ['product' => $product[0]]);
     }
@@ -315,11 +325,17 @@ class ProductController extends Controller
             ], 400);
         }
 
-        // Recherche dans les produits
-        $products = Product::join('product_details', 'products.id', '=', 'product_details.product_id')
-                ->where('products.name', 'like', "%{$query}%")
-                ->orWhere('products.description', 'like', "%{$query}%")
-                ->orWhere('product_details.about', 'like', "%{$query}%")
+        // Recherche dans les produits.
+        // `leftJoin` : un article sans fiche de détails — sans taille ni
+        // couleur — restait introuvable. Et le groupe de « ou » est isolé,
+        // sinon le filtre sur le statut ne porterait que sur le premier.
+        $products = Product::leftJoin('product_details', 'products.id', '=', 'product_details.product_id')
+                ->where('products.status', 'active')
+                ->where(function ($search) use ($query) {
+                    $search->where('products.name', 'like', "%{$query}%")
+                        ->orWhere('products.description', 'like', "%{$query}%")
+                        ->orWhere('product_details.about', 'like', "%{$query}%");
+                })
                 ->select('products.*')
                 ->get();
 
@@ -350,11 +366,17 @@ class ProductController extends Controller
             ], 400);
         }
 
-        // Recherche dans les produits
-        $products = Product::join('product_details', 'products.id', '=', 'product_details.product_id')
-                ->where('products.name', 'like', "%{$query}%")
-                ->orWhere('products.description', 'like', "%{$query}%")
-                ->orWhere('product_details.about', 'like', "%{$query}%")
+        // Recherche dans les produits.
+        // `leftJoin` : un article sans fiche de détails — sans taille ni
+        // couleur — restait introuvable. Et le groupe de « ou » est isolé,
+        // sinon le filtre sur le statut ne porterait que sur le premier.
+        $products = Product::leftJoin('product_details', 'products.id', '=', 'product_details.product_id')
+                ->where('products.status', 'active')
+                ->where(function ($search) use ($query) {
+                    $search->where('products.name', 'like', "%{$query}%")
+                        ->orWhere('products.description', 'like', "%{$query}%")
+                        ->orWhere('product_details.about', 'like', "%{$query}%");
+                })
                 ->select('products.*')
                 ->get();
 

@@ -16,8 +16,11 @@ class Order extends Model
     ];
 
     protected $casts = [
-        'status' => OrderStatus::class, 
-        'payment_method'=> PaymentMethod::class
+        'status' => OrderStatus::class,
+        'payment_method'=> PaymentMethod::class,
+        // Date à laquelle le stock a été retiré du catalogue pour cette
+        // commande ; nulle tant que la commande n'a pas été validée.
+        'stock_applied_at' => 'datetime',
     ];
 
     public function user()
